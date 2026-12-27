@@ -86,7 +86,7 @@ const RPCaderno=window.RPCaderno=(()=>{
  // ---------- a página ----------
  const fis=k=>['slash','pierce','blunt'].includes(k)?'physical':k,uns=l=>l.map(fis).filter((k,n,a)=>a.indexOf(k)===n);
  const chip=(ic,txt,cor)=>{const s=el('span','cd-chip');s.style.setProperty('--c',cor||'#f2ead8');s.append(icAtrib(ic),txt);return s};
- function linhaTipos(rot,ks){const C=window.RPCombate,g=el('div','cd-tipo');g.append(el('small','',rot));for(const k of ks)g.append(chip(IC.includes(k)?k:'physical',C?C.nome(k):k,C?.cor(k)));return g}
+ function linhaTipos(rot,ks){const C=window.RPCombate,g=el('div','cd-tipo');g.append(el('small','',rot));for(const q of ks){const [k,n]=Array.isArray(q)?q:[q];g.append(chip(IC.includes(k)?k:'physical',n||(C?C.nome(k):k),C?.cor(k)))}return g}
  // Uma anotação: aberta mostra o que tem; fechada, um rabisco e quanto falta.
  function nota(id,g,titulo,partes){
   const s=el('section','cd-nota'),{n}=passo(id),aberta=grau(id)>=g,h=el('h4');h.append(selo(aberta?g:0),el('b','',titulo));s.append(h);
@@ -116,10 +116,10 @@ const RPCaderno=window.RPCaderno=(()=>{
   const onde=()=>{const o=el('div','cd-onde'),l=Object.values(secoes()).flat().filter(x=>x.ids.includes(id));for(const x of l){const r=el('span','cd-la'),sala=!x.lugar;r.append(vinheta(x.lugar||lugarDoMob(id)),el('b','',sala?Salas.arena(id):x.nome),el('small','',sala?'Sala de chefe':'Nv. '+x.nivel));o.append(r)}return o};
   if(!g)F.append(el('p','cd-dica','Cace um para abrir esta página.'),onde());
   else{
-   const res=Object.entries(t.resist||{}),vida=MOB_TYPES[id]?.hp||t.hp;
+   const vida=MOB_TYPES[id]?.hp||t.hp;
    F.append(nota(id,1,'Onde vive',()=>[onde(),...(L.some(o=>o.t==='hunt')&&vida?[linhaVida(vida)]:[])]),
-    nota(id,2,'Como luta',()=>{const o=[linhaTipos('Bate com',uns(Object.keys(t.ataque||{[t.kind||'physical']:100})))],por=(rot,l)=>{if(l.length)o.push(linhaTipos(rot,juntos(l.map(([k])=>k))))};
-     por('Fraco a',res.filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]));por('Resiste a',res.filter(([,x])=>x>0&&x<100).sort((a,b)=>b[1]-a[1]));por('Imune a',res.filter(([,x])=>x>=100));
+    nota(id,2,'Como luta',()=>{const o=[linhaTipos('Bate com',uns(Object.keys(t.ataque||{[t.kind||'physical']:100})))],R=RPAfinidade.resumo(t.resist),por=(rot,l)=>{if(l.length)o.push(linhaTipos(rot,juntos(l)))};
+     por('Fraco a',R.fraco);por('Resiste a',R.resiste);por('Imune a',R.imune);
      const e=window.RPMales?.info(id,RPFontes.deSala(id)||tipo(id)==='chefe');if(e){const q=el('div','cd-tipo');q.append(el('small','','Pode causar'));const c=el('span','cd-chip',e.nome);c.style.setProperty('--c',e.cor);c.title=e.faz;q.append(c);o.push(q)}
      if(MOB_TYPES[id]?.estoura){const q=el('div','cd-tipo');q.append(el('small','','Cuidado'),el('span','cd-chip','Explode ao morrer'));o.push(q)}return o}),
     nota(id,3,'O que deixa',()=>{const D=RPFontes.solta(id),l=[...D.chefe,...D.espolio],q=el('div','cd-saque');for(const [i,ch] of l){const b=button('',()=>{d.close();RPWiki.abrir({item:i})},'cd-item'),n=i.name+' · '+RPWiki.chance(ch);b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');b.title=n;b.setAttribute('aria-label',n);b.append(frame(i,null),el('small','',RPWiki.chance(ch)));q.append(b)}return [l.length?q:el('p','cd-dica','Nada que seja só dele.')]}));
@@ -130,7 +130,7 @@ const RPCaderno=window.RPCaderno=(()=>{
   if(g&&L.length)pe.append(button('Ver na Wiki',()=>{d.close();RPWiki.abrir({mob:id})}));if(pe.childNodes.length)F.append(pe)
  }
  // Corte, perfuração e impacto juntos são o físico; separados, cada um com o seu nome: o herói bate com um deles.
- const FIS=['slash','pierce','blunt'],juntos=l=>FIS.every(k=>l.includes(k))?uns(l):l;
+ const FIS=['slash','pierce','blunt'],juntos=l=>FIS.every(k=>l.some(q=>q[0]===k))?[['physical'],...l.filter(q=>fis(q[0])!=='physical')]:l;
  const linhaVida=v=>{const g=el('div','cd-tipo');g.append(el('small','','Vida'),chip('hp',fmt(Math.round(v)),'#ff8a90'));return g};
  // Tira da página de monstro da wiki: em que grau está e o caminho para o caderno.
  function faixa(id){

@@ -81,6 +81,8 @@ function place(o,gx,gy){Object.assign(o,center(gx,gy));o.step=null;o.moving=fals
 function settle(o){if(o.step)place(o,o.gx,o.gy)}
 function nearestFree(o,wanted){let t=atCell(wanted),best=null,dist=Infinity;if(walkable(t.gx,t.gy)&&!occupied(t.gx,t.gy,o))return center(t.gx,t.gy);const hz=Frontier.huntAt(t);for(let y=hz?.base||0;y<(hz?hz.base+48:ROWS);y++)for(let x=0;x<(hz?64:COLS);x++)if(walkable(x,y)&&!occupied(x,y,o)){let d=(x-t.gx)**2+(y-t.gy)**2;if(d<dist){best=center(x,y);dist=d}}return best}
 function face(o,dx,dy){if(Math.hypot(dx,dy)>1)o.facing=dir8(dx,dy);if(Math.abs(dx)>1)o.flip=dx<0;if(RAW[o.id].four&&Math.hypot(dx,dy)>1)o.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}
+// O passo do chefe que acelera: o Carrasco, conforme a vida dele cai (`acelera`), e o Açougueiro, com a serra ligada (`motorAte`).
+const ligeiro=m=>m.cfg.speed*(m.cfg.acelera?1+m.cfg.acelera*(1-clamp(m.hp/m.maxhp,0,1)):1)*(m.motorAte>worldTime?1.6:1);
 function startStep(o,dx,dy,speed){dx=Math.sign(dx);dy=Math.sign(dy);if(o.step||o.dead||!canStep(o,o.gx,o.gy,dx,dy))return false;
  if(o===p)speed=Armory.stars.speed(speed);
  let from={x:o.x,y:o.y},fgx=o.gx,fgy=o.gy,to=center(o.gx+dx,o.gy+dy);face(o,dx*32,dy*32);o.gx=to.gx;o.gy=to.gy;
@@ -181,15 +183,19 @@ function rpClaim(m,r){
  if(m.cfg.elite)float(m.x,m.y-63,'+'+r.ouro+' ouro','#ffe398');
  float(m.x,m.y-47,'+'+r.xp+' XP',r.xp>r.raw?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+r.xp+' XP · +'+r.ouro+' ouro','good');
  if(target===m){target=null;auto=false;path=[]}
+ window.RPPassivas?.abateu(m)
 }
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
-function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
-function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.batalhaEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));if(window.RPPets&&!(val=RPPets.recebe(val,m)))return;p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0&&window.RPPets?.salva(m))return;if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
+function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;window.RPPassivas?.abateu(m);Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
+function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.batalhaEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));if(window.RPPets&&!(val=RPPets.recebe(val,m))||window.RPPassivas&&!(val=RPPassivas.recebe(val)))return;p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0&&(window.RPPets?.salva(m)||window.RPPassivas?.salva()))return;if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 // Dano que é parte da vida do herói (mecânica de chefe): sem defesa nem resistência no meio, que rpg-system.js acrescenta depois.
 const danoDireto=damagePlayer;
 // XP para passar do nível atual ao próximo: a curva do Tibia (50·n² − 150·n + 200). Igual a proximo_nivel no servidor.
-function needXP(){const n=p.level;return 50*n*n-150*n+200}
+// XP para o próximo nível: a conta do Tibia. Do 55 ao 100 pede de 5% a 25% a mais; do 101 ao 111 fica no custo do 100, até a conta normal alcançar.
+// Igual a proximo_nivel no servidor (servidor/xp-55-a-100.sql).
+function xpDoNivel(n){const b=50*n*n-150*n+200;return n>=55&&n<=100?Math.floor((b*(945+4*(n-55))+450)/900):n>100&&n<112?606500:b}
+function needXP(){return xpDoNivel(p.level)}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
 function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m,kind)||p.id==='arch'&&window.RPArte&&(face(p,m.x-p.x,m.y-p.y),RPArte.arch.boca(p))||(p.id==='mage'||p.id==='pyro')&&window.RPArte?.arma&&(face(p,m.x-p.x,m.y-p.y),RPArte.arma(p,m))||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}
 // ───────── Parar para bater (pedido do dono, 23/12/2026) ─────────
@@ -392,7 +398,7 @@ function lugarNome(o){
 function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;RPMecanicas.chao(ctx);samGroundFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
  samDrawGhosts(ctx);RPPets.desenha(ctx);const zc=Frontier.huntAt(p);let sorted=[...(Frontier.town(p)?[...(mesmoTrecho(sacerdote,p)?[rondaSacerdote()]:[]),...LateralGente.lista(p)]:[]),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)&&mesmoTrecho(m,p)),...(window.RPWorld?.peerActors?.()||[]),...RPMecanicas.objetos(),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===sacerdote){drawSacerdote();continue}if(o.kind==='gente'){LateralGente.desenha(ctx,o,worldTime);continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.pinta){o.pinta(ctx);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
   o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);
-  ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?barraHeroi('mage',costumes.mage)+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):barraHeroi(o.id))));if(o===RPInterface.chefe())continue;RPInterface.barra(ctx,x,y,barW,o.hp/o.maxhp,enemy?o.cfg?.boss||o.cfg?.echo?'chefe':o.cfg?.elite?'elite':'monstro':window.RPWorld?.party?.()?'party':'eu');if(enemy){const sobe=lugarNome(o);if(sobe>=0){ctx.font='12px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe)}}else{ctx.font='13px Jersey,monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.cru=!!p.nick;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.cru=false;const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
+  ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?barraHeroi('mage',costumes.mage)+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):barraHeroi(o.id))));if(o===RPInterface.chefe())continue;RPInterface.barra(ctx,x,y,barW,o.hp/o.maxhp,enemy?o.cfg?.boss||o.cfg?.echo?'chefe':o.cfg?.elite?'elite':'monstro':window.RPWorld?.party?.()?'party':'eu');if(o===p)window.RPPassivas?.barra(ctx,x,y,barW);if(enemy){const sobe=lugarNome(o);if(sobe>=0){ctx.font='12px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe)}}else{ctx.font='13px Jersey,monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.cru=!!p.nick;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.cru=false;const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
  Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);RPMecanicas.guia(ctx);for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
 if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='arch'&&window.RPArte){RPArte.arch.pinta(ctx);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);RPPets.pintaPenas(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='16px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.stroke||'#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 // O próximo quadro é agendado antes: um erro isolado não congela o jogo.
@@ -570,6 +576,9 @@ function abrirBencao(){
 // @include lateral-arte-eter.js
 // @include lateral-arte-harpias.js
 // @include lateral-arte-coroa.js
+// @include lateral-arte-cais.js
+// @include lateral-arte-fundicao.js
+// @include lateral-arte-pomar.js
 // @include lateral-arte-muralhas.js
 // @include lateral-arte-cume.js
 // @include lateral-arte-ocaso.js
@@ -585,6 +594,9 @@ function abrirBencao(){
 // @include lateral-arte-rx-sol.js
 // @include lateral-arte-rx-mar.js
 // @include lateral-arte-rx-luas.js
+// @include lateral-arte-rx-lago.js
+// @include lateral-arte-rx-tear.js
+// @include lateral-arte-rx-serra.js
 // @include lateral-arte-dino.js
 // @include lateral-arte-gvg.js
 // @include lateral-arte-cidade.js
@@ -950,6 +962,34 @@ for(const [id,name,range,height,kind,speed,som,espolio,ataque,resist,skills] of 
  units[id].lift=0;Object.assign(MOB_TYPES[id],{range,speed},boss?{magiaX:2,sobe:1,espera:[6,4.5]}:{});VARIANTES[id]=som;ESPOLIO_DE[id]=espolio;DGS[id]={ataque,resist};
 }
 // [/selo dungeons-tres]
+// [selo hunts-novas]
+// Hunts de dados (hunts.json): nível, vida, dano, passo, golpe, fraquezas e espólio de cada monstro vêm de lá; o desenho, de sprites-hunts.js
+// (arte/bichos/hunts.py). Todos têm só o ataque básico (basico: quem atira não solta o golpe de área).
+const HUNTS=window.RP_HUNTS=/* @json hunts.json */null;
+// Fraqueza, resistência e imunidade viram a tabela de sempre. "fisico" e "magia" valem pelo grupo inteiro (RP_TIPOS, também na tela).
+const TIPOS=window.RP_TIPOS={fisico:['slash','pierce','blunt','physical'],magia:['magic','fire','ice','holy','dark','nature','poison']};
+const HUNT_FICHA={};
+for(const [id,m] of Object.entries(HUNTS.monstros)){
+ const resist={};for(const [lista,v] of [[m.resiste,HUNTS.regra.resistencia],[m.fraco,HUNTS.regra.fraqueza],[m.imune,HUNTS.regra.imunidade]])for(const k of lista)for(const t of TIPOS[k]||[k])resist[t]=v;
+ units[id]={...units.w_eye};register({id,key:'hunt',name:m.nome,level:m.nivel,range:1,height:40,kind:m.tipo,boss:false,skills:[{name:m.golpe,type:m.alcance>1?'bolt':'contact'}]},FRONTIERS[4]);
+ const c=MOB_TYPES[id];units[id].lift=0;
+ Object.assign(c,{basico:true,golpe:m.golpe,range:m.alcance,speed:m.vel,cadencia:m.cadencia,mantem:m.mantem,hp:Math.round((vidaBase(m.nivel)+80)*m.vida)-80,xp:Math.round(c.xp*m.xp),dmg:Math.round(c.dmg*m.dano)});
+ VARIANTES[id]=m.som;ESPOLIO_DE[id]=' ';HUNT_FICHA[id]={ataque:m.ataque,resist,family:HUNTS.hunts[m.hunt].familia};
+}
+// [/selo hunts-novas]
+// Os três assassinos das rupturas de pesadelo (rupturas.json), desenhados pelo dono: arte em sprites-pesadelos.js, golpes em golpes-pesadelos.js, cenas em
+// efeitos-pesadelos.js. O nível daqui é só o da ficha: na ruptura cada herói enfrenta o chefe no próprio nível. Só existem na ruptura, sem peça própria.
+// Cada linha: id, nome, dano, velocidade, do que é feito o golpe, do que se defende, golpes. acelera: quanto a marcha cresce até a vida acabar.
+const PESADELOS={};
+for(const [id,name,kind,speed,ataque,resist,skills,mais] of [
+ ['q_carrasco','Carrasco do Lago','slash',62,{slash:100},{ice:30,dark:15,fire:-20,holy:-15},[['Passos Implacáveis','marcha'],['Execução','execucao'],['Presença Silenciosa','presenca'],['Passos Implacáveis','marchaferida']],{acelera:.9}],
+ ['q_tecelao','Tecelão de Sonhos','dark',72,{slash:50,dark:50},{dark:35,poison:10,holy:-25,fire:-10},[['Garras do Pesadelo','garras'],['Sono Profundo','sono'],['Pesadelo Compartilhado','pesadelo']],{}],
+ ['q_acougueiro','Açougueiro da Ruptura','slash',70,{slash:75,fire:25},{fire:25,blunt:10,ice:-20,pierce:-10},[['Motor Ligado','motor'],['Serra Descontrolada','serra'],['Caçada em zigue-zague','zigue'],['Caçada em zigue-zague','zigue2']],{}]
+]){
+ units[id]={...units.w_eye};register({id,key:'pesadelo',name,level:30,range:2,height:36,kind,boss:true,quest:true,skills:skills.map(([name,type])=>({name,type}))},FRONTIERS[3]);
+ units[id].lift=0;Object.assign(MOB_TYPES[id],{speed,magiaX:2,sobe:1,espera:[6,4.5],...mais});VARIANTES[id]='w_eye';ESPOLIO_DE[id]='';PESADELOS[id]={ataque,resist};
+}
+Object.assign(RP_POSES,{q_carrasco:['walk']});
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
@@ -1315,7 +1355,7 @@ function think(m,dt,q=p){
    m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.62;
    if(!m.route.length&&home<=1){m.returning=false;m.aggro=false;curaEmCasa(m);return}
   }
-  if(m.route.length)follow(m,m.route,m.cfg.speed);return
+  if(m.route.length)follow(m,m.route,ligeiro(m));return
  }
  if(!sameZone||q.dead)return;
  if(m.stun>worldTime){m.wind=m.bite=null;return}
@@ -1324,7 +1364,7 @@ function think(m,dt,q=p){
      if(worldTime>=m.wind.end)resolve(m);else anda(m)
      return
    }
-   if(!m.bite&&!m.step&&m.aggro&&d<=8&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,q)){
+   if(!m.bite&&!m.step&&m.aggro&&(d<=8||m.emenda)&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,q)){
      const skill=daVez(m)
      if(skill&&castAt(m,RPLuta.alvoMagia(m),skill))return
      m.nextSkill=worldTime+.6
@@ -1382,6 +1422,8 @@ function installCombat(){
  window.rupteryaRPG.monsterTypes.w_dilo_fenda.ataque={pierce:50,poison:50};
  // [/selo elementos-15]
  for(const [id,q] of Object.entries(DGS))Object.assign(window.rupteryaRPG.monsterTypes[id],q); // dungeons: ataque e resistências da ficha do dono
+ for(const [id,q] of Object.entries(HUNT_FICHA)){Object.assign(window.rupteryaRPG.monsterTypes[id],q);Armory.espolio[id]=HUNTS.monstros[id].espolio} // hunts.json
+ for(const [id,q] of Object.entries(PESADELOS))Object.assign(window.rupteryaRPG.monsterTypes[id],q);
  for(const [id,resist] of Object.entries(DINOS)){const t=window.rupteryaRPG.monsterTypes[id];t.resist=resist;t.ataque={[MOB_TYPES[id].kind]:100}}
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
@@ -1404,7 +1446,7 @@ function installCombat(){
 
 let modal,previousPause=false,focusZone=1,lastFocus;
 // Caio, o mestre de caça da casa, leva às caçadas, da mais fraca para a mais forte.
-const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,3,15,5,16,7,6,8]}];
+const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,9,10,13,3,15,5,16,7,6,8]}];
 const PRIMEIRA_HUNT=guides[0].floors[0];
 // Última caçada de cada personagem (neste navegador). A Casa de Caça abre nela, e em casa o botão IR PARA CASA vira VOLTAR.
 const guardaHunt='rp-ultima-caca-v1';
@@ -1413,7 +1455,7 @@ const quemCaca=()=>(window.RPWorld?.user?.()||'')+'/'+(p?.id||'');
 function lembraHunt(z){if(!z?.id||z.room||!guides.some(g=>g.floors.includes(z.id))||ultimas[quemCaca()]===z.key)return;ultimas[quemCaca()]=z.key;try{localStorage.setItem(guardaHunt,JSON.stringify(ultimas))}catch{}}
 const ultimaHunt=()=>{const z=special.find(z=>z.key===ultimas[quemCaca()]);return z&&guides.some(g=>g.floors.includes(z.id))?z:null};
 // Sem caçada lembrada: a mais forte em que o nível já entra.
-function huntDoNivel(){const l=guides.flatMap(g=>g.floors).filter(k=>special[k]);return l.filter(k=>+special[k].level.split('–')[0]<=p.level).at(-1)??l[0]??PRIMEIRA_HUNT}
+function huntDoNivel(){const l=guides.flatMap(g=>g.floors).filter(k=>special[k]);return l.filter(k=>+special[k].level.split('–')[0]<=p.level&&!((RPAfinidade.hunt(special[k])?.media??1)<.5)).at(-1)??l[0]??PRIMEIRA_HUNT}
 function routeStep(q){
  target=null;auto=false;pendingDir=null;keys={};walkGoal=q;path=pathfind(p,q,0,true);clickMark={...q,life:2};
  if(!path.length&&!same(p,q))notify('Caminho bloqueado')
@@ -1460,7 +1502,7 @@ function openGuide(i){
  });
  $('ol-face').src=portrait(index,'Talk');
  $('ol-name').textContent=who.n+' · '+who.role;
- $('ol-words').textContent=z.hint;HuntRules.guide(z,fresh);
+ $('ol-words').textContent=z.hint;HuntRules.guide(z,fresh);const golpe=RPAfinidade.aviso(z,$('ol-afinidade'));
  $('ol-dest').replaceChildren();
  for(const k of who.floors){
   // Cartão da caçada: miniatura do cenário (miniaturas.css), nome e faixa de nível, na cor do que ela é para este herói.
@@ -1469,28 +1511,30 @@ function openGuide(i){
   b.innerHTML='<i></i><strong>'+f.name+'</strong><small>Nv. '+f.level+'</small>';
   b.onclick=()=>openGuide(k);$('ol-dest').append(b)
  }
+ if(fresh){const d=$('ol-dest'),b=d.querySelector('[aria-pressed=true]');if(b)d.scrollTop=b.offsetTop-d.offsetTop-(d.clientHeight-b.offsetHeight)/2}
  $('ol-mobs').replaceChildren();window.RPVendaEspolio?.();
  for(const m of z.list){
   const li=document.createElement('li'),v=document.createElement('canvas');v.width=v.height=40;
-  const a=RAW[m.id],u=a.anims.idle,im=imgs[m.id].idle,c=v.getContext('2d');
+  const a=RAW[m.id],u=a.anims.idle,c=v.getContext('2d');
   const sc=Math.min(1.4,34/(a.height||43),39/(a.width||43));
-  c.imageSmoothingEnabled=false;
-  c.drawImage(im,0,0,u.w,u.h,Math.round(20-(a.ax??u.w/2)*sc),Math.round(38-(a.foot||u.h)*sc),Math.round(u.w*sc),Math.round(u.h*sc));
+  const retrata=()=>{const im=imgs[m.id].idle;c.imageSmoothingEnabled=false;c.drawImage(im,0,0,u.w,u.h,Math.round(20-(a.ax??u.w/2)*sc),Math.round(38-(a.foot||u.h)*sc),Math.round(u.w*sc),Math.round(u.h*sc))};
+  if(imgs[m.id].idle?.width)retrata();else Sprites.load(m.id).then(()=>{if(v.isConnected)retrata()},()=>{}); // a folha de quem ainda não apareceu é baixada agora
   li.append(v,document.createTextNode(m.name));if(m.boss)li.className='ol-elite';
   // com o que o monstro bate e a que é fraco: é o que decide a armadura e a arma da caçada
-  const t=rupteryaRPG.monsterTypes[m.id],L=rupteryaRPG.labels,bate=Object.keys(t?.ataque||{}).filter(k=>!['slash','pierce','blunt'].includes(k)).map(k=>L[k]),fraco=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>L[k]),imune=Object.entries(t?.resist||{}).filter(([,x])=>x>=100).map(([k])=>L[k]);
+  const t=rupteryaRPG.monsterTypes[m.id],L=rupteryaRPG.labels;
   const nota=document.createElement('small');nota.style.cssText='display:block;opacity:.8;font-size:11px;line-height:1.25';const esp=(Armory.espolio[m.id]||[]).map(([id,ch])=>[Armory.book.get(id),ch]),raro=esp.filter(([,ch])=>ch<.01).map(([i])=>i.name+' ('+i.sellGold.toLocaleString('pt-BR')+' de ouro)');
   // tipos de dano na cor de cada um (físico branco, mágico roxo, fogo laranja…)
   {const C=window.RPCombate,tk=k=>C?C.tinta(L[k]||k,k):document.createTextNode(L[k]||k),lista=(ks,sep)=>ks.flatMap((k,i)=>i?[sep,tk(k)]:[tk(k)]),grupos=[];
-   const bateK=Object.keys(t?.ataque||{[t?.kind||'physical']:100}).map(k=>['slash','pierce','blunt'].includes(k)?'physical':k).filter((k,i,a)=>a.indexOf(k)===i),fracoK=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>k),imuneK=Object.entries(t?.resist||{}).filter(([,x])=>x>=100).map(([k])=>k);
-   grupos.push(['Bate: ',...lista(bateK,' + ')]);if(fracoK.length)grupos.push(['Fraco: ',...lista(fracoK,', ')]);if(imuneK.length)grupos.push(['Imune: ',...lista(imuneK,', ')]);
+   const bateK=Object.keys(t?.ataque||{[t?.kind||'physical']:100}).map(k=>['slash','pierce','blunt'].includes(k)?'physical':k).filter((k,i,a)=>a.indexOf(k)===i),fracoK=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>k),imuneK=RPAfinidade.resumo(t?.resist).imune,passa=RPAfinidade.passa(m.id);
+   grupos.push(['Bate: ',...lista(bateK,' + ')]);if(fracoK.length)grupos.push(['Fraco: ',...lista(fracoK,', ')]);if(imuneK.length)grupos.push(['Imune: ',...imuneK.flatMap(([k,n],i)=>[...(i?[', ']:[]),C?C.tinta(n,k):n])]);
+   if(!m.boss&&Math.abs(passa-1)>.04){const s=document.createElement('b');s.style.color=RPAfinidade.cor(passa);s.textContent=RPAfinidade.pc(passa);grupos.push(['Seu golpe: ',s])}
    {const e=RPMales.info(m.id);if(e){const s=document.createElement('span');s.style.color=e.cor;s.textContent=e.nome+(e.comum?'':' (só elites)');grupos.push(['Causa: ',s])}}
    if(esp.length)grupos.push(['Espólio: '+esp.filter(([,ch])=>ch>=.01).map(([i])=>i.name).join(', ')]);if(raro.length)grupos.push(['Raro: '+raro.join(', ')]);
    grupos.forEach((g,i)=>{if(i)nota.append(' · ');nota.append(...g)})}li.append(nota);
   $('ol-mobs').append(li)
  }
  $('ol-region').textContent=z.name+' · Nv. '+z.level+' · '+z.spawns.length+' criaturas de '+new Set(z.spawns.map(a=>a[1])).size+' tipos';
- $('ol-travel').textContent='Viajar para '+z.name+'  ›';
+ $('ol-travel').textContent=golpe?.zero?'Viajar mesmo assim  ›':'Viajar para '+z.name+'  ›';
  $('ol-travel').dataset.travel=z.key;
  $('ol-mobs').scrollTop=0;
  const carta=$('ol-dest').querySelector('[aria-pressed=true]');(guides.length<2?carta:$('ol-guides').children[index]).focus({preventScroll:true});carta.scrollIntoView({block:'nearest'})
@@ -1503,7 +1547,7 @@ function install(){
  const cad=document.createElement('button');cad.id='cd-open';cad.className='small';cad.textContent='Caderno';cad.title='Caderno de Caça: quanto você já caçou de cada monstro';cad.onclick=()=>RPCaderno.abrir();livro.after(cad);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Sair da sala';back.onclick=()=>go(-1);b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button type="button" id="ol-caderno">Caderno</button><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">Mapa normal</button><button type="button" id="ol-pvp">Mapa PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button type="button" id="ol-caderno">Caderno</button><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-afinidade" role="status" hidden></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">Mapa normal</button><button type="button" id="ol-pvp">Mapa PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};$('ol-caderno').onclick=()=>{hideGuide();RPCaderno.abrir()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível, jóia nem material da Forja, pelo preço de venda. Trancado fica.
@@ -1880,11 +1924,14 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-quests.js
 // @include sprites-dinos.js
 // @include sprites-dungeons.js
+// @include sprites-hunts.js
+ for(const id in huntsKit){huntsKit[id].sozinho=true;delete wake[id];delete idle[id];moves[id]=[MOB_TYPES[id].golpe]}
+// @include sprites-pesadelos.js
  for(const id in dungeonsKit){delete wake[id];delete idle[id];if(!MOB_TYPES[id].boss)moves[id]=MOB_TYPES[id].skills.map(s=>s.name)}
 window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  Object.assign(moves,{d_raptor:['Bote','Garra em foice'],d_trik:['Chifrada','Pisada']});for(const id in dinosKit){delete wake[id];delete idle[id]}
  const valeKit={w_raptor_fenda:dinosKit.d_raptor,w_dilo_fenda:dinosKit.d_dilo};for(const id in valeKit){delete wake[id];delete idle[id]}moves.w_raptor_fenda=['Bote','Garra em foice'];
- for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit,...valeKit,...dungeonsKit})){packs[id]=u;names[id]??=MOB_TYPES[id].name;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+ for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit,...valeKit,...dungeonsKit,...huntsKit,...pesadelosKit})){packs[id]=u;names[id]??=MOB_TYPES[id].name;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
  for(const u of Object.values(questsKit))for(const v of Object.values(u.anims))if(v.de)v.src=u.anims[v.de].src;
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
@@ -1954,6 +2001,8 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   if(o.dead){clip=pose('death',o.actionStart??t,u.morre||.88)}
   else if(!actor&&valid(intro,t)&&!o.returning&&!o.bite&&o.aggro)clip=intro;
   else if(valid(event,t)&&(actor||((o.bite||event.resolved)&&!(o.stun>t)&&!o.returning)))clip=event;
+  // Atordoado, o Açougueiro mostra o tranco que o dono desenhou, uma vez, e fica no último quadro até passar.
+  else if(a.tonto&&o.stun>t){if(o.tontoDe===undefined||o.tontoFim!==o.stun&&t>=(o.tontoFim||0)){o.tontoDe=t}o.tontoFim=o.stun;clip=pose('tonto',o.tontoDe,.8)}
   else if(hot&&o.action==='hurt')clip=pose('hurt',o.actionStart??t,o.actionDur||.24);
   else if(hot&&(o.action.startsWith('attack')||RP_POSES[id]?.includes(o.action))&&!valid(event,t)&&!(o.stun>t)){
    clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
@@ -1995,7 +2044,10 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    if(k==='walk'&&o.step?.duration>0&&(u===packs.w_rat||u===packs.w_rat_gigante)){
     const n=conta(a[k])
     f=Math.round(clamp(o.step.elapsed/o.step.duration,0,1)*n)%n
-   }else f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
+   }
+   // Os chefes de pesadelo andam pelo chão que cobrem: a perna acompanha a marcha que acelera.
+   else if(k==='walk'&&u.ciclo&&o.step?.duration>0){if(o.passoVisto!==o.step){o.passoVisto=o.step;o.andou=(o.andou||0)+(o.passoAnda||0);o.passoAnda=Math.hypot(o.step.tx-o.step.fx,o.step.ty-o.step.fy)}f=Math.floor((o.andou+o.passoAnda*clamp(o.step.elapsed/o.step.duration,0,1))/u.ciclo*conta(a[k]))%conta(a[k])}
+   else f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
   }
   return {id,k,f,dx,dy,flip:!!o.flip!==!!u.mirror}
  }
@@ -2035,6 +2087,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   const some=u.morre?u.morre+.6:1.22;if(o.dead&&o.cfg?.front&&age>some)return;
   c.save();c.imageSmoothingEnabled=false;
   if(o.dead&&o.cfg?.front)c.globalAlpha*=clamp((some-age)/.4,0,1);
+  if(o.wind?.some&&!o.dead){const h=o.wind,k=t-h.from;for(const [de,ate] of h.some)c.globalAlpha*=1-clamp((k-de)/.22,0,1)*clamp((ate-k)/.22+1,0,1);if(c.globalAlpha<.02){c.restore();return}}
   const x=o.x+v.dx,y=o.y+v.dy;
   if(!o.dead&&!o.silhueta){
    c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(x),Math.round(v.id==="dwarf"&&v.dy<0&&!v.dx?o.y:y),Math.min(o.cfg?.boss?64:25,Math.round(u.width*z*(o.cfg?.boss?.42:.34))),o.cfg?.boss?9:4,0,0,2*Math.PI);c.fill()
@@ -2105,6 +2158,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  return {extra,names,packs,rhythms,moves,awaken,start,finish,clean,dash,projectile,state,render,ponto}
 })();
 
+// @include afinidade.js
 // @include regras-hunt.js
 // @include ecos.js
 // @include elites.js
@@ -2142,7 +2196,7 @@ const Sprites=(()=>{
  }
  async function rest(){
   for(const [id,a] of [...queue]){
-   if(a.sozinho)continue;// chefe de quest: a folha é grande e só desce para quem entra na ruptura dele (rp-hunt-travel) ou abre a ficha dele na wiki
+   if(a.sozinho)continue;// chefe de quest e bicho de hunts.json: a folha só desce para quem entra lá (rp-hunt-travel) ou abre a ficha dele
    try{await load(id)}catch(e){console.warn(id,e)}
   }
  }

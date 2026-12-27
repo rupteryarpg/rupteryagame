@@ -39,8 +39,15 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // as Profundezas de Vorgath e a Rainha (13 monstros, uma chefe e os textos deles nos cinco idiomas).
 // 2,19 MB com os itens por classe: 93 peças novas nas cinco línguas, a tabela de donos e a passiva dos itens de chefe (cerca de 20 KB).
 // 2,21 MB com as três dungeons do dono (12 monstros, nove golpes de chefe com as cenas e os textos; os desenhos são baixados só lá dentro) e a party que segue o líder (segue-lider.js, cerca de 12 KB com os textos) e o nível livre no menu Dev, mais o golpe dos chefes, o passo sem correria, o ritmo dos pedidos e a dungeon de teste do menu Dev (4 KB).
-// 2,26 MB com o Caderno de Caça (caderno.js, os textos nas cinco línguas e os endereços dos 32 cenários, que são imagens à parte e só baixam na página aberta: cerca de 27 KB).
-assert(start < 2.275e6, 'O código inicial passou de 2,275 MB: '+start)
+// 2,24 MB com o efeito de cada um dos 16 conjuntos completos, a Rúpnica coringa e o Baú do Premier (tabela, regras, escudo e textos: cerca de 9 KB).
+// 2,25 MB com as três hunts do 55 ao 67 (nove monstros em hunts.json, as medidas dos desenhos e a afinidade na tela e no farm); os desenhos e os cenários são baixados só lá.
+// 2,26 MB com os três assassinos das rupturas (36 KB: golpes e cenas próprios, o sono, a tabela de quadros e os textos nas cinco línguas; folhas e mapas são imagens à parte).
+// 2,30 MB com os três trabalhos acima juntos (efeitos dos sets, hunts do 55 ao 67 e assassinos).
+// 2,33 MB com o Caderno de Caça (caderno.js, os textos nas cinco línguas e os endereços dos cenários, que são imagens à parte e só baixam na página aberta: cerca de 27 KB).
+assert(start < 2.33e6, 'O código inicial passou de 2,33 MB: '+start)
+// WebP com menos de 30 bytes não abre no Safari/WebKit: uma imagem vazia dessas deixava a praça inteira sem cenário.
+for (const f of fs.readdirSync('.').filter(f => f.endsWith('.js'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]{4,60})(?![A-Za-z0-9+/=])/g))
+  assert(Buffer.from(m[1], 'base64').length >= 30, f + ': WebP de menos de 30 bytes; use PNG')
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele

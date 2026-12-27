@@ -101,7 +101,11 @@ const PASSIVA={gryphon:m=>toca('gr-plumas',m.x,m.y-20,{flip:m.flip}),rider:m=>to
  dragon:o=>carga('fogo',o,false),demon:o=>toca('bt-sombra',o.x,o.y-20,{flip:o.flip}),rex:m=>toca('mb-mordida-p',m.x,m.y-12,{flip:m.flip}),
  // Dos conjuntos: nas que nascem de habilidade o lampejo sai da arma, nas outras aparece no monstro, sempre na cor da classe.
  glad:o=>carga('ouro',o,false),dwarf:o=>carga('fogo',o,false),mage:o=>carga('arcano',o,false),clerig:o=>carga('luz',o,false),kharveth:o=>carga('fogo',o,false),
- viking:m=>toca('bt-sangue',m.x,m.y-20,{}),monk:m=>toca('bt-raio',m.x,m.y-20,{}),arch:m=>toca('bt-folha',m.x,m.y-20,{}),pyro:m=>toca('bt-fogo',m.x,m.y-20,{}),vorgath:m=>toca('bt-sombra',m.x,m.y-20,{}),morvane:m=>toca('bt-gelo',m.x,m.y-20,{})};
+ viking:m=>toca('bt-sangue',m.x,m.y-20,{}),monk:m=>toca('bt-raio',m.x,m.y-20,{}),arch:m=>toca('bt-folha',m.x,m.y-20,{}),pyro:m=>toca('bt-fogo',m.x,m.y-20,{}),vorgath:m=>toca('bt-sombra',m.x,m.y-20,{}),morvane:m=>toca('bt-gelo',m.x,m.y-20,{}),
+ // Do conjunto completo: aparecem no herói quando o efeito age (escudo, cura, pele). Fonte, custo menor, esquiva e cura maior não têm desenho próprio.
+ 'set-campeao-de-eldravya':o=>preso('aco-redoma',o,1.6),'set-trovao-de-skaldheim':o=>preso('luz-redoma%azulada',o,1.2),'set-mestre-ferreiro-de-thrundar':o=>toca('aco-escudo',0,0,{follow:o,flip:o.flip}),
+ 'set-arquimago-de-arka':o=>preso('luz-redoma%sombra',o,1.2),'set-anjo-hazael':o=>preso('luz-redoma',o,1.2),'set-senhor-das-cinzas':o=>toca('pyro-estouro',0,-18,{follow:o}),
+ 'set-jarl-de-skaldheim':o=>toca('pocao-vida',0,0,{follow:o}),'set-dragao-de-ryukuzan':o=>toca('pocao-vida',0,0,{follow:o}),'set-forja-viva-de-thrundar':o=>toca('pocao-vida',0,0,{follow:o}),'set-luar-de-sylvaren':o=>toca('pocao-vida',0,0,{follow:o})};
 // Desenho que falha não pode levar junto o golpe nem a habilidade: vira relato e o jogo segue.
 const passiva=(k,o)=>{if(!o||typeof PASSIVA[k]!=='function')return;try{PASSIVA[k](o)}catch(e){if(typeof RPRelato!=='undefined')RPRelato.erro(e,'passiva '+k)}};
 // ───────────── Anão ─────────────
@@ -219,7 +223,7 @@ function morador(c,id,x,y,t,fase=0,flip=false){
 }
 // Efeitos negativos no herói (males.js). Veneno e sangue são chamados a cada passo enquanto duram: um laço só acende quando o anterior acaba, e curar apaga na hora certa.
 const laco=(k,nome)=>o=>{if(!(o[k]>worldTime)){const d=EFEITOS[nome].dur;o[k]=worldTime+d;preso(nome,o,d,{some:0,surge:0})}};
-const males={veneno:laco('venenoVisto','male-veneno'),sangue:laco('sangueVisto','vk-sangra'),armadura(o){toca('male-armadura',0,0,{follow:o})}};
+const males={veneno:laco('venenoVisto','male-veneno'),sangue:laco('sangueVisto','vk-sangra'),armadura(o){toca('male-armadura',0,0,{follow:o})},sono:o=>dormindo(o)};
 // @include anao-forja.js
 const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk,sam};
 // O golpe no corpo do monstro, com o efeito da classe.

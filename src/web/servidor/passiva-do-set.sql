@@ -1,6 +1,6 @@
 -- Passiva em toda peça Lendária ou Mítica (26/12/2026). Pedido do dono: "todo o set tem que ter a passiva se eu pegar um capacete ele vai ter a passiva la
 -- e se eu completar o set a passiva completa, deve ser diminuida um pouco começa nos 5% a mais de dano ou seja o que for a passiva".
--- Gerado por servidor/gerar-passivas.cjs a partir de passivas.json: não editar à mão.
+-- Congelado: está no ar desde 26/12/2026. A tabela e as funções de hoje saem de set-completo.sql, que roda depois.
 --  1. cat_config 'passivas': a tabela de força (chefes e conjuntos juntos); 'passivas_pecas': de qual conjunto é cada peça, lida só ao refazer a ficha.
 --  2. A ficha leva pronto o que o golpe precisa (`golpes` e `teto`): passiva_golpe e passiva_uso não consultam mais nenhuma tabela.
 --  3. registrar_usos passa a dizer qual tecla foi usada (as passivas do Guerreiro e da Clériga só valem depois de certas habilidades).

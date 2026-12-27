@@ -46,7 +46,10 @@ def gente():
     r=np.array(Image.open('/home/claude/work/mapas/regua.png').convert('RGBA'));r[...,3]=np.where(r[...,3]>200,255,0)
     return [recorta(r[:,a:b]) for a,b in ((0,60),(62,118),(125,175),(190,230),(235,300),(300,370))]
 def uri(a):
-    b=io.BytesIO();pil(a).save(b,'WEBP',lossless=True,quality=100,method=6,exact=False);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+    b=io.BytesIO();pil(a).save(b,'WEBP',lossless=True,quality=100,method=6,exact=False)
+    # WebP com menos de 30 bytes (imagem toda vazia) não abre no Safari/WebKit, e a cena inteira ficava sem arte: nesse caso, PNG.
+    if len(b.getvalue())<30:b=io.BytesIO();pil(a).save(b,'PNG',optimize=True);return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+    return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 def exporta(mapa,cenas,extra={},nota=''):
     arte={k:uri(v) for k,v in extra.items()};dados={}
     for c in cenas:
