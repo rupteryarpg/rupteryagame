@@ -63,7 +63,7 @@ Object.assign(data.mobs,{
  // A simulação usa as mesmas regras sem vestir itens, curar ou gastar recursos.
  function calcular(base,nivel,pecas,simular){
   const s=stats(base,nivel,pecas,data);
-  Armory.applyTraining(s,p.id);Armory.stars.apply(s,pecas,simular);RPJoias.aplicar(s,pecas);window.RPPets?.aplicar(s,base);
+  Armory.applyTraining(s,p.id);Armory.stars.apply(s,pecas,simular);RPJoias.aplicar(s,pecas);window.RPPets?.aplicar(s,base);window.RPRunas?.aplicar(s);
   // Encantamento: resistência a físico vale para corte, perfuração e impacto; vida por segundo soma à das estrelas.
   if(s.resist.physical)for(const k of ['slash','pierce','blunt'])s.resist[k]=(s.resist[k]||0)+(s.resistFisica||0);
   if(s.vidaseg&&s.star)s.star.life=(s.star.life||0)+s.vidaseg;
@@ -108,6 +108,7 @@ Object.assign(data.mobs,{
    if('locks' in saved||'gold' in saved)p.locks=saved.locks&&typeof saved.locks==='object'?saved.locks:{};
    // Pets do herói (servidor): {tem: [...], ativo}.
    if('pets' in saved||'gold' in saved)p.pets=saved.pets&&typeof saved.pets==='object'?saved.pets:null;
+   if('runas' in saved||'gold' in saved)p.runas=saved.runas&&typeof saved.runas==='object'?saved.runas:null;
    const checked=Armory.normalize(saved,p.id,p.level);
    gear=Object.fromEntries(Object.entries(checked.equipment).map(([k,id])=>[k,Armory.book.get(id)]));
    bag=checked.bag.map(id=>Armory.book.get(id));recalc();lastDraw="";drawBag();drawSlots();drawStats(true);return true
@@ -170,7 +171,7 @@ Object.assign(data.mobs,{
  // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.
  function sync(c,force){
    if(!ensure())return;
-   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,c.pets,p.id]);
+   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,c.pets,c.runas,p.id]);
    if(!force&&kit===lastKit&&lastOwner===p){updateUI();return}
    lastKit=kit;restore(c);updateUI()
  }
@@ -345,7 +346,8 @@ Object.assign(data.mobs,{
   if(vezes!==1){for(const k of Object.keys(result.parts))result.parts[k]*=vezes;result.total=Math.round(result.total*vezes)}
   // Reflexo: o monstro devolve parte do dano do elemento (ex.: morto-vivo devolve 300% do dano sombrio). O jogador defende com a própria ficha.
   for(const [kind,pc] of Object.entries(alvo.reflete||{}))if(parts[kind]>0&&!p.dead){const volta=damage({[kind]:parts[kind]*pc/100},s,RPJoias.resMax).total;float(p.x,p.y-58,'Refletido',data.colors[kind]);oldDamagePlayer(volta,m)}
-  if(!result.total){float(m.x,m.y-42,'Imune','#c8d0dc');RPAfinidade.imune(m);return}
+  // Imune ao golpe do herói, mas não à runa dele: o golpe segue sem dano, para o servidor ver se é a vez dela.
+  if(!result.total){float(m.x,m.y-42,'Imune','#c8d0dc');RPAfinidade.imune(m);if(!m.cfg?.room&&window.RPWorld?.live()&&window.RPRunas?.fere(m))window.RPWorld.registerHit(m,0,golpeForca,true);return}
   const index=floaters.length;window.RPCalibragem.avisa(m);
   const life=m.hp;oldDamageMob(m,result.total);partir(index,result.parts,'#181c18');
   if(critico)window.RPPassivas.critico(result.total,s);
@@ -360,9 +362,9 @@ Object.assign(data.mobs,{
  damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;const df=p.fragilAte>worldTime?{...s,def:s.def*RPMales.defesa()}:s;if(m?.cfg?.kind==='poison'&&!m.cfg.piso&&p.cleanUntil>worldTime)return;lastCombat=worldTime;
   // Encantamento da armadura: esquiva anula, bloqueio corta pela metade e a defesa contra Elite e chefe reduz.
   const E=window.RPEncantos,lim=E.C.limites;
-  const foge=(s.esquiva||0)+window.RPPassivas.esquiva();if(m&&foge&&Math.random()*100<Math.min(lim.esquiva,foge)){float(p.x,p.y-58,'Esquivou','#b9e87e');return}
+  const foge=(s.esquiva||0)+window.RPPassivas.esquiva()+(window.RPRunas?.esquiva()||0);if(m&&foge&&Math.random()*100<Math.min(lim.esquiva,foge)){float(p.x,p.y-58,'Esquivou','#b9e87e');return}
   if(m&&s.bloqueio&&Math.random()*100<Math.min(lim.bloqueio,s.bloqueio)){n*=.5;float(p.x,p.y-70,'Bloqueou','#a9cdf2')}
-  if(s.firmeza&&E.forte(m))n*=1-Math.min(lim.firmeza,s.firmeza)/100;if(m)n*=window.RPPassivas.firme();
+  if(s.firmeza&&E.forte(m))n*=1-Math.min(lim.firmeza,s.firmeza)/100;if(m)n*=window.RPPassivas.firme()*(window.RPRunas?.guarda()??1);
   if(m?.cfg?.room)n*=Salas.peso();n*=1.1;const ficha=data.mobs[m?.cfg?.ficha||m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),df,RPJoias.resMax),index=floaters.length;const fam=k=>window.RPCombate.fisico(k)?'physical':['dark','death'].includes(k)?'death':'element',partes={};let total=0;for(const [k,val] of Object.entries(v.parts)){const r=val*(1-(df.star?.[fam(k)]||0))*(1-(df.reducao||0)/100);partes[k]=r;total+=r}if(m?.cfg?.piso){const q=n/1.1/m.cfg.dmg,T=m.cfg.teto;total=Math.max(total,s.hp*m.cfg.piso/100*q);if(T)total=Math.min(total,s.hp*Math.min(T[0]*q,T[1])/100)}const vida=p.hp;if(v.total>0)oldDamagePlayer(Math.max(1,Math.round(total)),m);partir(index,partes,'#5c1010');window.RPMales?.golpe(m,vida-p.hp)};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
  const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);window.RPPassivas.tick(dt);window.RPEncantos.tick();window.RPMales?.tick();RPPocao.tick();prevUpdate(dt);};

@@ -1,0 +1,22 @@
+{"versao":1,
+ "pontos":[1,5,15,30],
+ "peso":{"chefe":3,"dungeon":2,"comum":[[1,1],[30,2],[100,3]]},
+ "vagas":[0,150,600],
+ "custo":[20,100,400],
+ "volta":10,
+ "runas":{
+  "fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},
+  "gelo":{"fam":"ataque","el":"ice","v":[30,45,60]},
+  "sagrada":{"fam":"ataque","el":"holy","v":[30,45,60]},
+  "sombra":{"fam":"ataque","el":"dark","v":[30,45,60]},
+  "veneno":{"fam":"ataque","el":"poison","v":[30,45,60]},
+  "terra":{"fam":"ataque","el":"nature","v":[30,45,60]},
+  "impacto":{"fam":"ataque","el":"blunt","v":[30,45,60]},
+  "guarda":{"fam":"defesa","ef":"guarda","v":[2,3,4]},
+  "vento":{"fam":"defesa","ef":"esquiva","v":[2,3,4]},
+  "vida":{"fam":"defesa","ef":"abate","v":[1,1.5,2]},
+  "mana":{"fam":"caca","ef":"mana","v":[1,2,3]},
+  "mira":{"fam":"caca","ef":"crit","v":[1,2,3]},
+  "ouro":{"fam":"caca","ef":"ouro","v":[2,3,5]},
+  "saber":{"fam":"caca","ef":"xp","v":[2,3,5]}
+ }}

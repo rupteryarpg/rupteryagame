@@ -183,7 +183,7 @@ function rpClaim(m,r){
  if(m.cfg.elite)float(m.x,m.y-63,'+'+r.ouro+' ouro','#ffe398');
  float(m.x,m.y-47,'+'+r.xp+' XP',r.xp>r.raw?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+r.xp+' XP · +'+r.ouro+' ouro','good');
  if(target===m){target=null;auto=false;path=[]}
- window.RPPassivas?.abateu(m)
+ window.RPPassivas?.abateu(m);window.RPRunas?.abateu(m)
 }
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
