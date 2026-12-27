@@ -1,6 +1,7 @@
 // Mede uma hunt: um herói do nível pedido, com o melhor equipamento até Épico que cai ou se compra, caça sozinho no auto farm, no banco local.
 // node ferramentas/luta-hunt.cjs <mapas: 4,9,10,13,3> <classe> <nivel> [segundos=90] [kit=normal|troca]   ·   uma linha por mapa
 // normal: a melhor arma da classe, sem jóia nem infusão. troca: a arma, a infusão e quatro jóias Médias (duas na arma, duas na secundária ou no colar) que rendem mais NAQUELA hunt.
+// CADERNO=2000 começa com esses abates em toda página do Caderno de Caça (o bônus de cada grau: caderno.json).
 // ARMA="id ou nome" veste essa arma no lugar da escolhida.
 const {iniciar}=require('../servidor/teste/jogo.cjs')
 const mapas=process.argv[2].split(',').map(Number),classe=process.argv[3],nivel=+process.argv[4],SEG=+(process.argv[5]||90),KIT=process.argv[6]||'normal',P='rp_pixel_private.'
@@ -24,6 +25,7 @@ const total=(n,x)=>{let t=x;for(let k=1;k<n;k++)t+=custo(k);return t};let custo
     return {eq,pocoes:POCOES,pecas,escolha,nome:z.name}},[nivel,mapa,KIT==='troca',process.env.ARMA||''])
    const bolsa=[];for(const t of ['vida','mana'])for(const id of h.pocoes[t])if(id!=='pocoes')for(let k=0;k<25;k++)bolsa.push(id)
    await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2],(data->'characters'->$2)||$1::jsonb),rev=rev+1 where user_id=$3`,[JSON.stringify({level:nivel,xp:0,kills:0,pots:100,equipment:{...h.eq,bag:'mochila-de-couro'},bag:bolsa,gold:5000,starKeys:{bag:{},equipment:{}},joias:{},...(h.pecas||{})}),classe,eu()])
+   if(+process.env.CADERNO)await sql(`insert into ${P}caderno select $1,$2,id,$3 from ${P}cat_criaturas on conflict(user_id,heroi,criatura) do update set n=excluded.n`,[eu(),classe,+process.env.CADERNO]);const lido=async()=>(await sql(`select coalesce(sum(n),0)::int n from ${P}caderno where user_id=$1 and heroi=$2`,[eu(),classe]))[0].n,c0=await lido()
    await sql(`update ${P}players set x=1040,y=784 where user_id=$1`,[eu()])
    await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,classe);await ate(L=>p.level===L,nivel)
    await p.waitForTimeout(800);const s0=await p.evaluate(()=>{p.hp=p.maxhp;p.mp=p.maxmp;return {vida:p.maxhp,atk:rupteryaRPG.stats().atk}})
@@ -32,6 +34,6 @@ const total=(n,x)=>{let t=x;for(let k=1;k<n;k++)t+=custo(k);return t};let custo
    let morreu=0,minimo=100;const pocoes=()=>p.evaluate(()=>p.pots+rupteryaRPG.bag().filter(i=>/^pocao/.test(i)).length),q0=await pocoes(),t0=Date.now()
    while(liga&&Date.now()-t0<SEG*1000){const s=await p.evaluate(()=>({morto:p.dead,hp:Math.round(100*p.hp/p.maxhp),on:RHUNT.farm().on}));if(s.hp<minimo)minimo=s.hp;if(s.morto){morreu=Math.round((Date.now()-t0)/1000);break}if(!s.on)await p.evaluate(()=>RHUNT.ligar());await p.waitForTimeout(400)}
    const seg=(Date.now()-t0)/1000,gasto=q0-await pocoes();await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(1500);const f=await j.personagem(0,classe),xp=total(f.level,f.xp)-total(nivel,0)
-   console.log([h.nome,classe,nivel,KIT,'passa '+passa+'%','atk '+s0.atk,'vida '+s0.vida,liga?f.kills+' abates':'farm recusado',liga?Math.round(xp/seg*3600)+' XP/h':'',liga?Math.round((f.gold-5000)/seg*3600)+' ouro/h':'',morreu?'MORREU aos '+morreu+' s':'vida mín '+minimo+'%','poções '+gasto,h.escolha].join(' · '))
+   console.log([h.nome,classe,nivel,KIT,'passa '+passa+'%','atk '+s0.atk,'vida '+s0.vida,liga?f.kills+' abates ('+(await lido()-c0)+' no caderno)':'farm recusado',liga?Math.round(xp/seg*3600)+' XP/h':'',liga?Math.round((f.gold-5000)/seg*3600)+' ouro/h':'',morreu?'MORREU aos '+morreu+' s':'vida mín '+minimo+'%','poções '+gasto,h.escolha].join(' · '))
    if(morreu)await p.evaluate(()=>document.querySelector('#respawn,#rp-respawn')?.click()).catch(()=>{})}
  }catch(e){console.log('erro '+classe+' '+String(e.message||e).slice(0,300)+' '+JSON.stringify(j.erros).slice(0,300))}finally{await j.fechar();process.exit(0)}})()

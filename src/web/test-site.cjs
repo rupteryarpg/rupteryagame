@@ -43,8 +43,8 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,25 MB com as três hunts do 55 ao 67 (nove monstros em hunts.json, as medidas dos desenhos e a afinidade na tela e no farm); os desenhos e os cenários são baixados só lá.
 // 2,26 MB com os três assassinos das rupturas (36 KB: golpes e cenas próprios, o sono, a tabela de quadros e os textos nas cinco línguas; folhas e mapas são imagens à parte).
 // 2,30 MB com os três trabalhos acima juntos (efeitos dos sets, hunts do 55 ao 67 e assassinos).
-// 2,33 MB com o Caderno de Caça (caderno.js, os textos nas cinco línguas e os endereços dos cenários, que são imagens à parte e só baixam na página aberta: cerca de 27 KB).
-assert(start < 2.33e6, 'O código inicial passou de 2,33 MB: '+start)
+// 2,34 MB com o Caderno de Caça (caderno.js, os textos nas cinco línguas e os endereços dos cenários, que são imagens à parte e só baixam na página aberta: cerca de 32 KB).
+assert(start < 2.34e6, 'O código inicial passou de 2,34 MB: '+start)
 // WebP com menos de 30 bytes não abre no Safari/WebKit: uma imagem vazia dessas deixava a praça inteira sem cenário.
 for (const f of fs.readdirSync('.').filter(f => f.endsWith('.js'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]{4,60})(?![A-Za-z0-9+/=])/g))
   assert(Buffer.from(m[1], 'base64').length >= 30, f + ': WebP de menos de 30 bytes; use PNG')

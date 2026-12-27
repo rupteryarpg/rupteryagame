@@ -38,7 +38,7 @@ const RPCaderno=window.RPCaderno=(()=>{
   const cab=Object.values(RPRuptura.G.mundos).find(w=>w.chefe===id)?.cabeca;
   pronta(id,im=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;
    if(!sombra&&!a.sozinho&&!cab)g.drawImage(RPWiki.retrato(id,60),0,0);
-   else if(!sombra&&cab)g.drawImage(im,cab[0]+18,cab[1],60,60,0,0,60,60);
+   else if(!sombra&&cab){const x=Math.max(0,Math.min(cab[0]+18,u.w-60)),w=Math.min(60,u.w);g.drawImage(im,x,cab[1],w,60,0,0,w,60)}
    else{const [x,y,w,h]=corpo(id,im,u),k=Math.max(1,Math.ceil(Math.max(h/56,w/58)));g.drawImage(im,x,y,w,h,Math.round(30-w/k/2),Math.round(58-h/k),Math.round(w/k),Math.round(h/k))}});return c
  }
  // Onde o bicho está dentro do primeiro quadro: [x, y, largura, altura].
