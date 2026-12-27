@@ -2,7 +2,7 @@
 //  1. a regra: monstro marcado, elite, Eco ou chefe que tira vida pode envenenar (corta a cura), fazer sangrar (tira vida por alguns segundos) ou
 //     quebrar a armadura (−30% de defesa física). É sempre por chance, e a resistência ao tipo do golpe diminui essa chance. Números e quem causa: males.json.
 //     Cada jogo cuida só do próprio herói, como todo dano de monstro; o PvP não passa por aqui.
-//  2. os ícones em cima da barra de XP: cada linha de LISTA lê o estado que a conta usa. Nada decorativo.
+//  2. os ícones em cima da barra de XP: cada linha de LISTA lê o estado que a conta usa. Nada decorativo. A cura da poção (pocao-vida.js) aparece aqui também, com a borda verde.
 //  ate   instante (worldTime) em que acaba · dura  duração cheia, para a barrinha · solto  sem contagem: dura enquanto o herói fica no lugar
 window.RPMales=(()=>{
 'use strict';
@@ -69,6 +69,7 @@ const info=(id,chefe)=>{const k=de(id);return k&&{k,...FICHA[k],comum:marcado(id
 const CHAO={poison:['x-poca','Poça de veneno'],fire:['x-queima','Chão em chamas']},chao=()=>CHAO[p.chao?.kind]||['x-alma','Chama das almas'];
 const veioDe=k=>()=>p.males?.quem[k]||'',com=(k,ate,faz)=>({id:k,icone:()=>FICHA[k].icone,nome:()=>FICHA[k].estado,ate,dura:()=>C[k].dura,faz,causa:veioDe(k),contra:FICHA[k].contra});
 const LISTA=[
+ {id:'cura',bom:true,icone:()=>'pocao-vida',nome:()=>'Curando',ate:()=>p.curaAos?.ate,dura:()=>p.curaAos.n,faz:()=>'+'+num(Math.round(p.curaAos.seg))+' de vida por segundo',causa:()=>'Poção de vida'},
  {id:'pedra',icone:()=>'x-pedra',nome:()=>'Petrificado',ate:()=>p.presoAte,dura:()=>2.5,faz:()=>'Você não anda, não ataca e não usa habilidades.',causa:()=>'Olhar da Medusa'},
  {id:'sono',icone:()=>'x-sono',nome:()=>'Dormindo',ate:()=>p.dormeAte,dura:()=>C.sono.dura,faz:()=>'Você não anda, não ataca e não usa habilidades. Um golpe acorda.',causa:veioDe('sono')},
  com('armadura',()=>p.fragilAte,()=>'Defesa física −'+C.armadura.corta+'%'),
@@ -77,21 +78,21 @@ const LISTA=[
  {id:'lento',icone:()=>'x-lento',nome:()=>'Lentidão',ate:()=>p.slowUntil,dura:()=>1.2,solto:true,faz:()=>'Velocidade −'+pct(1-Armory.stars.speed(1)),causa:()=>'Saia de cima da poça para passar.'},
  {id:'chao',icone:()=>chao()[0],nome:()=>chao()[1],ate:()=>p.chao?.ate,dura:()=>1,solto:true,faz:()=>'−'+num(p.chao.dano)+' de vida a cada 0,7 s',causa:()=>'Saia de cima do chão que fere.'}
 ];
-const caixa=document.createElement('div');caixa.id='rp-males';caixa.setAttribute('aria-label','Efeitos negativos');caixa.hidden=true;
+const caixa=document.createElement('div');caixa.id='rp-males';caixa.setAttribute('aria-label','Efeitos no herói');caixa.hidden=true;
 const dica=document.createElement('div');dica.id='rp-mal-dica';dica.setAttribute('role','tooltip');dica.hidden=true;
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s)e.textContent=s;return e};
 let aberta=null,escrita='',ateToque=0;const vivos=new Map();
 const ativos=()=>typeof p==='undefined'||!p||!ready||p.dead?[]:LISTA.filter(m=>m.ate()>worldTime);
 // Só reescreve quando algum texto muda, para a tradução não trabalhar à toa.
 function mostra(m){
- aberta=m.id;const L=[['b',m.nome()],['span',m.faz()],...(m.causa()?[['i',m.causa()]]:[]),...(m.contra?[['i',m.contra]]:[]),...(m.solto?[]:[['small','Acaba em '+Math.ceil(m.ate()-worldTime)+' s']])],k=L.join('|');
+ aberta=m.id;dica.classList.toggle('bom',!!m.bom);const L=[['b',m.nome()],['span',m.faz()],...(m.causa()?[['i',m.causa()]]:[]),...(m.contra?[['i',m.contra]]:[]),...(m.solto?[]:[['small','Acaba em '+Math.ceil(m.ate()-worldTime)+' s']])],k=L.join('|');
  if(k!==escrita){escrita=k;dica.replaceChildren(...L.map(([t,s])=>el(t,'',s)))}
  dica.hidden=false;const b=vivos.get(m.id)?.b;if(b)dica.style.left=b.offsetLeft+'px'
 }
 function esconde(){aberta=null;dica.hidden=true}
 function cria(m){
  const b=el('button','rp-mal');b.type='button';b.dataset.mal=m.id;const n=el('b'),i=el('i');
- b.append(RPArte.desenhoDe(m.icone()),n,i);
+ b.classList.toggle('bom',!!m.bom);b.append(RPArte.desenhoDe(m.icone()),n,i);
  b.onpointerenter=e=>{if(e.pointerType==='mouse')mostra(m)};b.onpointerleave=e=>{if(e.pointerType==='mouse')esconde()};
  b.onfocus=()=>{if(b.matches(':focus-visible'))mostra(m)};b.onblur=esconde;
  b.onclick=e=>{e.stopPropagation();if(aberta===m.id&&e.pointerType!=='mouse')return esconde();mostra(m);ateToque=e.pointerType==='mouse'?0:performance.now()+4000};
@@ -108,7 +109,7 @@ function passo(){
  const L=ativos(),ids=new Set(L.map(m=>m.id));
  for(const [id,v] of vivos)if(!ids.has(id)){v.b.remove();vivos.delete(id);if(aberta===id)esconde()}
  if(caixa.hidden!==!L.length)caixa.hidden=!L.length;
- if(!L.length)return;lugar();caixa.classList.toggle('muitos',L.length>4);
+ if(!L.length)return;lugar();caixa.classList.toggle('muitos',L.length>4);caixa.classList.toggle('cheio',L.length>6);
  for(const m of L){
   let v=vivos.get(m.id);if(v&&v.icone!==m.icone()){v.b.remove();v=null}
   if(!v){v=cria(m);vivos.set(m.id,v);caixa.insertBefore(v.b,dica)}

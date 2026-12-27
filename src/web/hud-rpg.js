@@ -14,7 +14,7 @@ const tipoDe=id=>AUTO.includes(id)?id.slice(5):POCOES.vida.includes(id)?'vida':P
 const arm=()=>{try{return Armory}catch{return null}};
 const item=id=>arm()?.book?.get(id==='pocoes'?'pocao-de-vida':id);
 const nome=id=>id==='pocoes'?'Poção de vida pequena':item(id)?.name||id;
-const texto=id=>{if(id==='pocoes')return 'Cura até 65 de vida.';const v=item(id)?.values||{},lv=item(id)?.level>1?' Nível '+item(id).level+'.':'';return v.refill?'Recupera '+v.refill+' de mana.'+lv:v.heal?'Recupera '+v.heal+' de vida.'+lv:'Protege contra veneno por 12 s.'};
+const texto=id=>{if(id==='pocoes')return RPPocao.texto(id)+'.';const v=item(id)?.values||{},lv=item(id)?.level>1?' Nível '+item(id).level+'.':'';return v.refill?'Recupera '+v.refill+' de mana.'+lv:v.heal?RPPocao.texto(id)+'.'+lv:'Protege contra veneno por 12 s.'};
 const quantos=id=>{if(!P())return 0;if(id==='pocoes')return p.pots||0;const bag=window.rupteryaRPG?.bag?.()||[];return bag.filter(v=>v===id).length};
 // O que está no espaço agora: a poção escolhida ou, se ela acabou, outra do mesmo tipo que o herói tenha.
 function atual(n){const id=slots[n],t=tipoDe(id);if(!t||!AUTO.includes(id)&&quantos(id)>0)return id;return P()&&escolhePocao(t)||(AUTO.includes(id)?POCOES[t][0]:id)}
@@ -64,13 +64,14 @@ document.addEventListener('pointerdown',e=>{if(!lista.hidden&&!e.target.closest(
 
 let ocupado=false;
 function aviso(t,c='#d9cfb4'){if(P()&&typeof float==='function')float(p.x,p.y-48,t,c)}
+const curando=id=>{const m=RPPocao.espera(id);if(m)aviso(m.replace(/\.$/,''));return !!m};
 async function usar(n){
  if(!P()||!pronto()||p.dead||ocupado)return;const id=atual(n);
- if(id==='pocoes'){if(p.pots<=0)return aviso('Sem poções');if(p.hp>=p.maxhp)return aviso('Vida cheia');potion('pocoes');updateUI();return}
+ if(id==='pocoes'){if(p.pots<=0)return aviso('Sem poções');if(p.hp>=p.maxhp)return aviso('Vida cheia');if(curando(id))return;potion('pocoes');updateUI();return}
  const bag=window.rupteryaRPG?.bag?.()||[],k=bag.indexOf(id);if(k<0)return aviso('Sem '+nome(id));
  const v=item(id)?.values||{};
  if(v.heal||v.refill){
-  if(v.heal&&p.hp>=p.maxhp)return aviso('Vida cheia');if(v.refill&&p.mp>=p.maxmp)return aviso('Mana cheia');
+  if(v.heal&&p.hp>=p.maxhp)return aviso('Vida cheia');if(v.heal&&curando(id))return;if(v.refill&&p.mp>=p.maxmp)return aviso('Mana cheia');
   if((item(id).level||1)>p.level)return aviso('Nível '+item(id).level);
   bolsaPocao(id);return
  }
@@ -117,7 +118,7 @@ let desenhado='';
 function tick(){
  layout();if(!P())return;acabando();
  const lv=player=>player?.querySelector('.rp-lvl');const l=lv(document.querySelector('.rp-player'));if(l)l.textContent=p.level;
- const agora=[atual(0),atual(1)],marca=agora.join('|')+'|'+p.id;
+ const agora=[atual(0),atual(1)],marca=agora.join('|')+'|'+p.id+'|'+RPPocao.texto('pocoes');
  if(marca!==desenhado){desenhado=marca;botoes.forEach((b,n)=>{const id=agora[n];b.querySelector('.rp-cons-art').replaceChildren(desenho(id));b.setAttribute('aria-label',nome(id)+'. '+texto(id)+' Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.');b.title=nome(id)+' — '+texto(id)})}
  botoes.forEach((b,n)=>{
   const id=agora[n],q=quantos(id);b.querySelector('.rp-cons-n').textContent=q;

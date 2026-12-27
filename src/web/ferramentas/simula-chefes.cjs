@@ -4,6 +4,7 @@
 //     modo=sala|eco  chefe=w_gryphon,…|todos  classe=glad,…|quatro|todas  nivel=75,150,200  grupo=1,2,5  kit=bom|topo  jeito=bem|medio|parado  n=lutas por linha
 //   modo=aviso: para cada habilidade, quanto sobra do aviso para um herói a 94 px/s (o Viking) que já está perto do chefe, em cada casa em volta dele.
 //   heroi=arquivo.json (no lugar de classe, nivel e kit): um herói com peças próprias, {classe, level, eq, sk, joias, graus}. Dado de conta de verdade fica fora do Git.
+//   POCAO='{"ligado":false}' troca os números da poção de vida (calibragem.json, pocao)
 //   REGRAS='{"salas":{…},"chefes":{…},"eco":{…}}' troca números só na simulação · DETALHE=1 mostra o dano por golpe · JSON=1
 // kit bom: melhor peça de cada espaço até o nível, forja +7, encantamento Raro e uma jóia Média. topo: +10, encantamento Lendário e duas jóias Grandes
 //   (nas defesas, uma contra o elemento do chefe; Defesa contra Elite e chefe só na armadura) e uma peça Eco desperta. jeito bem: reage em 0,35 s e erra pouco; medio: 0,7 s e erra mais; parado: nunca sai do lugar.
@@ -48,7 +49,7 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
   return pronto()
  }
  function pronto(){
-  const f=rupteryaRPG.stats();p.hp=p.maxhp;p.mp=p.maxmp;p.dead=false;$id('death').classList.remove('show');for(const k in p.cd)p.cd[k]=0;p.cd.f=0;p.nextAtk=0;p.guard=0;p.immune=0;p.pocaoAte={};p.samLock=0;p.firme=0;p.vkRune=null;p.vkFrenzy=p.vkFury=0;return f
+  const f=rupteryaRPG.stats();p.hp=p.maxhp;p.mp=p.maxmp;p.dead=false;$id('death').classList.remove('show');for(const k in p.cd)p.cd[k]=0;p.cd.f=0;p.nextAtk=0;p.guard=0;p.immune=0;p.pocaoAte={};p.curaAos=null;p.samLock=0;p.firme=0;p.vkRune=null;p.vkFrenzy=p.vkFury=0;return f
  }
  // As contas do servidor (chefe_mec), para um herói de verdade e N−1 aliados que cumprem a parte deles.
  function mecanica(CH,m,N,vida,bem){
@@ -154,7 +155,8 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
    return null}
   function bot(){
    if(p.dead)return
-   if(p.hp<p.maxhp*J.pot&&worldTime>=(p.pocaoAte.vida||0)){p.pocaoAte.vida=worldTime+1;pot++;const n=nivel>=38?500:nivel>=24?220:60;ganha(p,'hp',n+(f.cura||0))}
+   {const id=nivel>=38?'pocao-de-vida-grande':nivel>=24?'pocao-de-vida-media':'pocoes',C=RPPocao.config(); // com a cura em 15 s, o herói mantém uma poção correndo sempre que já perdeu meia dose
+    if(worldTime>=(p.pocaoAte.vida||0)&&(C?!RPPocao.ativa()&&p.maxhp-p.hp>=RPPocao.total(id)/2:p.hp<p.maxhp*J.pot)){p.pocaoAte.vida=worldTime+1;pot++;RPPocao.bebe(id)}}
    if(p.mp<p.maxmp*.3&&worldTime>=(p.pocaoAte.mana||0)){p.pocaoAte.mana=worldTime+1;pmana++;ganha(p,'mp',nivel>=38?350:150)}
    const w=m.wind;if(w&&w!==vento){vento=w;ign=Math.random()<J.erro;const de=w.from+J.re;skills.push([w.from,w.end,w.skill.type]);for(const h of w.fases)if(!h.casas.length)continue;else{const s=new Set(h.casas.map(c=>c.gx+','+c.gy));ameaca.push({s,h:w.from+h.t,ate:w.from+h.t+.02,w,de});if(h.fica)ameaca.push({s,h:w.from+h.t,ate:w.from+h.t+h.fica.seg,chao:1,w,de})}}
    if(!w&&vento){ameaca=ameaca.filter(a=>a.chao&&a.h<=worldTime);vento=null}
@@ -190,6 +192,7 @@ const media=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0,f1=v=>v.toFixed(1).rep
   await j.entrar(pg,'glad','Sim');await pg.waitForTimeout(600)
   const J=base('joias.json');await pg.evaluate(([c,r])=>{window.__cores=c;window.__res=r},[Object.entries(J.cores),Object.fromEntries(Object.entries(J.tipos).filter(([,t])=>t.lado==='defesa').map(([k,t])=>[t.el,k]))])
   await pg.evaluate(dentro)
+  if(E.POCAO)await pg.evaluate(c=>RPCalibragem.receber({...RPCalibragem.config(),pocao:{...RPCalibragem.config()?.pocao,...c}}),JSON.parse(E.POCAO))
   if(modo==='aviso'){for(const c of chefes)for(const [k,v] of Object.entries(await pg.evaluate(c=>__sim.aviso(c),c)))console.log(c.slice(2).padEnd(9),k.padEnd(11),v?`sobra no pior lugar ${f1(v.min)} s · no comum ${f1(v.meio)} s · casas sem saída ${v.semSaida} de ${v.casas}`:'mexe no herói no meio do golpe: veja a luta simulada');return}
   for(const chefe of chefes)for(const N of lista('grupo','1').map(Number))for(const nivel of HEROI?[HEROI.level]:lista('nivel','200').map(Number)){
    const kit=HEROI||A.kit||(nivel>=200?'topo':'bom'),porClasse=[]

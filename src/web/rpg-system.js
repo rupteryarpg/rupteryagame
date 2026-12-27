@@ -120,7 +120,7 @@ Object.assign(data.mobs,{
    if((i.level||1)>p.level)return 'Nível '+i.level+' para usar '+i.name+'.';
    const tipo=i.values?.heal?'vida':i.values?.refill?'mana':'';
    if(tipo&&worldTime<(p.pocaoAte?.[tipo]||0))return 'Aguarde a poção anterior.';
-   return ''
+   return tipo==='vida'?RPPocao.espera(i.id):''
  }
  function marcaPocao(i){const tipo=i.values?.heal?'vida':i.values?.refill?'mana':'';if(tipo){p.pocaoAte??={};p.pocaoAte[tipo]=worldTime+1}}
  async function request(op,key,quantas=1){
@@ -134,7 +134,7 @@ Object.assign(data.mobs,{
    if(r.erro)return Armory.problem(r.erro);
    if(op==='upgrade'&&r.detalhe?.falhou)return 'A forja falhou · o ouro e o ferro foram gastos e a peça continua como estava.';
    if(op==='use'){
-     if(i.values.heal)p.hp=Math.min(p.maxhp,p.hp+RPMales.cura(i.values.heal+(p.rpg?.cura||0)));
+     if(i.values.heal)RPPocao.bebe(i.id);
      if(i.values.refill)p.mp=Math.min(p.maxmp,p.mp+i.values.refill);
      if(i.values.cure){p.cleanUntil=worldTime+12;return 'Proteção contra veneno por 12 s.'}
      return i.name+' usada.'
@@ -207,7 +207,7 @@ Object.assign(data.mobs,{
    if(op==='use'){
      const i=bag[key];if(i?.group!=='Consumíveis')return 'Não consumível.';
      {const b=pocaoBarrada(i);if(b)return b}
-     if(i.values.heal){if(p.hp>=p.maxhp)return 'Vida cheia.';p.hp=Math.min(p.maxhp,p.hp+RPMales.cura(i.values.heal+(p.rpg?.cura||0)))}
+     if(i.values.heal){if(p.hp>=p.maxhp)return 'Vida cheia.';RPPocao.bebe(i.id)}
      else if(i.values.refill){if(p.mp>=p.maxmp)return 'Mana cheia.';p.mp=Math.min(p.maxmp,p.mp+i.values.refill)}
      else if(i.values.cure){p.cleanUntil=worldTime+12}
      else return 'Item indisponível.';
@@ -365,7 +365,7 @@ Object.assign(data.mobs,{
   if(s.firmeza&&E.forte(m))n*=1-Math.min(lim.firmeza,s.firmeza)/100;if(m)n*=window.RPPassivas.firme();
   if(m?.cfg?.room)n*=Salas.peso();n*=1.1;const ficha=data.mobs[m?.cfg?.ficha||m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),df,RPJoias.resMax),index=floaters.length;const fam=k=>window.RPCombate.fisico(k)?'physical':['dark','death'].includes(k)?'death':'element',partes={};let total=0;for(const [k,val] of Object.entries(v.parts)){const r=val*(1-(df.star?.[fam(k)]||0))*(1-(df.reducao||0)/100);partes[k]=r;total+=r}if(m?.cfg?.piso){const q=n/1.1/m.cfg.dmg,T=m.cfg.teto;total=Math.max(total,s.hp*m.cfg.piso/100*q);if(T)total=Math.min(total,s.hp*Math.min(T[0]*q,T[1])/100)}const vida=p.hp;if(v.total>0)oldDamagePlayer(Math.max(1,Math.round(total)),m);partir(index,partes,'#5c1010');window.RPMales?.golpe(m,vida-p.hp)};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
- const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);window.RPPassivas.tick(dt);window.RPEncantos.tick();window.RPMales?.tick();prevUpdate(dt);};
+ const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);window.RPPassivas.tick(dt);window.RPEncantos.tick();window.RPMales?.tick();RPPocao.tick();prevUpdate(dt);};
  const oldSelect=selectClass;selectClass=function(i,announce){oldSelect(i,announce);ensure();drawStats(true);};
  window.rupteryaRPG={prever,encantos:()=>encantos,collect:drop,received,sync,classBase:data.classes,labels:data.labels,items:data.items,monsterTypes:data.mobs,stats:()=>ensure()?JSON.parse(JSON.stringify(s)):null,equipment:()=>Object.fromEntries(Object.entries(gear).map(([k,v])=>[k,v.id])),bag:()=>bag.map(v=>v.id),calculateDamage:damage,restore,change,canChange,recalculate:recalc};
  if(typeof p!=="undefined"&&p){ensure();drawStats(true);}

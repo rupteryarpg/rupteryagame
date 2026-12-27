@@ -305,7 +305,7 @@ const ghostCanvas=document.createElement('canvas');ghostCanvas.width=128;ghostCa
 function samDrawGhosts(c){for(let f of samGhosts){let a=(1-(worldTime-f.born)/f.life)*.66;ghostCtx.clearRect(0,0,128,112);sprite(ghostCtx,{...f.o,x:64,y:84},f.stamp);ghostCtx.save();ghostCtx.globalCompositeOperation='source-atop';ghostCtx.fillStyle='#6cc8f7';ghostCtx.globalAlpha=.72;ghostCtx.fillRect(0,0,128,112);ghostCtx.restore();c.save();c.globalAlpha=a;c.drawImage(ghostCanvas,Math.round(f.o.x-64),Math.round(f.o.y-84));c.restore()}}
 function samCameraOffset(){if(!samShake)return {x:0,y:0};let age=worldTime-samShake.born;if(age>=samShake.life){samShake=null;return {x:0,y:0}}let power=samShake.amp*(1-age/samShake.life);return{x:Math.round(Math.sin(age*94)*power),y:Math.round(Math.cos(age*81)*power*.7)}}
 
-// Poções em três tamanhos, com nível mínimo e 1 s entre doses do mesmo tipo. A pequena de vida é o contador `pots`;
+// Poções em três tamanhos, com nível mínimo e 1 s entre doses do mesmo tipo. A de vida cura aos poucos (pocao-vida.js). A pequena de vida é o contador `pots`;
 // as outras ficam na mochila e passam por rupteryaRPG.change('use'), que confere nível e espera. H e o auto farm usam a escolha do Farm manager (hunt.js).
 const POCOES={vida:['pocoes','pocao-de-vida-media','pocao-de-vida-grande'],mana:['pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande']};
 const fichaPocao=id=>Armory.book.get(id==='pocoes'?'pocao-de-vida':id);
@@ -318,21 +318,22 @@ function potion(id){
  id||=escolhePocao('vida',window.RPFarm?.pocao('vida'));
  if(!id){log('Sem poção de vida. Compre com o Alquimista, na cidade.','bad');return}
  if(id!=='pocoes')return bolsaPocao(id);
- if(p.pots<=0||worldTime<(p.pocaoAte?.vida||0))return;
+ if(p.pots<=0||worldTime<(p.pocaoAte?.vida||0)||RPPocao.espera('pocoes'))return;
  p.pocaoAte??={};p.pocaoAte.vida=worldTime+1;
- p.pots--;RPFull.play(p,"h");const n=ganha(p,'hp',65+(p.rpg?.cura||0));float(p.x,p.y-42,'+'+n,'#a5e29a');RPArte.pocao(p,'vida');log('Poção de vida pequena utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})
+ p.pots--;RPFull.play(p,"h");const n=RPPocao.bebe('pocoes');if(n>0)float(p.x,p.y-42,'+'+n,'#a5e29a');RPArte.pocao(p,'vida');log('Poção de vida pequena utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})
 }
 // Poção da mochila (vida ou mana). Online, o servidor tira o item e devolve a mana; a vida é a do próprio jogo.
 let pocaoBusy=false;
 function bolsaPocao(id){
  if(!p||p.dead||pocaoBusy)return;
  const n=(window.rupteryaRPG?.bag?.()||[]).indexOf(id),i=fichaPocao(id);if(n<0||!i)return;
- const hero=p,hp=p.hp,mp=p.mp;pocaoBusy=true;
+ const hero=p,hp=p.hp,mp=p.mp,cura=p.curaAos;pocaoBusy=true;
  Promise.resolve(window.rupteryaRPG.change('use',n)).then(msg=>{
   if(hero!==p)return;
-  if(p.hp>hp){RPFull.play(p,'h');float(p.x,p.y-42,'+'+paraCima(p.hp-hp),'#a5e29a');RPArte.pocao(p,'vida');log(i.name+' utilizada.','good')}
+  if(p.curaAos&&p.curaAos!==cura){RPFull.play(p,'h');RPArte.pocao(p,'vida');log(i.name+' utilizada.','good')}
+  else if(i.values.heal&&p.hp>hp){RPFull.play(p,'h');float(p.x,p.y-42,'+'+paraCima(p.hp-hp),'#a5e29a');RPArte.pocao(p,'vida');log(i.name+' utilizada.','good')}
   else if(p.mp>mp){RPFull.play(p,'h');float(p.x,p.y-42,'+'+paraCima(p.mp-mp),'#7ac8ff');RPArte.pocao(p,'mana');log(i.name+' utilizada.','good')}
-  else if(msg&&!/Aguarde a poção/.test(msg))log(msg,'bad');updateUI()
+  else if(msg&&!/Aguarde a poção|ainda está curando/.test(msg))log(msg,'bad');updateUI()
  }).finally(()=>{pocaoBusy=false})
 }
 function manaPotion(id){
@@ -341,7 +342,7 @@ function manaPotion(id){
  if(!id){log('Sem poção de mana. Compre com o Alquimista, na cidade.','bad');return}
  bolsaPocao(id)
 }
-function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,'Cura até 65 de vida']];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
+function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,RPPocao.texto('pocoes')]];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
 function updateUI(){if(!p)return;for(let [id,v,max] of [['hp',p.hp,p.maxhp],['mp',p.mp,p.maxmp]]){$(id+'Fill').style.width=clamp(v/max*100,0,100)+'%';$(id+'Text').textContent=paraCima(v)+' / '+paraCima(max)}$('xpFill').style.width=p.xp/needXP()*100+'%';{const falta=Math.max(0,needXP()-p.xp),n=v=>Math.round(v).toLocaleString('pt-BR');$('xpText').textContent=n(p.xp)+' / '+n(needXP())+' · faltam '+n(falta)}$('playerName').translate=!p.nick;$('playerName').textContent=p.nick||p.c.name;$('level').textContent='Nv. '+p.level;$('gold').textContent=p.gold.toLocaleString('pt-BR');$('kills').textContent=p.kills;$('pots').textContent=p.pots;$('alive').textContent=zoneName()+' · '+monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(m,p)<=9).length+' criaturas próximas';let z=zoneName();if(z!==currentZone){currentZone=z;$('zoneTag').textContent=z.toUpperCase();if(ready)notify(z)}$('mapCoords').textContent='SQM '+p.gx+', '+p.gy;updateMapMarker();$('target').hidden=!target||target.dead;if(target&&!target.dead){$('targetName').textContent=target.cfg.name+' · '+paraCima(target.hp)+'/'+paraCima(target.maxhp);$('targetHp').style.width=target.hp/target.maxhp*100+'%'}for(let k of ['q','e','r']){let t=p.cd[k]-worldTime;$('sk-'+k).querySelector('.cool').textContent=t>0?Math.ceil(t):''}$('sk-h').disabled=p.pots<=0||p.dead}
 let emBriga=null;
 function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites.warn();
@@ -1230,11 +1231,11 @@ function trade(id,status=''){
    // Quantas o herói já tem, no canto do ícone, como na mochila.
    const temNoCanto=x=>{const c=$('vt-rows').lastElementChild.querySelector('.rk-casa,.rk-arte'),n=conta(x);if(c&&n){const b=document.createElement('span');b.className='vt-tem';b.textContent=n;b.title='Você tem '+n;c.append(b)}};
    const pequena=n=>()=>commit(precoPequena(n),null,n+(n===1?' poção comprada':' poções compradas')+' · −'+precoPequena(n)+' ouro',n,'comprar_pocao',{quantas:n});
-   row('Poção de Vida Pequena','Recupera até 65 de vida','5 ouro',pequena(1),p.gold<5,{rk:'pocao-vida'});
+   row('Poção de Vida Pequena',RPPocao.texto('pocoes'),'5 ouro',pequena(1),p.gold<5,{rk:'pocao-vida'});
    mostrarPrecos($('vt-rows').lastElementChild,[lote(22,pequena(5),p.gold<22),5],[lote(440,pequena(100),p.gold<440),100]);temNoCanto('pocoes');
    for(const id of ['pocao-de-vida-media','pocao-de-vida-grande','pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande']){
     const i=at(id);if(!i)continue;
-    const efeito=i.values.heal?'Recupera '+i.values.heal+' de vida':'Recupera '+i.values.refill+' de mana',baixo=p.level<(i.level||1);
+    const efeito=i.values.heal?RPPocao.texto(id):'Recupera '+i.values.refill+' de mana',baixo=p.level<(i.level||1);
     const nota=(baixo?'Nível '+i.level+' · ':i.level>1?'Nv. '+i.level+' · ':'')+efeito;
     const compra=q=>()=>commit(i.price*q,bag.concat(Array(q).fill(id)),q+' × '+i.name+' na mochila · −'+(i.price*q).toLocaleString('pt-BR')+' ouro',0,'comprar',{item:id,quantas:q});
     const nao=q=>baixo||p.gold<i.price*q||Armory.used(bag.concat(Array(q).fill(id)))>cap;
@@ -2171,6 +2172,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
 // @include regras-hunt.js
 // @include ecos.js
 // @include calibragem.js
+// @include pocao-vida.js
 // @include elites.js
 // @include eco-painel.js
 // @include salas.js

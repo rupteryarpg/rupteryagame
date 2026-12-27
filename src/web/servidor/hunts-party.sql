@@ -8,12 +8,16 @@
 --     últimos segundos (party.luta). Uma lista só decide as duas coisas: quem endurece o monstro e quem recebe. Por isso ninguém ganha parado, nem fica
 --     longe para o monstro não subir.
 --  3. Nível: o golpe do herói tira menos vida de monstro muito acima dele, também sozinho. Até a folga nada muda; depois cai pela curva.
--- Só nas hunts (mapa normal e mapa PvP). Dungeon, Ruptura, quest, sala de chefe e Eco já acertam o nível ou a gente de outro jeito e ficam como estavam.
+--  4. Poção de vida: cura aos poucos ("poção de cura deve curar por tempo nao imediatamente mais por tempo por 15 segundos todas, deve aumentar um pouco a
+--     cura"). Aqui ficam só os números, na parte pocao; quem cura é a tela de cada um (pocao-vida.js), como já era: a vida do herói contra monstro é contada
+--     lá, e o servidor tira a poção da mochila. Vale em todo lugar do jogo.
+-- 1 a 3: só nas hunts (mapa normal e mapa PvP). Dungeon, Ruptura, quest, sala de chefe e Eco já acertam o nível ou a gente de outro jeito e ficam como estavam.
 -- Os números ficam em cat_config, chave 'calibragem' (explicados em calibragem.json). Rodar de novo não apaga os que já estiverem lá. Quem já está no jogo
--- vê o número novo na tela quando entrar de novo; o servidor usa na hora. Desligar só uma parte: "ligado": false em party ou em nivel.
+-- vê o número novo na tela quando entrar de novo; o servidor usa na hora. Desligar só uma parte: "ligado": false em party, em nivel ou em pocao.
 -- Roda depois de caderno.sql. Se um trecho não bater, nada é aplicado. Volta: desfazer-hunts-party.sql.
 begin;
-insert into rp_pixel_private.cat_config(chave,valor) values('calibragem','{"party":{"ligado":true,"vida":[100,180,250],"dano":[100,125,140],"xp":[100,100,100],"ouro":[100,100,100],"luta":20},"nivel":{"ligado":true,"folga":5,"folgaPct":10,"curva":[[0,100],[5,85],[10,65],[15,50],[20,40],[30,25],[45,15]]}}') on conflict(chave) do nothing;
+insert into rp_pixel_private.cat_config(chave,valor) values('calibragem','{"party":{"ligado":true,"vida":[100,180,250],"dano":[100,125,140],"xp":[100,100,100],"ouro":[100,100,100],"luta":20},"nivel":{"ligado":true,"folga":5,"folgaPct":10,"curva":[[0,100],[5,85],[10,65],[15,50],[20,40],[30,25],[45,15]]},"pocao":{"ligado":true,"segundos":15,"ganho":[300,130,130]}}')
+ on conflict(chave) do update set valor=excluded.valor||rp_pixel_private.cat_config.valor; -- o que já foi calibrado fica; só entra a parte que faltava
 -- Quanto vale o golpe do herói num monstro acima dele. 1 = inteiro.
 create or replace function rp_pixel_private.nivel_golpe(cal jsonb,heroi int,monstro int) returns numeric language plpgsql immutable set search_path='' as $$
 declare v jsonb:=cal->'nivel'; x numeric; a jsonb; b jsonb;

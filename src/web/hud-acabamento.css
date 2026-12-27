@@ -192,6 +192,9 @@ html body #rp-males .rp-mal{
  all:unset;box-sizing:border-box;position:relative;width:var(--mal);height:var(--mal);flex:none;pointer-events:auto;cursor:help;
  background:#10111a;border:2px solid #d2452f;box-shadow:0 0 0 2px #100c0b;animation:rp-mal-chega .22s steps(3)
 }
+html body #rp-males .rp-mal.bom{border-color:#5fb457}
+#rp-males .rp-mal.bom>i{background:#8be07a}
+#rp-mal-dica.bom b{color:#a5e29a}
 html body #rp-males .rp-mal:focus-visible{outline:2px solid #ffe49a;outline-offset:3px}
 #rp-males .rp-mal canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #rp-males .rp-mal>b{position:absolute;right:0;bottom:2px;font:19px/14px Jersey;color:#fff6d6;text-shadow:1px 1px #000,-1px 1px #000,1px -1px #000,-1px -1px #000,0 2px #000;pointer-events:none}
@@ -211,5 +214,6 @@ body.rp-touch #rp-males{left:12px;bottom:132px;z-index:20}
 @media(max-width:380px){body.rp-touch #rp-males{left:8px;gap:3px;--mal:32px}}
 body.rp-touch #rp-males.muitos{--mal:24px;gap:3px;max-width:none;flex-wrap:nowrap}
 @media(max-width:380px){body.rp-touch #rp-males.muitos{--mal:21px;gap:1px}}
+body.rp-touch #rp-males.cheio{--mal:18px;gap:1px}
 @media(orientation:landscape) and (max-height:500px){body.rp-touch #rp-males{left:114px;bottom:6px}}
 html[data-rp-animar=nao] #rp-males :is(.rp-mal,canvas){animation:none!important}

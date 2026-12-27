@@ -4607,5 +4607,14 @@
 "Caçando em dupla: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"双人狩猎：怪物生命{0}，伤害{1}。每人获得全部经验和金币。",
 "Caçando em dupla: monstros com {0} de vida e {1} de dano.":"双人狩猎：怪物生命{0}，伤害{1}。",
 "Caçando em trio: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"三人狩猎：怪物生命{0}，伤害{1}。每人获得全部经验和金币。",
-"Caçando em trio: monstros com {0} de vida e {1} de dano.":"三人狩猎：怪物生命{0}，伤害{1}。"
+"Caçando em trio: monstros com {0} de vida e {1} de dano.":"三人狩猎：怪物生命{0}，伤害{1}。",
+"Recupera # de vida em # s":"恢复 # 生命，持续 # 秒",
+"Recupera # de vida em # s.":"恢复 # 生命，持续 # 秒。",
+"em # s":"持续 # 秒",
+"Esperando a poção curar":"等待药水恢复",
+"Curando":"恢复中",
+"A poção ainda está curando.":"药水还在恢复中。",
+"A poção ainda está curando":"药水还在恢复中",
+"Efeitos no herói":"英雄身上的效果",
+"Vale também para a tecla H. A escolhida vai para o atalho. Se acabar, usa a que tiver. Se apanhar muito, bebe antes.":"对H键同样有效。所选药水会放入快捷栏，用完后会使用现有的其他药水。受到很多伤害时会提前使用。"
 }
