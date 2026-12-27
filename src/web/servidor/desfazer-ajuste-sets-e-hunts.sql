@@ -8,5 +8,5 @@ update rp_pixel_private.olimpo_spawns s set maxhp=c.unidades,hp=least(s.hp,c.uni
 -- 3. calibragem: o golpe do monstro bem abaixo do herói pesa menos (nivel.abaixo) e quanto vale a imunidade de grupo. O resto do que está calibrado fica.
 update rp_pixel_private.cat_config set valor=(valor-'imunidade')||jsonb_build_object('nivel',(valor->'nivel')-'folgaAbaixo'-'abaixo') where chave='calibragem';
 -- As fichas em uso são refeitas no próximo pedido de cada jogador.
-update rp_pixel_private.combate set ficha_ate=now();
+update rp_pixel_private.combate set ficha_ate=now() where ficha_ate is null or ficha_ate>now();
 commit;
