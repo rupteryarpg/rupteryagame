@@ -362,7 +362,7 @@ Object.assign(data.mobs,{
   const E=window.RPEncantos,lim=E.C.limites;
   const foge=(s.esquiva||0)+window.RPPassivas.esquiva();if(m&&foge&&Math.random()*100<Math.min(lim.esquiva,foge)){float(p.x,p.y-58,'Esquivou','#b9e87e');return}
   if(m&&s.bloqueio&&Math.random()*100<Math.min(lim.bloqueio,s.bloqueio)){n*=.5;float(p.x,p.y-70,'Bloqueou','#a9cdf2')}
-  if(s.firmeza&&E.forte(m))n*=1-Math.min(lim.firmeza,s.firmeza)/100;if(m)n*=window.RPPassivas.firme();
+  if(s.firmeza&&E.forte(m))n*=1-Math.min(lim.firmeza,s.firmeza)/100;if(m)n*=window.RPPassivas.firme()*window.RPCalibragem.apanha(m);
   if(m?.cfg?.room)n*=Salas.peso();n*=1.1;const ficha=data.mobs[m?.cfg?.ficha||m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),df,RPJoias.resMax),index=floaters.length;const fam=k=>window.RPCombate.fisico(k)?'physical':['dark','death'].includes(k)?'death':'element',partes={};let total=0;for(const [k,val] of Object.entries(v.parts)){const r=val*(1-(df.star?.[fam(k)]||0))*(1-(df.reducao||0)/100);partes[k]=r;total+=r}if(m?.cfg?.piso){const q=n/1.1/m.cfg.dmg,T=m.cfg.teto;total=Math.max(total,s.hp*m.cfg.piso/100*q);if(T)total=Math.min(total,s.hp*Math.min(T[0]*q,T[1])/100)}const vida=p.hp;if(v.total>0)oldDamagePlayer(Math.max(1,Math.round(total)),m);partir(index,partes,'#5c1010');window.RPMales?.golpe(m,vida-p.hp)};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
  const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);window.RPPassivas.tick(dt);window.RPEncantos.tick();window.RPMales?.tick();RPPocao.tick();prevUpdate(dt);};

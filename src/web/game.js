@@ -977,6 +977,8 @@ for(const [id,m] of Object.entries(HUNTS.monstros)){
  Object.assign(c,{basico:true,golpe:m.golpe,range:m.alcance,speed:m.vel,cadencia:m.cadencia,mantem:m.mantem,hp:Math.round((vidaBase(m.nivel)+80)*m.vida)-80,xp:Math.round(c.xp*m.xp),dmg:Math.round(c.dmg*m.dano)});
  VARIANTES[id]=m.som;ESPOLIO_DE[id]=' ';HUNT_FICHA[id]={ataque:m.ataque,resist,family:HUNTS.hunts[m.hunt].familia};
 }
+// Imunidade de um grupo inteiro (Cais: físico; Fundição: magia): o servidor diz se vale 100 ou menos (calibragem.json → imunidade), sem publicar o site.
+window.RP_IMUNIDADE=v=>{if(!Number.isFinite(v))v=HUNTS.regra.imunidade;for(const [id,m] of Object.entries(HUNTS.monstros)){const r=window.rupteryaRPG?.monsterTypes?.[id]?.resist;if(r)for(const g of m.imune)for(const t of TIPOS[g]||[])r[t]=v}};
 // [/selo hunts-novas]
 // Os três assassinos das rupturas de pesadelo (rupturas.json), desenhados pelo dono: arte em sprites-pesadelos.js, golpes em golpes-pesadelos.js, cenas em
 // efeitos-pesadelos.js. O nível daqui é só o da ficha: na ruptura cada herói enfrenta o chefe no próprio nível. Só existem na ruptura, sem peça própria.

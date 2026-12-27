@@ -11,6 +11,13 @@ const RPCalibragem=window.RPCalibragem=(()=>{
   for(const b of v.curva){if(a&&x<=b[0])return (a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))/100;a=b}
   return a[1]/100
  }
+ // Quanto o golpe de um monstro bem abaixo do herói ainda pesa: 1 = inteiro. Só no jogo de cada um, como toda a vida contra monstro.
+ function pesa(heroi,monstro){
+  const v=C?.nivel;if(!v?.ligado||!v.abaixo)return 1;const x=heroi-monstro-v.folgaAbaixo;if(x<=0)return 1;let a=null;
+  for(const b of v.abaixo){if(a&&x<=b[0])return (a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))/100;a=b}
+  return a[1]/100
+ }
+ const apanha=m=>p&&vale(m)?pesa(p.level,nivelDe(m)):1;
  const contra=m=>p&&vale(m)?golpe(p.level,nivelDe(m)):1; // no monstro que está na tela
  const especie=id=>p&&!MOB_TYPES[id]?.boss?golpe(p.level,nivelDe(id)):1; // na lista da Casa de Caça, antes da viagem
  const forca=(q=n)=>({n:q,vida:(C?.party?.vida?.[q-1]??100)/100,dano:(C?.party?.dano?.[q-1]??100)/100,inteiro:(C?.party?.xp?.[q-1]??100)>=100&&(C?.party?.ouro?.[q-1]??100)>=100}); // do monstro, para quem está sozinho, em dupla ou em trio
@@ -27,9 +34,11 @@ const RPCalibragem=window.RPCalibragem=(()=>{
  function aviso(z,el){
   el.replaceChildren();const l=[...new Set(z?.kinds||[])].filter(id=>MOB_TYPES[id]&&!MOB_TYPES[id].passive&&!MOB_TYPES[id].boss).map(especie),pior=l.length?Math.min(...l):1,q=party(),f=forca(q),pc=x=>Math.round(x*100)+'%',mais=x=>'+'+Math.round((x-1)*100)+'%';
   const linha=t=>{const s=document.createElement('small');s.textContent=t;el.append(s)};
+  const leve=p&&l.length?Math.max(...[...new Set(z.kinds)].filter(id=>MOB_TYPES[id]&&!MOB_TYPES[id].passive&&!MOB_TYPES[id].boss).map(id=>pesa(p.level,nivelDe(id)))):1;
+  if(leve<.95)linha('Monstros muito abaixo do seu nível: o golpe do mais forte daqui vale '+pc(leve)+'.');
   if(pior<.95)linha('Monstros muito acima do seu nível: seu golpe vale '+pc(pior)+' no mais forte daqui.');
   if(C?.party?.ligado&&q>1&&(f.vida>1||f.dano>1))linha((q===2?'Caçando em dupla':'Caçando em trio')+': monstros com '+mais(f.vida)+' de vida e '+mais(f.dano)+' de dano.'+(f.inteiro?' Cada um recebe a XP e o ouro inteiros.':''));
   el.hidden=!el.childElementCount
  }
- return {receber:c=>{C=c&&typeof c==='object'?c:null;n=1},config:()=>C,juntos,quantos:()=>n,golpe,contra,especie,forca,noMonstro,vale,avisa,aviso}
+ return {receber:c=>{C=c&&typeof c==='object'?c:null;n=1;window.RP_IMUNIDADE?.(C?.imunidade)},config:()=>C,juntos,quantos:()=>n,golpe,contra,pesa,apanha,especie,forca,noMonstro,vale,avisa,aviso}
 })();
