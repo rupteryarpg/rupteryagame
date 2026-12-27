@@ -70,7 +70,8 @@ const RPRunas=window.RPRunas=(()=>{
   if(r.el){
    const s=el('section','cd-nota'),h=el('h4'),l=fracos(r.el);h.append(icAtrib(r.el),el('b','','Fere mais'));s.append(h);
    if(l.length){const q=el('div','ru-fracos');for(const m of l.slice(0,8)){const b=button('',()=>verMob(m),'ru-fraco'),mais=-(rupteryaRPG.monsterTypes[m].resist[r.el]);b.append(RPCaderno.foto(m),el('small','','+'+mais+'%'));b.title=RPCaderno.nome(m)+' · +'+mais+'% de dano';q.append(b)}s.append(q)}
-   else s.append(el('p','cd-dica','Abra o Grau II dos monstros para anotar quem é fraco a ela.'));F.append(s)}
+   else s.append(el('p','cd-dica','Abra o Grau II dos monstros para anotar quem é fraco a ela.'));
+   s.append(el('p','cd-dica','Monstro imune a este tipo de dano não leva nada dela.'));F.append(s)}
  }
  async function pede(acao,runa,mais,bom,redesenha){
   if(pedindo)return;pedindo=true;redesenha(true);

@@ -4672,5 +4672,6 @@
 "Fere mais":"Hurts more",
 "Abra o Grau II dos monstros para anotar quem é fraco a ela.":"Open Rank II of monsters to note who is weak to it.",
 "As runas ainda não chegaram a este servidor.":"Runes have not reached this server yet.",
-"Grau I:":"Rank I:"
+"Grau I:":"Rank I:",
+"Monstro imune a este tipo de dano não leva nada dela.":"Monsters immune to this damage type take nothing from it."
 }
