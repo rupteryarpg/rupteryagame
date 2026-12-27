@@ -4601,5 +4601,20 @@
 "Ver a carta":"Открыть карточку",
 "Minha carta":"Моя карточка",
 "Fora deste filtro":"Не в этом фильтре",
-"Classe":"Класс"
+"Classe":"Класс",
+"Este monstro está {0} níveis acima de você: seu golpe vale {1}% nele.":"Этот монстр на {0} ур. выше вас: ваш удар по нему действует на {1}%.",
+"Monstros muito acima do seu nível: seu golpe vale {0} no mais forte daqui.":"Монстры намного выше вашего уровня: по самому сильному здесь ваш удар действует на {0}.",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"Охота вдвоём: у монстров {0} здоровья и {1} урона. Каждый получает весь опыт и всё золото.",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano.":"Охота вдвоём: у монстров {0} здоровья и {1} урона.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"Охота втроём: у монстров {0} здоровья и {1} урона. Каждый получает весь опыт и всё золото.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano.":"Охота втроём: у монстров {0} здоровья и {1} урона.",
+"Recupera # de vida em # s":"Восст. # здоровья за # с",
+"Recupera # de vida em # s.":"Восст. # здоровья за # с.",
+"em # s":"за # с",
+"Esperando a poção curar":"Ждёт, пока зелье подлечит",
+"Curando":"Лечение",
+"A poção ainda está curando.":"Зелье ещё лечит вас.",
+"A poção ainda está curando":"Зелье ещё лечит вас",
+"Efeitos no herói":"Эффекты на герое",
+"Vale também para a tecla H. A escolhida vai para o atalho. Se acabar, usa a que tiver. Se apanhar muito, bebe antes.":"Также для клавиши H. Выбранное попадает на панель. Закончится: пьётся то, что есть. При сильном уроне пьёт раньше."
 }

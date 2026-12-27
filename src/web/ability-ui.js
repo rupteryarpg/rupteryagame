@@ -6,7 +6,7 @@ const names={glad:'Espada',cent:'Espada e escudo',arch:'Disparo',viking:'Machado
 function entry(c,k){
  if(k==='space'&&c.id==='dwarf')return {name:'Machado duplo',text:'O fio largo acerta o alvo e os inimigos nas duas casas adjacentes à frente.',bonus:'100% no alvo · 60% nas laterais · 1 SQM',cd:0,cost:0};
  if(k==='space')return {name:names[c.id]||'Ataque básico',text:'Ataque básico. Selecione um alvo para persegui-lo e atacar automaticamente.',bonus:'Alcance de '+rangeSQM(c)+' SQM · '+(1/c.rate).toFixed(2).replace('.',',')+' ataques/s',cost:0,cd:0};
- if(k==='h')return {name:'Poção de vida',text:'Bebe uma poção de vida. Compre com o Alquimista, na cidade.',bonus:'Recupera até 65 de vida.',cost:0,cd:0};
+ if(k==='h')return {name:'Poção de vida',text:'Bebe uma poção de vida. Compre com o Alquimista, na cidade.',bonus:RPPocao.texto('pocoes')+'.',cost:0,cd:0};
  return book[c.id]?.[k]
 }
 function keycap(k){return k==='space'?'ATK':k.toUpperCase()}
@@ -67,6 +67,7 @@ function fichas(s,k,c){
   else if(m=seg.match(/^(\d+)% de roubo de vida$/))add('cura','Roubo de vida',m[1]+'%','do dano volta como vida')
   else if(m=seg.match(/^[Cc]ura (\d+)% da vida( máxima)?( por segundo)?(?: até (\d+) SQMs?)?$/)){const v=Math.max(1,paraCima(vida*n(m[1])/100));add('cura',m[3]?'Cura por segundo':'Cura',v+' de vida',m[1]+'% da sua vida'+(m[4]?' · aliados até '+m[4]+' SQMs':''))}
   else if(m=seg.match(/^Recupera até (\d+) de vida$/))add('cura','Cura',m[1]+' de vida')
+  else if(m=seg.match(/^Recupera (\d+) de vida em (\d+) s$/))add('cura','Cura',m[1]+' de vida','em '+m[2]+' s')
   else if(m=seg.match(/^(?:até|alcance de) (\d+) SQMs?$/i))add('alcance','Alcance','até '+sqm(m[1]))
   else if(m=seg.match(/^(\d+) SQMs?$/))add('alcance','Alcance',sqm(m[1]),n(m[1])===1?'corpo a corpo':'')
   else if(m=seg.match(/^(?:salta até|salto de) (\d+) SQMs?$/))add('alcance','Salto',sqm(m[1]))

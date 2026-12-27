@@ -809,7 +809,7 @@ function statsLabel(i){
  if(i.joia)return RPJoias.descricao(i);
  if(i.pet)return RPPetsDados.texto(i.pet);
  i=stars.effective(i);
- if(i.group==='Consumíveis')return (i.values.heal?'Recupera '+i.values.heal+' de vida':i.values.refill?'Recupera '+i.values.refill+' de mana':'Protege contra veneno por 12 s')+((i.level||1)>1?' · Nível '+i.level:'');
+ if(i.group==='Consumíveis')return (i.values.heal?RPPocao.texto(i.id):i.values.refill?'Recupera '+i.values.refill+' de mana':'Protege contra veneno por 12 s')+((i.level||1)>1?' · Nível '+i.level:'');
  if(i.kit)return Object.entries(i.values).map(([k,v])=>(v<0?'−':'+')+Math.abs(v)+(k==='crit'?'%':'')+' '+({attack:'ataque',protection:'defesa',health:'PV',mana:'mana',resist:'def. mágica',crit:'crítico',capacity:'espaços',elemental:i.element?.toLowerCase()}[k]||attrs[k])).concat(Object.entries(i.stats?.elements||{}).map(([k,v])=>'+'+v+'% do golpe como '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(Object.entries(i.stats?.resist||{}).map(([k,v])=>(v>0?'+':'−')+Math.abs(v)+'% proteção a '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(i.afixos?['Afixos: '+RPAfixos.linhas(i.afixos).map(x=>x[0]).join(', ')+(i.afixosFracao?' (¼ no Eco)':'')]:[]).join(' · ')||i.subtype;
  const names={atk:'ataque',def:'defesa',mdef:'def. mágica',hp:'PV',mp:'mana',capacity:'espaços',haste:'% vel. de ataque',move:'% movimento'};
  return Object.entries(i.stats).map(([k,v])=>names[k]?'+'+v+' '+names[k]:k==='kind'?'':Object.entries(v).map(([a,val])=>'+'+val+'% '+a).join(' ')).filter(Boolean).join(' · ')

@@ -144,7 +144,7 @@
   }
   // Ordem de preferência entre candidatos, conforme o modo de alvo. Empate: o mais perto.
   function ordem(modo){
-    const d=m=>tileDistance(p,m),passa=m=>window.RPAfinidade?.passa(m)??1,tiro=m=>+(m.cfg.range>1);
+    const d=m=>tileDistance(p,m),passa=m=>(window.RPAfinidade?.passa(m)??1)*window.RPCalibragem.contra(m),tiro=m=>+(m.cfg.range>1);
     if(modo==='longe')return (a,b)=>tiro(b)-tiro(a)||d(a)-d(b)||a.hp-b.hp;
     if(modo==='dano')return (a,b)=>passa(b)-passa(a)||d(a)-d(b)||a.hp-b.hp;
     return modo==='fraco'?(a,b)=>a.hp-b.hp||d(a)-d(b):modo==='forte'?(a,b)=>b.hp-a.hp||d(a)-d(b):(a,b)=>d(a)-d(b)||a.hp-b.hp
@@ -480,11 +480,15 @@ function regiao(){
     S.tempoFarm += dt;
 
     // poções, pelo Farm manager (Y): % de vida e de mana e o tamanho preferido
-    const g = gestor();
-    if (g.vida.pct > 0 && p.hp < p.maxhp * g.vida.pct / 100 && worldTime >= F.proxPocao) {
-      F.proxPocao = worldTime + 1;
-      const id = escolhePocao("vida", g.vida.id);
-      if (id) potion(id);
+    const g = gestor(), cura = RPPocao.config();
+    // A cura leva segundos (pocao-vida.js): esperar o limite chega tarde. Pelo que o herói vem perdendo por segundo, bebe quando a vida passaria do limite antes de a cura acabar.
+    { const r = Math.max(0, S.danoRecebido - (F.recebido ?? S.danoRecebido)); F.recebido = S.danoRecebido; F.perda = (F.perda || 0) + (r - (F.perda || 0) * dt) / 8; }
+    if (g.vida.pct > 0 && worldTime >= F.proxPocao) {
+      const limite = p.maxhp * g.vida.pct / 100, id = p.hp < p.maxhp ? escolhePocao("vida", g.vida.id) : null, dose = id ? RPPocao.total(id) : 0;
+      if (id && !RPPocao.espera(id) && (p.hp < limite || cura && !RPPocao.ativa() && p.maxhp - p.hp >= dose / 3 && p.hp - F.perda * cura.segundos < limite)) {
+        F.proxPocao = worldTime + 1;
+        potion(id);
+      }
     }
     if (g.mana.pct > 0 && p.mp < p.maxmp * g.mana.pct / 100 && worldTime >= (F.proxMana || 0)) {
       F.proxMana = worldTime + 1;
@@ -517,6 +521,12 @@ function regiao(){
     }
 
     if (seguirLider()) return;
+
+    // Vida baixa e ninguém em cima: espera a poção curar antes de chamar mais monstro (a cura leva segundos).
+    if (cura && RPPocao.ativa() && p.hp < p.maxhp * (F.respira ? .75 : .6) && !monsters.some((m) => !m.dead && !m.passive && m.aggro && tileDistance(m, p) <= 7)) {
+      F.respira = true; target = null; auto = false; path = []; F.status = "Esperando a poção curar"; return;
+    }
+    F.respira = false;
 
     // hunts usam o estilo escolhido; salas de chefe e mapas livres seguem o alvo mais perto
     const e=huntArea()&&!huntArea().room?estilo():null;
@@ -691,7 +701,7 @@ function regiao(){
       });
       box.append(h,linha,tam);blocos.push(box)
     }
-    const nota=document.createElement('small');nota.className='pc-nota';nota.textContent='Vale também para a tecla H. A poção escolhida vai para o atalho, com quantas restam. Se acabar, usa a que tiver.';
+    const nota=document.createElement('small');nota.className='pc-nota';nota.textContent=RPPocao.config()?'Vale também para a tecla H. A escolhida vai para o atalho. Se acabar, usa a que tiver. Se apanhar muito, bebe antes.':'Vale também para a tecla H. A poção escolhida vai para o atalho, com quantas restam. Se acabar, usa a que tiver.';
     pocoesEl.replaceChildren(...blocos,nota)
   }
   function pintarEstilo(){

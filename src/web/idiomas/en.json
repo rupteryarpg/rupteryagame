@@ -4601,5 +4601,20 @@
 "Ver a carta":"See card",
 "Minha carta":"My card",
 "Fora deste filtro":"Not in this filter",
-"Classe":"Class"
+"Classe":"Class",
+"Este monstro está {0} níveis acima de você: seu golpe vale {1}% nele.":"This monster is {0} levels above you: your hit counts for {1}% on it.",
+"Monstros muito acima do seu nível: seu golpe vale {0} no mais forte daqui.":"Monsters far above your level: your hit counts for {0} on the strongest one here.",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"Hunting as a duo: monsters have {0} health and {1} damage. Each of you gets the full XP and gold.",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano.":"Hunting as a duo: monsters have {0} health and {1} damage.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"Hunting as a trio: monsters have {0} health and {1} damage. Each of you gets the full XP and gold.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano.":"Hunting as a trio: monsters have {0} health and {1} damage.",
+"Recupera # de vida em # s":"Restores # health over # s",
+"Recupera # de vida em # s.":"Restores # health over # s.",
+"em # s":"over # s",
+"Esperando a poção curar":"Waiting for the potion to heal",
+"Curando":"Healing",
+"A poção ainda está curando.":"The potion is still healing you.",
+"A poção ainda está curando":"The potion is still healing you",
+"Efeitos no herói":"Effects on the hero",
+"Vale também para a tecla H. A escolhida vai para o atalho. Se acabar, usa a que tiver. Se apanhar muito, bebe antes.":"Also for the H key. The chosen one goes to the shortcut. If it runs out, uses what you have. Under heavy damage, drinks earlier."
 }

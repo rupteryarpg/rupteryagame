@@ -125,11 +125,12 @@ caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
  // com lote aberto, o Ferro Ritual entra sem gastar espaço
  await mudar(u,'glad',{kills:14,bag:[...Array(18).fill('aro-de-cobre'),'ferro-ritual']});({r}=await abater(u,c));assert(r.premios[0].itens.includes('ferro-ritual'));assert.equal(r.heroi.bag.filter(v=>v==='ferro-ritual').length,2)
 })
-caso('party divide e cada um recebe no próprio personagem',async()=>{
+caso('party na hunt: cada um que caça junto recebe inteiro, no próprio personagem; quem está parado não recebe',async()=>{
  const u=await entrar(),v=await entrar('arch'),c=alvo('w_rat_gigante');await ir(u,c);await ir(v,c)
  await junta(u,v)
- const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,55)
- const s=await v.sync();assert.equal(s.premios[0].xp,55);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
+ let {r}=await abater(u,c);assert.equal(r.premios[0].juntos,undefined);assert.equal(r.premios[0].xp,111);assert.equal((await v.sync()).premios.length,0) // hunts-party.sql
+ await v.pacote({usos:[['a',0]]});r=(await abater(u,c)).r;assert.equal(r.premios[0].partes,1);assert.equal(r.premios[0].juntos,2);assert(r.premios[0].xp>=100,'inteiro, já com o nível novo de quem matou')
+ const s=await v.sync();assert.equal(s.premios[0].xp,111);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
 caso('chefes liberados (menu DEV): fora do horário e sem as 24 horas, só para a conta do dono; a party entra junto; sem prêmio',async()=>{
  await abrirSalas(false,{horarios:[]})

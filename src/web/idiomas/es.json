@@ -4601,5 +4601,20 @@
 "Ver a carta":"Ver la carta",
 "Minha carta":"Mi carta",
 "Fora deste filtro":"Fuera de este filtro",
-"Classe":"Clase"
+"Classe":"Clase",
+"Este monstro está {0} níveis acima de você: seu golpe vale {1}% nele.":"Este monstruo está {0} niveles por encima de ti: tu golpe vale {1}% en él.",
+"Monstros muito acima do seu nível: seu golpe vale {0} no mais forte daqui.":"Monstruos muy por encima de tu nivel: tu golpe vale {0} en el más fuerte de aquí.",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"Cazando en dúo: monstruos con {0} de vida y {1} de daño. Cada uno recibe la XP y el oro completos.",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano.":"Cazando en dúo: monstruos con {0} de vida y {1} de daño.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"Cazando en trío: monstruos con {0} de vida y {1} de daño. Cada uno recibe la XP y el oro completos.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano.":"Cazando en trío: monstruos con {0} de vida y {1} de daño.",
+"Recupera # de vida em # s":"Recupera # de vida en # s",
+"Recupera # de vida em # s.":"Recupera # de vida en # s.",
+"em # s":"en # s",
+"Esperando a poção curar":"Esperando a que la poción cure",
+"Curando":0,
+"A poção ainda está curando.":"La poción aún te está curando.",
+"A poção ainda está curando":"La poción aún te está curando",
+"Efeitos no herói":"Efectos en el héroe",
+"Vale também para a tecla H. A escolhida vai para o atalho. Se acabar, usa a que tiver. Se apanhar muito, bebe antes.":"También para la tecla H. La elegida va al atajo. Si se acaba, usa la que tengas. Con mucho daño, bebe antes."
 }
