@@ -4398,8 +4398,6 @@
 "Em dois, os monstros batem {0}% mais; em três, {1}%":"De a dos, los monstruos golpean {0}% más; de a tres, {1}%",
 "Em dois: {0}% mais dano dos monstros, {1}% mais XP e {2}% mais ouro":"De a dos: {0}% más de daño de los monstruos, {1}% más de XP y {2}% más de oro",
 "Em três: {0}% mais dano dos monstros, {1}% mais XP e {2}% mais ouro":"De a tres: {0}% más de daño de los monstruos, {1}% más de XP y {2}% más de oro",
-"{0} de teste: não vai para a mochila":"{0} (prueba): no va a la mochila",
-"{0} de teste, nada foi pago: {1}":"{0} (prueba), no se pagó nada: {1}",
 "{0}: um sorteio de peça ou material, e o ouro":"{0}: un sorteo de pieza o material, y el oro",
 "{0}: {1} sorteios de peça ou material, e {2} × o ouro":"{0}: {1} sorteos de pieza o material, y {2} × el oro",
 "Golpes seguidos no mesmo alvo dão até +#% de dano, com # golpes.":"Los golpes seguidos al mismo objetivo hacen hasta +#% de daño, con # golpes.",
@@ -4601,5 +4599,11 @@
 "Ver a carta":"Ver la carta",
 "Minha carta":"Mi carta",
 "Fora deste filtro":"Fuera de este filtro",
-"Classe":"Clase"
+"Classe":"Clase",
+"{0} de teste: só mostra a abertura, nada vai para a mochila":"{0} de prueba: solo muestra la apertura, nada va a la mochila",
+"Só demonstração, sem prêmio":"Solo demostración, sin premio",
+"VER O BAÚ ABRIR":"VER ABRIRSE EL COFRE",
+"ABRINDO O BAÚ…":"ABRIENDO EL COFRE…",
+"IR ATÉ O BAÚ":"IR HASTA EL COFRE",
+"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Mochila llena: mira el resto del cofre en el depósito y en la bolsa bloqueada"
 }

@@ -62,15 +62,6 @@ const RPFontes=(()=>{
  // A chance em cada baú (`graus`) e a de um baú qualquer (`ch`), que já pesa quanto cada raridade de dungeon aparece (dungeon.json → raridades).
  const noGrau=f=>{const graus=BAU.graus.map((g,k)=>f(g.sorteios,k)),R=window.RPDungeon.G.raridades;return {ch:graus.reduce((a,x,k)=>a+x*R[k]/100,0),graus}};
  const doGrau=(o,k)=>o.item[Math.min(k,o.item.length-1)];
- // Um baú de exemplo, para a dungeon de teste, que não paga nada: a mesma conta do servidor (dungeon_bau), num herói de nível `hl`, na região do mapa `z`.
- function bauDeExemplo(grau,hl,z){
-  const cai=l=>{let r=Math.random()*l.reduce((a,x)=>a+x[1],0);for(const x of l)if((r-=x[1])<0)return x[0];return l.at(-1)[0]},novo=(l,q)=>{const t=l.filter(id=>!q.includes(id));if(t.length)q.push(t[Math.floor(Math.random()*t.length)])};
-  const v=BAU.graus[grau].sorteios,itens=[],por=new Map();for(const [id,q] of mesa(hl+3,RAR_BAU)){const r=rankOf(book.get(id)),x=por.get(r)||por.set(r,[[],0]).get(r);x[0].push(id);x[1]+=q*100}
-  const pode=[...por.values(),...BAU.outros.map(o=>[{o},o.chance])];
-  for(let k=0;k<v;k++){const x=cai(pode);if(x.o)itens.push(...Array(x.o.quantos).fill(doGrau(x.o,grau)));else novo(x,itens)}
-  if(hl>=35)for(let k=0;k<v;k++){const t=cai([[1,.75],[2,.21],[3,.04]]);novo(grupoJoia(z,t===3?9:1).map(x=>'joia-'+x+'-'+t),itens)}else itens.push('ferro-ritual','ferro-ritual','ferro-ritual');
-  return {itens,ouro:Math.round((60+hl*14)*(.85+Math.random()*.3)*BAU.graus[grau].ouro)}
- }
  function noBau(d,i,hl){
   const G=window.RPDungeon.G,lv=hl=Math.max(G.nivelMin,hl);
   if(geral(i)){const M=mesa(Math.min(hl+3,lv+15),RAR_BAU),um=M.get(i.id);if(!um)return null;let n=0;for(const id of M.keys())if(rankOf(book.get(id))===rankOf(i))n++;return noGrau(v=>emSorteios(um*n,n,v))}
@@ -136,5 +127,5 @@ const RPFontes=(()=>{
  }
  // Faixa de nível dos monstros que soltam a peça.
  const faixa=l=>{const n=l.filter(o=>o.t==='mob'&&!soDungeon(o.id)).map(o=>mt()[o.id]?.level||0);return n.length?[Math.min(...n),Math.max(...n)]:null};
- return {bauDeExemplo,de,solta,lugares,deSala,soDungeon,mundo,mesa,peca,faixa,geral,vende,nivelHeroi,GRAUS}
+ return {de,solta,lugares,deSala,soDungeon,mundo,mesa,peca,faixa,geral,vende,nivelHeroi,GRAUS}
 })();

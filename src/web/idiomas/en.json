@@ -4398,8 +4398,6 @@
 "Em dois, os monstros batem {0}% mais; em três, {1}%":"With two of you, monsters hit {0}% harder; with three, {1}%",
 "Em dois: {0}% mais dano dos monstros, {1}% mais XP e {2}% mais ouro":"With two: monsters deal {0}% more damage, {1}% more XP and {2}% more gold",
 "Em três: {0}% mais dano dos monstros, {1}% mais XP e {2}% mais ouro":"With three: monsters deal {0}% more damage, {1}% more XP and {2}% more gold",
-"{0} de teste: não vai para a mochila":"{0} (test): nothing goes to your backpack",
-"{0} de teste, nada foi pago: {1}":"{0} (test), nothing was paid: {1}",
 "{0}: um sorteio de peça ou material, e o ouro":"{0}: one roll for an item or material, plus the gold",
 "{0}: {1} sorteios de peça ou material, e {2} × o ouro":"{0}: {1} rolls for items or materials, and {2}× the gold",
 "Golpes seguidos no mesmo alvo dão até +#% de dano, com # golpes.":"Hits in a row on the same target deal up to +#% damage, with # hits.",
@@ -4601,5 +4599,11 @@
 "Ver a carta":"See card",
 "Minha carta":"My card",
 "Fora deste filtro":"Not in this filter",
-"Classe":"Class"
+"Classe":"Class",
+"{0} de teste: só mostra a abertura, nada vai para a mochila":"{0} (test): only shows the opening, nothing goes to your backpack",
+"Só demonstração, sem prêmio":"Demo only, no reward",
+"VER O BAÚ ABRIR":"WATCH THE CHEST OPEN",
+"ABRINDO O BAÚ…":"OPENING THE CHEST…",
+"IR ATÉ O BAÚ":"GO TO THE CHEST",
+"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Backpack full: check the depot and the locked pouch for the rest of the chest"
 }

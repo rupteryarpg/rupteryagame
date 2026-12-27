@@ -1,7 +1,7 @@
 // O jogo de verdade, no navegador, ligado ao banco local. Junta navegador.cjs e banco.cjs.
 'use strict'
 const {abrir}=require('./navegador.cjs'),{criar}=require('./banco.cjs')
-// opcoes.atraso: ida e volta da rede em ms. opcoes.perda: fração de respostas que se perdem depois de processadas.
+// opcoes.atraso: ida e volta da rede em ms. opcoes.perda: fração de respostas que se perdem depois de processadas. rede.some(corpo): escolhe quais.
 async function iniciar(opcoes={}){
  const rede={atraso:opcoes.atraso||0,perda:opcoes.perda||0},banco=await criar(opcoes),contas=[],trafego=[]
  async function responder(url,corpo,quem){
@@ -11,7 +11,7 @@ async function iniciar(opcoes={}){
   const fn=rota.split('/rpc/')[1];if(!fn)return {status:404,json:{message:'rota '+rota}}
   const t0=performance.now(),{atraso=0,perda=0}=rede,espera=()=>atraso&&new Promise(ok=>setTimeout(ok,atraso*(.5+Math.random())/2))
   await espera()
-  try{const json=await u.rpc(fn,corpo);await espera();if(corpo.op==='sync'&&Math.random()<perda)return {status:504,json:{message:'timeout'}};trafego.push({fn,op:corpo.op,corpo:corpo.payload,json,ms:performance.now()-t0,quando:Date.now(),quem});return {json}}
+  try{const json=await u.rpc(fn,corpo);await espera();if(corpo.op==='sync'&&Math.random()<perda||rede.some?.(corpo))return {status:504,json:{message:'timeout'}};trafego.push({fn,op:corpo.op,corpo:corpo.payload,json,ms:performance.now()-t0,quando:Date.now(),quem});return {json}}
   catch(e){trafego.push({fn,op:corpo.op,erro:e.message});return {status:400,json:{message:e.message}}}
  }
  const n=await abrir({responder,tela:opcoes.tela,preparar:opcoes.preparar})
