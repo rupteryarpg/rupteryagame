@@ -1,6 +1,5 @@
-// Guildas, inspeção de jogadores e rankings. Tudo passa pelo servidor (servidor/guildas.sql):
-// criar (nível 50 + 50.000 de ouro), convidar, cargos, sair; inspecionar só quem está perto; rankings
-// de nível, poder e GvG (guildas e heróis), com filtro por classe.
+// Guildas e inspeção de jogadores. Tudo passa pelo servidor (servidor/guildas.sql):
+// criar (nível 50 + 50.000 de ouro), convidar, cargos, sair; inspecionar só quem está perto. Os rankings têm janela própria (ranking.js).
 (()=>{
 'use strict';
 const W=()=>window.RPWorld,by=id=>document.getElementById(id);
@@ -12,7 +11,9 @@ const ERRO={ja_tem_guilda:'Já está em uma guilda.',nome_guilda_invalido:'Nome 
  em_gvg:'Em partida de GvG.',longe_demais:'Chegue mais perto para ver.',enter_online_first:'Entre no mundo primeiro.',rapido_demais:'Muitos pedidos seguidos. Aguarde.'};
 const erro=e=>ERRO[e?.message]||'Não deu certo agora.';
 async function pedir(op,payload={}){return W().api('rp_guilda',op,payload)}
-let estado=null,aba='guilda',filtro='',tipo='nivel';
+let estado=null;
+// Para o ranking: o nome de cada classe e as que o filtro mostra.
+window.RPClasseNome=id=>NOME[id]||id;window.RPClassesNoJogo=()=>classes.map(c=>c.id).filter(id=>RPFull.enabled(id));
 window.RPGuildaEstado=()=>estado;
 
 const css=document.createElement('style');css.textContent=`
@@ -68,11 +69,7 @@ async function acao(op,payload,ok){
 }
 function pintar(){
  const d=by('gd-janela');if(!d?.open)return;const c=d.querySelector('.gd-corpo');c.replaceChildren();
- const abas=el('nav',null,'gd-abas');
- for(const [k,t] of [['guilda','Guilda'],['ranking','Rankings']]){const b=botao(t,()=>{aba=k;pintar()});b.setAttribute('aria-pressed',String(aba===k));abas.append(b)}
- c.append(abas);
  const s=el('section');c.append(s);
- if(aba==='ranking'){rankings(s);return}
  const g=estado?.guilda,cv=estado?.convite;
  if(cv){const box=el('div',null,'gd-linha');box.append(el('span','Convite da guilda '+cv.guilda+' (por '+cv.por+')'),botao('Aceitar',()=>acao('aceitar',{},'Você entrou na guilda '+cv.guilda),'gd-ok'),botao('Recusar',()=>acao('recusar')));s.append(box)}
  if(!g){
@@ -100,38 +97,15 @@ function pintar(){
  }
  s.append(lista);
  const pe=el('div',null,'gd-acoes');
- pe.append(botao('GvG',()=>{d.close();window.RPGvg?.abrir()}),botao('Rankings',()=>{aba='ranking';pintar()}),
+ pe.append(botao('GvG',()=>{d.close();window.RPGvg?.abrir()}),botao('Rankings',()=>{d.close();window.RPRanking?.abrir('gvg_guildas')}),
   botao(g.cargo==='lider'&&g.membros.length===1?'Desfazer guilda':'Sair da guilda',()=>{if(confirm(g.cargo==='lider'&&g.membros.length===1?'Desfazer a guilda '+g.nome+'? O ouro não volta.':'Sair da guilda '+g.nome+'?'))return acao('sair',{},'Você saiu da guilda')},'gd-mal'));
  s.append(pe,el('p','Para convidar: dois cliques no jogador → “Convidar para a guilda”.'));
  const m=el('p');m.id='gd-msg';s.append(m);
 }
-async function abrir(qual='guilda'){
+async function abrir(){
  if(!W()?.live()){aviso('Entre no mundo primeiro.');return}
- aba=qual;const d=janela('gd-janela','Guilda');if(!d.open)d.showModal();
+ const d=janela('gd-janela','Guilda');if(!d.open)d.showModal();
  d.querySelector('.gd-corpo').replaceChildren(el('section','Carregando…'));await status();pintar();
-}
-
-// ───── Rankings ─────
-async function rankings(s){
- const abas=el('div',null,'gd-acoes');
- for(const [k,t] of [['nivel','Nível'],['poder','Poder'],['gvg_guildas','GvG Guildas'],['gvg_herois','GvG Heróis']]){const b=botao(t,()=>{tipo=k;pintar()});b.setAttribute('aria-pressed',String(tipo===k));abas.append(b)}
- const sel=el('select');sel.append(new Option('Todas as classes',''));for(const [k,n] of Object.entries(NOME))sel.append(new Option(n,k));sel.value=filtro;sel.onchange=()=>{filtro=sel.value;pintar()};
- if(tipo!=='gvg_guildas')abas.append(sel);
- s.append(abas);
- const lista=el('div','Carregando…','gd-lista');s.append(lista);
- try{
-  const r=await pedir('ranking',{tipo,classe:tipo==='gvg_guildas'?'':filtro});lista.textContent='';
-  if(!r.ranking.length)lista.append(el('p',tipo.startsWith('gvg')?'Ninguém pontuou na GvG nesta semana ainda.':'Nada por aqui ainda.'));
-  r.ranking.forEach((v,i)=>{
-   const l=el('div',null,'gd-linha'+(v.eu?' eu':''));l.append(el('em',(i+1)+'º'));
-   let nome,info,valor;
-   if(tipo==='gvg_guildas'){nome=v.nome;info=v.membros+' membros · '+v.vitorias+'V '+v.empates+'E '+v.derrotas+'D · total '+v.total;valor=v.semana+' pts'}
-   else if(tipo==='gvg_herois'){nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+' · '+v.abates+' abates · '+v.partidas+' partidas';valor=v.semana+' pts'}
-   else{nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+(tipo==='poder'?' · Nv. '+v.nivel:'');valor=tipo==='poder'?Armory.numeroPoder(Armory.escalaPoder(v.poder)):'Nv. '+v.nivel}
-   const t=el('span'),total=el('b');total.append(valor);t.append(dito(nome),el('small',' · '+info));l.append(t,total);lista.append(l);
-  });
-  if(tipo.startsWith('gvg'))s.append(el('p','Semana de sábado a sexta. No fim de semana, quem jogou pega o prêmio na janela da GvG.'));
- }catch(e){lista.textContent=erro(e)}
 }
 
 // ───── Inspecionar (dois cliques em outro jogador) ─────
@@ -167,7 +141,7 @@ function instalar(){
  const salas=by('sl-open');if(!salas){setTimeout(instalar,500);return}
  if(by('gd-open'))return;
  const b=el('button','Guilda','small');b.id='gd-open';b.onclick=()=>abrir('guilda');
- const r=el('button','Ranking','small');r.id='gd-rank';r.onclick=()=>abrir('ranking');
+ const r=el('button','Ranking','small');r.id='gd-rank';r.onclick=()=>window.RPRanking?.abrir();
  salas.after(b,r);
 }
 instalar();

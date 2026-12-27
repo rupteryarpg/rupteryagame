@@ -1,0 +1,73 @@
+/* Ranking (ranking.js) e carta do herói (carta.js). Moldura, botões e letras vêm de oficina.css (.gd-win). */
+html body #rp-ranking{width:min(620px,96vw);height:min(760px,94dvh);display:flex;flex-direction:column;overflow:hidden}
+html body #rp-ranking:not([open]){display:none}
+html body #rp-ranking>header{flex:none}
+html body #rp-ranking .gd-corpo{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body #rp-ranking section{padding:8px 14px 14px}
+html body #rp-ranking .rk-abas{align-items:center;gap:6px}
+html body #rp-ranking .rk-abas select{margin-left:auto}
+.rk-podio{display:grid;grid-template-columns:1fr 1.16fr 1fr;gap:8px;align-items:end;margin:2px 0 12px}
+html body #rp-ranking .rk-lugar{grid-row:1;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:0;padding:0;color:var(--of-papel);cursor:pointer;text-shadow:0 1px #0b0913}
+.rk-l1{grid-column:2}.rk-l2{grid-column:1}.rk-l3{grid-column:3}
+.rk-corpo{width:156px;height:99px;max-width:none;margin:0 -30px -5px;image-rendering:pixelated;pointer-events:none}
+.rk-l1 .rk-corpo{width:208px;height:132px;margin:0 -40px -7px}
+.rk-pe{box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px 6px 9px;border:10px solid transparent;border-image:var(--of-fina) 10 fill/10px round;background:var(--of-veios);background-clip:padding-box;box-shadow:0 3px #07060a}
+.rk-l1 .rk-pe{padding-bottom:26px}.rk-l2 .rk-pe{padding-bottom:16px}
+html body #rp-ranking .rk-lugar bdi{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:20px/1 Jersey,monospace;color:var(--of-ouro)}
+html body #rp-ranking .rk-l1 bdi{font-size:23px}
+html body #rp-ranking :is(.rk-lugar,.rk-quem) small{display:block;max-width:100%;font:15px/1.1 Jersey,monospace;color:#b9b2a2;overflow:hidden;text-overflow:ellipsis}
+html body #rp-ranking :is(.rk-lugar,.rk-quem) small bdi{font:inherit;color:#d9c08a}
+.rk-lugar small{text-align:center}html body #rp-ranking .rk-lugar small{white-space:nowrap;min-height:1.1em}
+html body #rp-ranking .rk-valor{font:20px/1 Jersey,monospace;color:#ffefd4;white-space:nowrap}
+.rk-medalha{width:48px;height:40px;margin:-15px 0 0;background:url(arte/entrada/ranking-medalhas.webp) 0 0/144px 40px;image-rendering:pixelated;filter:drop-shadow(0 2px #07060a)}
+.rk-l2 .rk-medalha{background-position:-48px 0}.rk-l3 .rk-medalha{background-position:-96px 0}
+.rk-lista{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+html body #rp-ranking .rk-linha{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 12px 4px 6px;border:2px solid #090b14!important;border-image:none!important;background:#1d1f2a!important;box-shadow:var(--of-costura)!important;color:var(--of-papel);text-align:left;cursor:pointer;text-shadow:none}
+html body #rp-ranking .rk-linha:nth-child(even){background:#151620!important}
+html body #rp-ranking :is(.rk-linha,.rk-lugar):enabled:hover{filter:brightness(1.18)}
+html body #rp-ranking :is(.rk-linha,.rk-lugar):disabled{opacity:1;cursor:default;filter:none}
+html body #rp-ranking .rk-linha.eu{outline:1px solid #bd965d;outline-offset:-2px;background:#2a2d3d!important}
+html body #rp-ranking .rk-lugar.eu .rk-pe{background:linear-gradient(#bd965d30,#bd965d30),var(--of-veios)}
+html body #rp-ranking .rk-linha>em{flex:none;width:38px;font:19px/1 Jersey,monospace;text-align:center;color:#c7ccd5}
+.rk-foto{flex:none;width:34px;height:34px;border:1px solid #6b5230;background:#0d0c13;image-rendering:pixelated}
+.rk-quem{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body #rp-ranking .rk-quem>bdi{font:20px/1 Jersey,monospace;color:var(--of-ouro);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #rp-ranking .rk-quem small{white-space:nowrap}
+html body #rp-ranking>footer{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:9px 14px;background:var(--of-placa);border-top:2px solid #a57b4f}
+
+html body #rp-carta{width:max-content;overflow:hidden auto}
+html body #rp-carta .ca-corpo{padding:8px 10px 10px;display:flex;flex-direction:column;align-items:center}
+html body #rp-carta .ca-espera{padding:60px 40px;font:20px/1.3 Jersey,monospace;color:var(--of-nevoa)}
+.ca-palco{display:grid;justify-items:center}.ca-lado{width:0;min-width:100%;display:flex;flex-direction:column;align-items:center}
+.ca-folha{position:relative;line-height:0}
+.ca-folha canvas{image-rendering:pixelated;display:block}
+html body #rp-carta .ca-casa{position:absolute;min-width:0;min-height:0;padding:0;margin:0;border:0!important;border-image:none!important;cursor:pointer;filter:none}
+html body #rp-carta .ca-casa:is(:hover,[aria-pressed=true]){background:#ffe2a11c!important;box-shadow:inset 0 0 0 2px #ffe2a1c0!important}
+html body #rp-carta .ca-pet:is(:hover,[aria-pressed=true]){background:none!important;box-shadow:none!important}
+html body #rp-carta .ca-nota{box-sizing:border-box;width:100%;min-height:40px;margin:7px 0 0;text-align:center;font:17px/1.15 Jersey,monospace;color:#d8d0bf}
+html body #rp-carta .ca-nota b{font-weight:400}
+html body #rp-carta .ca-acoes{justify-content:center;margin:6px 0 0}
+@media(max-width:560px){
+ html body #rp-ranking{height:94dvh}
+ html body #rp-ranking section{padding:6px 6px 10px}
+ html body #rp-ranking .rk-abas{padding:6px 6px 0;gap:4px}html body #rp-ranking .rk-abas select{margin-left:0}
+ .rk-podio{gap:3px}.rk-corpo{width:104px;height:66px;margin:0 -10px -3px}.rk-l1 .rk-corpo{width:156px;height:99px;margin:0 -30px -5px}
+ .rk-pe{padding:6px 0 6px}.rk-l1 .rk-pe{padding-bottom:20px}.rk-l2 .rk-pe{padding-bottom:13px}
+ html body #rp-ranking .rk-lugar bdi{font-size:17px}html body #rp-ranking .rk-l1 bdi{font-size:19px}
+ html body #rp-ranking .rk-lugar small{font-size:13px}
+ html body #rp-ranking .rk-linha{gap:7px;padding-right:6px}html body #rp-ranking .rk-linha>em{width:30px;font-size:17px}
+ html body #rp-ranking>footer{padding:7px 8px;gap:7px}html body #rp-ranking>footer .gd-ok{padding:5px 7px 7px;font-size:16px}
+ html body #rp-carta .ca-corpo{padding:5px 4px 8px}
+}
+.ca-ficha{display:none}
+@media(max-height:480px){
+ html body #rp-carta .ca-corpo{flex-direction:row;gap:12px}.ca-lado{width:170px;min-width:170px}html body #rp-carta .ca-acoes{flex-direction:column}
+ .ca-ficha{display:block;text-align:center}.ca-ficha>bdi{display:block;font:24px/1 Jacquard,Jersey,monospace;color:var(--of-ouro);overflow-wrap:anywhere;margin-bottom:4px}
+ html body #rp-carta .ca-ficha p{margin:0;font:17px/1.15 Jersey,monospace;color:#d8d0bf}html body #rp-carta .ca-ficha p bdi{color:#d9c08a}
+ /* Pódio baixo: o herói ao lado do texto, para os três aparecerem inteiros. */
+ html body #rp-ranking .rk-lugar{flex-direction:row;align-items:stretch}.rk-podio{grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:6px}
+ :is(.rk-corpo,.rk-l1 .rk-corpo){flex:none;align-self:center;width:104px;height:66px;margin:0 -27px 0 -16px}
+ :is(.rk-pe,.rk-l1 .rk-pe,.rk-l2 .rk-pe){flex:1;width:auto;position:relative;justify-content:center;gap:1px;padding:0 0 0 2px}
+ .rk-medalha{position:absolute;left:-128px;top:-8px;margin:0;zoom:.5}
+ html body #rp-ranking .rk-lugar small{font-size:14px;min-height:0}html body #rp-ranking :is(.rk-lugar,.rk-l1) bdi{font-size:18px}html body #rp-ranking .rk-lugar small bdi{font-size:14px}
+}

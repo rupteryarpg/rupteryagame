@@ -4586,5 +4586,20 @@
 "O que deixa":"What it drops",
 "Nada que seja só dele.":"Nothing of its own.",
 "Ver a sala":"See the room",
-"Ver na Wiki":"See in the Wiki"
+"Ver na Wiki":"See in the Wiki",
+"Nv.":"Lv.",
+"em nível":"in level",
+"em Poder":"in Power",
+"Este herói saiu do ranking.":"This hero is no longer in the ranking.",
+"A carta ainda não chegou a este servidor.":"Cards haven't reached this server yet.",
+"Carta do herói":"Hero card",
+"Toque numa peça para ver o que é.":"Tap a piece to see what it is.",
+"Não deu para fazer a imagem agora.":"Couldn't make the image right now.",
+"Salvar imagem":"Save image",
+"Imagem salva: {0}":"Image saved: {0}",
+"Compartilhar":"Share",
+"Ver a carta":"See card",
+"Minha carta":"My card",
+"Fora deste filtro":"Not in this filter",
+"Classe":"Class"
 }

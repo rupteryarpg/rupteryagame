@@ -174,7 +174,7 @@ function pintar(){
  }
  s.append(el('h3','Pontos e prêmios'),el('p','Vitória dá 3 pontos à guilda, empate 1. O herói soma abates + 3 por vitória (1 por empate) + 1 por jogar. Semana de sábado a sexta; no sábado e no domingo quem jogou pega o prêmio: 1º/2º/3º guilda 100 mil / 50 mil / 25 mil de ouro (demais 5 mil) e mais 50 mil / 30 mil / 15 mil para o top 3 do Hero Guild.'));
  if(st?.premio)s.append(botao('Pegar prêmio da semana',async()=>{try{const r=await pedir('recompensa');aviso('Prêmio GvG: +'+r.premio.toLocaleString('pt-BR')+' de ouro');if(p){p.gold=Number(r.ouro);Armory.refresh?.()}st.premio=false;pintar()}catch(e){aviso(erro(e))}},'gd-ok'));
- s.append(el('div',null,'gd-acoes'));s.lastChild.append(botao('Ranking da GvG',()=>{d.close();window.RPGuilda?.abrir('ranking')}));
+ s.append(el('div',null,'gd-acoes'));s.lastChild.append(botao('Ranking da GvG',()=>{d.close();window.RPRanking?.abrir('gvg_guildas')}));
 }
 function botao(t,fn,cl){const b=el('button',t,cl);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}};return b}
 async function status(){

@@ -4586,5 +4586,20 @@
 "O que deixa":"掉落物",
 "Nada que seja só dele.":"没有专属掉落。",
 "Ver a sala":"查看房间",
-"Ver na Wiki":"在百科中查看"
+"Ver na Wiki":"在百科中查看",
+"Nv.":"Lv.",
+"em nível":"等级",
+"em Poder":"战力",
+"Este herói saiu do ranking.":"该英雄已不在排行榜中。",
+"A carta ainda não chegou a este servidor.":"该服务器尚未开放英雄卡。",
+"Carta do herói":"英雄卡",
+"Toque numa peça para ver o que é.":"点按装备查看名称。",
+"Não deu para fazer a imagem agora.":"暂时无法生成图片。",
+"Salvar imagem":"保存图片",
+"Imagem salva: {0}":"图片已保存：{0}",
+"Compartilhar":"分享",
+"Ver a carta":"查看英雄卡",
+"Minha carta":"我的英雄卡",
+"Fora deste filtro":"不在此筛选中",
+"Classe":"职业"
 }

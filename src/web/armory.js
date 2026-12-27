@@ -1281,5 +1281,6 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include wiki.js
 // @include caderno-cenas.js
 // @include caderno.js
+// @include carta.js
 return {saque:SAQUE,forca:RPForca,fontes:RPFontes,wiki:RPWiki,caderno:RPCaderno,oficios:RPOficios,vender:RPVender,loja:RPLoja,rarities,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();
