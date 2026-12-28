@@ -4398,8 +4398,6 @@
 "Em dois, os monstros batem {0}% mais; em três, {1}%":"两人时怪物伤害提高{0}%，三人时提高{1}%",
 "Em dois: {0}% mais dano dos monstros, {1}% mais XP e {2}% mais ouro":"两人：怪物伤害提高{0}%，经验增加{1}%，金币增加{2}%",
 "Em três: {0}% mais dano dos monstros, {1}% mais XP e {2}% mais ouro":"三人：怪物伤害提高{0}%，经验增加{1}%，金币增加{2}%",
-"{0} de teste: não vai para a mochila":"{0}（测试）：不会放入背包",
-"{0} de teste, nada foi pago: {1}":"{0}（测试），未发放任何奖励：{1}",
 "{0}: um sorteio de peça ou material, e o ouro":"{0}：抽取一次装备或材料，外加金币",
 "{0}: {1} sorteios de peça ou material, e {2} × o ouro":"{0}：抽取 {1} 次装备或材料，金币 ×{2}",
 "Golpes seguidos no mesmo alvo dão até +#% de dano, com # golpes.":"连续攻击同一目标，伤害最多提高#%，需要#次。",
@@ -4872,5 +4870,11 @@
 "Os três lutam de perto, bons para fechar box. Impacto quebra todos e veneno não fere nenhum.":"三者都是近战，适合聚怪。钝击能击碎全部，毒素全都无效。",
 "Bazar do Fim do Mundo":"世界尽头的集市",
 "Bazar":"集市",
-"Mímicos: o golpe mágico fere os três. Veneno não pega na Bolsa, sagrado não pega na Balança e sombrio não pega no Tapete.":"拟态怪：魔法攻击对三者都有效。毒素对钱袋无效，神圣对天平无效，暗影对舌毯无效。"
+"Mímicos: o golpe mágico fere os três. Veneno não pega na Bolsa, sagrado não pega na Balança e sombrio não pega no Tapete.":"拟态怪：魔法攻击对三者都有效。毒素对钱袋无效，神圣对天平无效，暗影对舌毯无效。",
+"{0} de teste: só mostra a abertura, nada vai para a mochila":"{0}（测试）：仅展示开启动画，不会有任何物品进入背包",
+"Só demonstração, sem prêmio":"仅作演示，没有奖励",
+"VER O BAÚ ABRIR":"观看宝箱开启",
+"ABRINDO O BAÚ…":"正在打开宝箱…",
+"IR ATÉ O BAÚ":"前往宝箱",
+"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"背包已满：宝箱里的其余物品请到仓库和上锁的袋子里查看"
 }

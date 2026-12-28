@@ -4398,8 +4398,6 @@
 "Em dois, os monstros batem {0}% mais; em três, {1}%":"Вдвоём монстры бьют на {0}% сильнее, втроём на {1}%",
 "Em dois: {0}% mais dano dos monstros, {1}% mais XP e {2}% mais ouro":"Вдвоём: урон монстров больше на {0}%, опыта на {1}% и золота на {2}%",
 "Em três: {0}% mais dano dos monstros, {1}% mais XP e {2}% mais ouro":"Втроём: урон монстров больше на {0}%, опыта на {1}% и золота на {2}%",
-"{0} de teste: não vai para a mochila":"{0} (тест): в сумку ничего не попадёт",
-"{0} de teste, nada foi pago: {1}":"{0} (тест), ничего не выдано: {1}",
 "{0}: um sorteio de peça ou material, e o ouro":"{0}: один розыгрыш предмета или материала и золото",
 "{0}: {1} sorteios de peça ou material, e {2} × o ouro":"{0}: розыгрышей предметов или материалов: {1}, золото ×{2}",
 "Golpes seguidos no mesmo alvo dão até +#% de dano, com # golpes.":"Удары подряд по одной цели дают до +#% урона, за # ударов.",
@@ -4872,5 +4870,11 @@
 "Os três lutam de perto, bons para fechar box. Impacto quebra todos e veneno não fere nenhum.":"Все трое дерутся вблизи: удобно собирать их вокруг себя. Дробящий урон ломает всех, а яд никого не ранит.",
 "Bazar do Fim do Mundo":"Базар на краю света",
 "Bazar":"Базар",
-"Mímicos: o golpe mágico fere os três. Veneno não pega na Bolsa, sagrado não pega na Balança e sombrio não pega no Tapete.":"Мимики: магические удары ранят всех троих. Яд не действует на Сумку, святой урон на Весы, а тьма на Ковёр."
+"Mímicos: o golpe mágico fere os três. Veneno não pega na Bolsa, sagrado não pega na Balança e sombrio não pega no Tapete.":"Мимики: магические удары ранят всех троих. Яд не действует на Сумку, святой урон на Весы, а тьма на Ковёр.",
+"{0} de teste: só mostra a abertura, nada vai para a mochila":"{0} (тест): только показывает открытие, в рюкзак ничего не попадёт",
+"Só demonstração, sem prêmio":"Только показ, без награды",
+"VER O BAÚ ABRIR":"ПОСМОТРЕТЬ ОТКРЫТИЕ СУНДУКА",
+"ABRINDO O BAÚ…":"СУНДУК ОТКРЫВАЕТСЯ…",
+"IR ATÉ O BAÚ":"ИДТИ К СУНДУКУ",
+"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Рюкзак полон: остальное из сундука ищите в хранилище и в запертой сумке"
 }

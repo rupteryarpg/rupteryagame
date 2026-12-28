@@ -70,10 +70,11 @@ const RPDungeon=window.RPDungeon=(()=>{
  // Entra no andar que o servidor reservou: da entrada da dungeon ou da Cartógrafa (quests.js).
  function abre(d){const M=mapaDe(d.mapa,d.w),n=M.monstros?[0,1,2,3].map(a=>M.monstros.filter(q=>Math.floor(q[0]/25)===a).length):[8,8,8,4];corrida={...d,bau:!!d.teste,premier:!M.evento,vivos:M.evento?[0,0,0,0]:n};entrada=null;povoa(d.v,d.mapa,d.nv,d.w,d.np,rarDe(d));vai(d.x,d.y,M.nome)}
  // `muda`: troca de lugar que segura os pedidos de posição até acabar (RPWorld.passa), para quem sai da cidade.
+ let falha='' // por que o último pedido não deu certo: o motivo do servidor, ou 'rede' quando a resposta não veio
  async function pede(acao,mais,muda){
-  if(pedindo)return null;pedindo=true
-  try{const q={acao,...mais},r=await(muda?RPWorld.passa('dungeon',q,muda):RPWorld.doing('dungeon',q));if(r.erro){notify(erros[r.erro]||'Não foi possível agora.');return null}return r}
-  catch(e){notify('Sem resposta do servidor. Tente de novo.');return null}
+  if(pedindo){falha='ocupado';return null}pedindo=true;falha=''
+  try{const q={acao,...mais},r=await(muda?RPWorld.passa('dungeon',q,muda):RPWorld.doing('dungeon',q));if(r.erro){falha=r.erro;notify(erros[r.erro]||'Não foi possível agora.');return null}return r}
+  catch(e){falha='rede';notify('Sem resposta do servidor. Tente de novo.');return null}
   finally{pedindo=false}
  }
  async function entrar(){
@@ -102,41 +103,59 @@ const RPDungeon=window.RPDungeon=(()=>{
  }
  const casaFaltaDg=()=>{const s=rpEmBatalha();if(s)notify('Em batalha: espere '+s+' s sem levar golpe para sair');return s}
  async function bau(){
-  const run=corrida;if(!run||run.pedindoBau||abrindo())return
+  const run=corrida;if(!temBau()||abrindo())return
   if(run.teste)return mostraBau(run)
   // Enquanto a resposta não chega, o baú segue fechado na tela, mesmo que a sincronização já o dê como aberto.
-  run.pedindoBau=true;const M1=M(),r=await pede('bau');run.pedindoBau=false;if(!r)return
-  run.bau=true;run.abre=performance.now();await espera(ESTOURA);revela(r.bau,RPBauPremier.nome(r.bau.grauBau??rarDe(run)-1),M1?.premier)
+  const primeiro=!run.antes;run.antes??=naBolsa();run.pedindoBau=true;const r=await pede('bau');run.pedindoBau=false
+  if(r)abriu(run,r.bau);else if(primeiro&&falha!=='rede'&&falha!=='vazio')run.antes=null
+ }
+ async function abriu(run,b){
+  const criatura=mapaDe(run.mapa,run.w)?.premier;run.bau=true;run.antes=null;run.abre=performance.now()
+  await espera(ESTOURA);revela(b,RPBauPremier.nome(b.grauBau??rarDe(run)-1),criatura)
+ }
+ // A resposta do baú se perdeu no caminho (internet lenta), mas o servidor já tinha pagado: a sincronização seguinte traz a mochila nova e diz que ele está
+ // aberto. O que se mostra é o que entrou de lá para cá, e o baú não abre de novo.
+ const naBolsa=()=>({ouro:p.gold,itens:rupteryaRPG.bag().map(id=>Armory.book.get(id)?id:id.split('~')[0])})
+ function chegouDepois(run){
+  const a=run.antes,d=naBolsa(),tinha=new Map();for(const id of a.itens)tinha.set(id,(tinha.get(id)||0)+1)
+  const itens=d.itens.filter(id=>{const n=tinha.get(id)||0;if(n)tinha.set(id,n-1);return !n})
+  abriu(run,{itens,ouro:Math.max(0,d.ouro-a.ouro),perdidos:[],depot:[],troca:0})
+  if(Armory.used(rupteryaRPG.bag())>=rupteryaRPG.stats().capacity){const t='Mochila cheia: veja o resto do baú no depot e na bolsa trancada';notify(t);log(t,'good')}
  }
  // A tampa sobe em pouco menos de um segundo (bau-premier.js); os prêmios saem quando a luz estoura.
  const ESTOURA=1140,espera=ms=>new Promise(k=>setTimeout(k,ms)),abrindo=()=>performance.now()-(corrida?.abre??-9e9)<2400
- // Os nomes do que veio, o melhor primeiro, e o que se diz no aviso: os três primeiros e quantos mais.
+ // Os nomes do que veio, o melhor primeiro, e o que se diz no aviso: os três primeiros (no celular em pé, um: o aviso cobriria o baú) e quantos mais.
  const rankBau=id=>{const i=Armory.book.get(id);return i?.pet?9:i?.slot?i.rank+3:i?.rank||0}
  function nomesDoBau(b,fim){
   const conta=new Map();for(const id of [...b.itens||[]].sort((x,y)=>rankBau(y)-rankBau(x)))conta.set(id,(conta.get(id)||0)+1)
-  const l=[...conta].map(([id,n])=>(n>1?n+' × ':'')+(Armory.book.get(id)?.name||RPJoias.nome(id))),n=l.length-3
-  fim=[b.ouro.toLocaleString('pt-BR')+' de ouro',...fim];return {aviso:[...l.slice(0,3),...n>0?['mais '+n+(n>1?' itens':' item')]:[],...fim].join(', '),tudo:[...l,...fim].join(', ')}
+  const l=[...conta].map(([id,n])=>(n>1?n+' × ':'')+(Armory.book.get(id)?.name||RPJoias.nome(id))),cabe=innerWidth<480?1:3,n=l.length-cabe
+  fim=[b.ouro.toLocaleString('pt-BR')+' de ouro',...fim];return {aviso:[...l.slice(0,cabe),...n>0?['mais '+n+(n>1?' itens':' item')]:[],...fim].join(', '),tudo:[...l,...fim].join(', ')}
  }
- // Cada nome sobe do baú, do mais comum ao mais raro, com tempo para o aviso das peças raras. `mostra`: o que fazer com cada um.
- async function sobemItens(b,mostra){
-  const l=lugarBau();float(l.x,l.y-34,'+'+b.ouro+' ouro','#ffe398');window.RPSom?.fx?.('ouro',.9)
-  for(const id of [...b.itens||[]].sort((x,y)=>rankBau(x)-rankBau(y))){
-   const i=Armory.book.get(id);await espera(i?.slot&&i.rank>=4?1250:i?.rank>=3?650:300);mostra?.(id)
-   if(i?.slot||!mostra)float(l.x,l.y-72,i?.name||RPJoias.nome(id),Armory.rarities[i?.rank]?.color||'#ffe8bd')
+ // Cada nome sobe do baú, do mais comum ao mais raro, com tempo para o aviso das peças raras. Tudo o que entrou na mochila sobe: `recebe` já faz subir pet,
+ // jóia e espólio raro (received, em rpg-system.js); peça e material sobem daqui, o que veio repetido numa linha só.
+ async function sobemItens(b,recebe){
+  const l=lugarBau(),conta=new Map();float(l.x,l.y-34,'+'+b.ouro+' ouro','#ffe398');window.RPSom?.fx?.('ouro',.9)
+  for(const id of [...b.itens||[]].sort((x,y)=>rankBau(x)-rankBau(y)))conta.set(id,(conta.get(id)||0)+1)
+  for(const [id,n] of conta){
+   const i=Armory.book.get(id);await espera(i?.slot&&i.rank>=4?1250:i?.rank>=3?650:300);recebe(Array(n).fill(id))
+   if(!i||!i.pet&&!i.joia&&(i.slot||(i.source?i.rank>=3:i.rank<3)))float(l.x,l.y-72,(n>1?n+' × ':'')+(i?.name||RPJoias.nome(id)),Armory.rarities[i?.rank]?.color||'#ffe8bd')
   }
  }
  // O que veio já está na mochila: aqui é só contar ao jogador.
  async function revela(b,titulo,criatura){
   const l=lugarBau(),n=nomesDoBau(b,['20 de Poeira Estelar']),recebe=o=>window.rupteryaRPG.received?.({...b,itens:[],perdidos:[],depot:[],criatura,...o},l)
   notify(titulo+': '+n.aviso);log(titulo+': '+n.tudo,'good')
-  await sobemItens(b,id=>recebe({itens:[id]}))
+  await sobemItens(b,itens=>recebe({itens}))
   if(b.perdidos?.length||b.depot?.length)recebe({perdidos:b.perdidos||[],depot:b.depot||[]})
  }
- // Dungeon de teste: abre quantas vezes quiser, com um sorteio de exemplo feito aqui mesmo. Nada é pedido ao servidor e nada é pago.
- async function mostraBau(run){
-  const g=rarDe(run)-1,G0=G.mapas[run.mapa]?run.mapa:Object.keys(G.mapas)[0],b=Armory.fontes.bauDeExemplo(g,Math.max(p.level,G.nivelMin),Frontier.special[G0]?.key);run.visto=true;run.abre=performance.now()
-  await espera(ESTOURA);if(run!==corrida)return
-  notify(RPBauPremier.nome(g)+' de teste: não vai para a mochila');log(RPBauPremier.nome(g)+' de teste, nada foi pago: '+nomesDoBau(b,[]).tudo,'');sobemItens(b)
+ // Dungeon de teste: o baú só mostra a abertura, uma vez, como o de verdade. Nada é pedido ao servidor, nada é sorteado e nenhum item aparece, para não
+ // parecer prêmio (o dono viu itens subindo a cada toque e nenhum na mochila, 27/12/2026). Quem já abriu fica guardado nesta aba, e recarregar não fecha o baú.
+ const VISTOS='rp-baus-de-teste',vistos=()=>{try{return JSON.parse(sessionStorage.getItem(VISTOS))||[]}catch{return []}},esta=run=>[p.id,run.v,run.fim].join('/')
+ const jaAberto=()=>corrida.abre!=null||(corrida.teste?corrida.visto??=vistos().includes(esta(corrida)):!!corrida.bau&&!corrida.pedindoBau)
+ function mostraBau(run){
+  const nome=RPBauPremier.nome(rarDe(run)-1)+' de teste: só mostra a abertura, nada vai para a mochila';run.visto=true;run.abre=performance.now()
+  try{sessionStorage.setItem(VISTOS,JSON.stringify([...vistos(),esta(run)].slice(-20)))}catch{}
+  notify(nome);log(nome,'')
  }
  const M=()=>corrida?mapaDe(corrida.mapa,corrida.w):null,daQuest=()=>!!M()?.quest,doEvento=()=>!!M()?.evento
  // Quem cuida do que é só daquele mapa: a Ruptura Ativa (rupturas.js) ou as quests.
@@ -147,7 +166,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(zona(z?.id)){
    entrada=null
    if(dg?.fora){if(!saindo||worldTime>saindo){saindo=worldTime+5;notify(daQuest()?'A ruptura fechou.':'A dungeon acabou.');corrida=null;pede('sair').then(q=>q&&vai(q.x,q.y,'Praça Central'))}return}
-   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||corrida.w!==dg.w||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa,dg.nv,dg.w,dg.np,rarDe(dg))}else{const {nv,np}=corrida;Object.assign(corrida,dg);if((dg.nv!==nv||dg.np!==np)&&!mapaDe(dg.mapa,dg.w).quest)sobe(dg.v,dg.nv,dg.np,rarDe(dg))}if(dg.ev)RPRuptura.servidor(dg)}
+   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||corrida.w!==dg.w||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa,dg.nv,dg.w,dg.np,rarDe(dg))}else{const {nv,np}=corrida;Object.assign(corrida,dg);if((dg.nv!==nv||dg.np!==np)&&!mapaDe(dg.mapa,dg.w).quest)sobe(dg.v,dg.nv,dg.np,rarDe(dg))}if(dg.ev)RPRuptura.servidor(dg);else if(dg.bau&&corrida.antes&&corrida.abre==null&&!corrida.pedindoBau)chegouDepois(corrida)}
    return
   }
   corrida=null
@@ -189,9 +208,10 @@ const RPDungeon=window.RPDungeon=(()=>{
   }else if(corrida&&zona(z.id)&&daQuest())casa().desenha(c,z,Lateral.zonas[z.key].faixas.indexOf(f),x0,cx,vw,t)
   else if(corrida&&zona(z.id)&&f===Lateral.zonas[z.key].faixas[3]&&premierCaiu()){
    // A luz do baú é a da raridade da dungeon, já com ele fechado.
-   const l=lugarBau(),g=rarDe(corrida)-1,aberto=corrida.abre!=null||corrida.bau&&!corrida.teste&&!corrida.pedindoBau,dt=corrida.abre!=null?(performance.now()-corrida.abre)/1000:99
+   const l=lugarBau(),g=rarDe(corrida)-1,aberto=jaAberto(),dt=corrida.abre!=null?(performance.now()-corrida.abre)/1000:99
    RPBauPremier.desenha(c,l.x,l.y,g,aberto?dt:-1,t)
-   if(!aberto||dt>.82&&dt<6)placa(c,l.x,l.y-(aberto?64:42)+(aberto?0:Math.round(Math.sin(t*3)*2)),RPBauPremier.nome(g),'',RPBauPremier.cores[g][0])
+   // Na de teste a placa não sai: diz o tempo todo que ali não há prêmio.
+   const demo=corrida.teste?'Só demonstração, sem prêmio':'';if(!aberto||dt>.82&&(demo||dt<6))placa(c,l.x,l.y-(aberto?64:42)-(demo?8:0)+(aberto?0:Math.round(Math.sin(t*3)*2)),RPBauPremier.nome(g),demo,RPBauPremier.cores[g][0])
   }
  }
  // O canto do baú na arte do covil. O servidor confere a distância (servidor/sempre-para-a-direita.sql).
@@ -211,8 +231,8 @@ const RPDungeon=window.RPDungeon=(()=>{
   return false
  }
  const pertoEntrada=()=>{if(!entrada||entrada.foi||!p||p.dead)return false;const z=Frontier.huntAt(p);return z?.id===entrada.mapa&&Lateral.faixa(z,p)===Lateral.zonas[z.key].faixas[entrada.f-1]&&Math.abs(p.gx-entrada.x)<=2&&p.gy-z.base-Lateral.faixa(z,p).y0<=3}
- // Há baú para abrir: o que ainda não paguei ou, na dungeon de teste, sempre (só a abertura).
- const temBau=()=>!!corrida&&!daQuest()&&premierCaiu()&&!corrida.pedindoBau&&(!!corrida.teste||!corrida.bau)
+ // Há baú para abrir: o meu, uma vez só. Na dungeon de teste também, e lá é só a abertura.
+ const temBau=()=>!!corrida&&!daQuest()&&premierCaiu()&&!corrida.pedindoBau&&!jaAberto()
  const pertoBau=()=>temBau()&&andar(p)===3&&Math.abs(p.x-lugarBau().x)<=80&&!abrindo()
  function clique(){
   if(!corrida&&Frontier.town(p)&&!naPorta)return RPRuptura.clique()
@@ -258,9 +278,11 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(entrada&&agora()>=entrada.fim)entrada=null
   const z=aqui();let txt='',ac=null
   if(pertoEntrada()){txt='ENTRAR NA DUNGEON';ac=janela;if(indo){indo=null;janela()}}
-  else if(pertoBau()&&(indo||!corrida.visto)){txt='ABRIR O BAÚ';ac=bau;if(indo){indo=null;bau()}}
+  else if(pertoBau()){txt=corrida.teste?'VER O BAÚ ABRIR':'ABRIR O BAÚ';ac=bau;if(indo){indo=null;bau()}}
   else if(!z&&window.RPRuptura?.podeEntrar()){txt='ENTRAR NA RUPTURA?';ac=RPRuptura.janela}
   else if(z&&daQuest()){const q=casa().ponto();if(q?.perto){txt=q.rotulo;ac=q.acao;if(indo){indo=null;q.acao()}}else if(casa().vencida()){txt='VOLTAR À CIDADE';ac=sair}}
+  else if(z&&corrida?.pedindoBau)txt='ABRINDO O BAÚ…' // com a internet lenta, o mesmo botão não vira saída antes de o prêmio chegar
+  else if(temBau()&&andar(p)===3&&!abrindo()){txt='IR ATÉ O BAÚ';ac=clique} // quem sai sem abrir perde o baú: a saída só aparece depois
   else if(z&&premierCaiu()&&!abrindo()){txt='VOLTAR AO MAPA';ac=sair} // enquanto o baú abre, o mesmo botão não vira saída: um toque dobrado não tira ninguém da abertura
   if(indo&&(worldTime>indo.ate||!path.length&&!p.step&&p.gx!==indo.x))indo=null
   if(aberto){if(!entrada||p.dead||!pertoEntrada())fecha();else conta()}
