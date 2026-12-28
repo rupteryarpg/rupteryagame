@@ -409,7 +409,7 @@ const server=http.createServer((q,r)=>{
    return pos
   }finally{amostra.remove()}
  })
- assert.deepEqual(molduras,['0%','20%','40%','60%','80%','100%'])
+ assert.deepEqual(molduras.map(v=>Math.round(parseFloat(v)*6/100)),[0,1,2,3,4,5]) // a folha tem sete molduras; a última é a rúpnica
  // Usa ícones do catálogo em um recorte de teste sem criar posse ou enviar comandos.
  const vivos=await p.evaluate(async()=>{
   const todos=Armory.entries.filter(i=>i.kit&&i.group!=='Pets'&&(i.rank>=3||i.joia)) // o pet se mexe pelo próprio desenho

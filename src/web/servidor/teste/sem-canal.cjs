@@ -2,7 +2,7 @@
 'use strict'
 const assert=require('node:assert/strict'),{duo,analisa}=require('./duo.cjs'),zera=()=>{for(const k of ['pos','golpes','bichos','mon','dano'])__L[k].length=0;__L.quadros=0}
 ;(async()=>{
- const t=await duo({hunt:16,classes:['monk','mage']}),{v,o}=t,estado=()=>v.evaluate(()=>RPWorld.aoVivo())
+ const t=await duo({hunt:16,niveis:120,classes:['monk','mage']}),{v,o}=t,estado=()=>v.evaluate(()=>RPWorld.aoVivo())
  for(const g of [o,v])await g.evaluate(()=>RHUNT.ligar());await v.waitForTimeout(3000);assert((await estado()).ligado)
  t.vivo.queda(true);await v.waitForTimeout(12000);assert(!(await estado()).ligado,'caiu')// 10 s: a trilha volta para a consulta
  const vida=()=>o.evaluate(()=>[p.x,p.y,p.xp,p.kills]),a=await vida();for(const g of [v,o])await g.evaluate(zera);await v.waitForTimeout(14000)
