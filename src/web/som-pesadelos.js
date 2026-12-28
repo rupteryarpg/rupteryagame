@@ -1,5 +1,5 @@
 // ───────────── A voz dos três chefes de pesadelo ─────────────
-// Gravações da ElevenLabs montadas em ferramentas/som-pesadelos.py, todas originais; ficam em audio-pesadelos.json e só baixam quando se entra num dos três
+// Gravações da ElevenLabs montadas em ferramentas/som-pesadelos.py, todas originais (o taco e a tesoura saem de ferramentas/som-taco.py); ficam em audio-pesadelos.json e só baixam quando se entra num dos três
 // mundos. Este trecho entra em audio.js, dentro de `combat`: usa play (com distância e lado), enqueue (hora do golpe) e os canais de lá.
 //  · CORTE: o que toca em cada golpe, na hora de cada parte dele (golpes-pesadelos.js)
 //  · serra ligada: dois laços, o da marcha e o que grita no golpe, que se cruzam conforme o que ele faz
@@ -8,18 +8,18 @@
 const pesadelos=(()=>{
  const V=n=>'pesadelos/'+n,VEZES={'lago-passo':2,timao:2,'tear-rasgo':2,'serra-puxa':2,guincho:2,grito:6},vezes=n=>VEZES[n.slice(10)]||1
  const SONS={
-  lago:['lago-passo','lago-facao','lago-agua','timao','comporta','longe-porta','longe-tabua','longe-agua'],
-  tear:['tear-rasgo','tear-sono','tear-copias','tonel','tear-queima','grito'],
+  lago:['lago-passo','lago-taco','lago-agua','timao','comporta','longe-porta','longe-tabua','longe-agua'],
+  tear:['tear-rasgo','tear-tesoura','tear-sono','tear-copias','tonel','tear-queima','grito'],
   serra:['serra-puxa','serra-liga','serra-passa','serra-corta','serra-engasga','guincho','carga','serra-marcha','serra-berro','longe-ganchos','longe-serra']}
- // Segundos dentro do arquivo até o som bater: o facão desce em 1,66, a água arrebenta em 0,41, o rasgo pega em 0,16 e o sono pesa em 1,05.
+ // Segundos dentro do arquivo até o som bater: o taco racha o chão em 0,34, a tesoura fecha em 0,09, a água arrebenta em 0,41, o rasgo pega em 0,16 e o sono pesa em 1,05.
  const CORTE={
   marcha:(f,c)=>{f.forEach((q,i)=>c(q.t-.04,'lago-passo',.95,i%2?1:.93));c(f.at(-1).t-.05,'*ataque',.7)},
   marchaferida:(f,c)=>CORTE.marcha(f,c),
-  execucao:(f,c)=>c(f[0].t-1.66,'lago-facao'),
-  presenca:(f,c)=>f.forEach((q,i)=>{c(q.t-.81,'lago-agua',.85,i%2?1.06:1);c(q.t-.07,'*ataque',.95,i%2?1.05:.97)}),
-  garras:(f,c)=>f.forEach((q,i)=>c(q.t-.16,'tear-rasgo',.9,[1,1.07,.9][i%3])),
-  sono:(f,c)=>c(f[0].t-1.05,'tear-sono'),
-  pesadelo:(f,c)=>{c(.45,'tear-copias',.9);f.forEach((q,i)=>c(q.t-.16,'tear-rasgo',.95,i?1.05:.95))},
+  execucao:(f,c)=>{c(f[0].t-.34,'lago-taco');c(f[0].t+.02,'*ataque',.5,.8)},
+  presenca:(f,c)=>f.forEach((q,i)=>{if(!q.sobe)c(q.t-.81,'lago-agua',.85,i%2?1.06:1);c(q.t-.07,'*ataque',.95,i%2?1.05:.97)}),
+  garras:(f,c)=>f.forEach((q,i)=>{c(q.t-.09,'tear-tesoura',.8,[1,1.05,.95][i%3]);c(q.t-.13,'tear-rasgo',.75,[1,1.07,.9][i%3])}),
+  sono:(f,c)=>{c(f[0].t-1.05,'tear-sono');c(f[0].t-.09,'tear-tesoura',.9,.9)},
+  pesadelo:(f,c)=>{c(.45,'tear-copias',.9);f.forEach((q,i)=>{c(q.t-.09,'tear-tesoura',.8,i?1.08:.95);c(q.t-.16,'tear-rasgo',.8,i?1.05:.95)})},
   motor:(f,c)=>{[.4,.95,1.35,1.7].forEach((t,i)=>c(t,'serra-puxa',.8,.96+i*.03));c(1.95,'serra-liga')},
   serra:(f,c)=>{c(.35,'serra-puxa',.7);c(f[0].t-.2,'serra-passa');c(f[0].t+.02,'serra-corta',.8)},
   zigue:(f,c)=>{[.3,.8,1.3,1.75].forEach((t,i)=>c(t,'serra-puxa',.75,.97+i*.03));CORTE.zigue2(f,c)},

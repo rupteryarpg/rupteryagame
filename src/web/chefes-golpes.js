@@ -257,7 +257,7 @@ function bate(m,h,f,i){
  if(f.onda)(h.levou||=new Set).add(f.onda);
  RPLuta.fere(h,()=>{
   const vida=p.hp;if(f.fator)damagePlayer(m.cfg.dmg*f.fator*(m.cfg.magiaX||1),m);
-  if(p.hp<vida){if(f.sangra)RPMales.sangra(m,vida-p.hp);if(f.dorme)RPMales.dorme(m)}
+  if(p.hp<vida){if(f.sangra)RPMales.sangra(m,vida-p.hp);if(f.dorme)RPMales.dorme(m);if(f.atordoa)RPMales.atordoa(m,f.atordoa)}
   const c=f.centro||h.o,longe=m.cfg.echo?3:12;
   if(f.empurra)leva(p.gx+(Math.sign(p.gx-c.gx)||h.s)*Math.min(f.empurra,longe),p.gy,.09*Math.min(f.empurra,longe));
   else if(f.puxa!=null)leva(m.gx+(Math.sign(p.gx-m.gx)||h.s)*f.puxa,m.gy+clamp(p.gy-m.gy,-1,1),.3,longe);

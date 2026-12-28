@@ -2293,7 +2293,7 @@
 "Sem pontos de habilidade.":"Нет очков умений.",
 "grau {0}":"ранг {0}",
 "Ritmo do Mestre":"Ритм мастера",
-"Atordoado":"Оглушение",
+"Atordoado":"Оглушён",
 "Crítico!":"Крит!",
 "Provocação":"Провокация",
 "Escolha um alvo visível em até {0} SQMs":"Выберите видимую цель до {0} кл.",
@@ -4989,5 +4989,7 @@
 "fúria # de #":"ярость # из #",
 "O que a água guarda":"Что хранит вода",
 "Fios que não dormem":"Нити, что не спят",
-"O ferro ainda gira":"Железо всё ещё вертится"
+"O ferro ainda gira":"Железо всё ещё вертится",
+"Saia da frente do taco! A onda atordoa!":"Уйди от биты! Волна оглушает!",
+"Três Tesouradas":"Три удара ножницами"
 }

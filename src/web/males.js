@@ -29,7 +29,13 @@ function dorme(m){
  path=[];pendingDir=walkGoal=clickMark=null;RPArte.males.sono(p);float(p.x,p.y-64,'Dormindo','#d6a8ff')
 }
 function acorda(){p.dormeAte=0;p.samLock=worldTime;p.nextAtk=worldTime+.1;float(p.x,p.y-64,'Acordou!','#f0dcff')}
-// Golpe que sempre faz sangrar (Carrasco e Açougueiro). Vale o mesmo descanso dos outros: não soma nem recomeça.
+// Taco no chão (Algoz do Lago): zonzo por um instante, sem andar nem atacar. Golpe não acorda, e depois há um respiro.
+function atordoa(m,seg){
+ const M=meu();if(p.dead||M.livre.tonto>worldTime||worldTime<(p.immune||0))return;
+ M.quem.tonto=m?.cfg?.name||'';M.livre.tonto=worldTime+seg+C.respiro;p.tontoDura=seg;p.zonzoAte=worldTime+seg;p.samLock=Math.max(p.samLock||0,p.zonzoAte);p.nextAtk=Math.max(p.nextAtk,p.zonzoAte);
+ path=[];pendingDir=walkGoal=clickMark=null;RPArte.atordoado(p,seg);float(p.x,p.y-64,'Atordoado','#ffe28a')
+}
+// Golpe que sempre faz sangrar (Açougueiro). Vale o mesmo descanso dos outros: não soma nem recomeça.
 function sangra(m,perdeu){const M=meu();if(!(perdeu>0)||p.dead||ativo('sangue')||M.livre.sangue>worldTime)return;aplica('sangue',m,perdeu)}
 // Todo golpe de monstro que tirou vida passa por aqui (rpg-system.js, damagePlayer).
 function golpe(m,perdeu){
@@ -59,7 +65,7 @@ function tick(){
  if(p.venenoAte>worldTime)RPArte.males.veneno(p);if(p.sangue)RPArte.males.sangue(p);
  const g=p.sangue;if(g&&worldTime>=g.prox){g.prox+=1;pinga(g.n,g.m);if(p.sangue===g&&g.prox>g.ate+.05)p.sangue=null}
 }
-function limpa(){if(p.dormeAte>worldTime)p.samLock=worldTime;p.dormeAte=p.venenoAte=p.fragilAte=p.slowUntil=0;p.sangue=p.males=p.chao=null}
+function limpa(){if(p.dormeAte>worldTime||p.zonzoAte>worldTime)p.samLock=worldTime;p.dormeAte=p.zonzoAte=p.venenoAte=p.fragilAte=p.slowUntil=0;p.sangue=p.males=p.chao=null}
 // Quanto da cura entra (1 = inteira) e quanto da defesa física sobra. Toda cura do herói passa por `corte` (ganha, em game.js, e `cura` nas outras).
 const corte=()=>p?.venenoAte>worldTime?1-C.veneno.corta/100:1,cura=n=>n>0?Math.max(1,Math.floor(n*corte())):n,defesa=()=>p.fragilAte>worldTime?1-C.armadura.corta/100:1;
 // Para a wiki e a lista de criaturas da caçada: o efeito da espécie e a chance de cada grau. `chefe`: chefe de sala, que não tem grau.
@@ -72,6 +78,7 @@ const LISTA=[
  {id:'cura',bom:true,icone:()=>'pocao-vida',nome:()=>'Curando',ate:()=>p.curaAos?.ate,dura:()=>p.curaAos.n,faz:()=>'+'+num(Math.round(p.curaAos.seg))+' de vida por segundo',causa:()=>'Poção de vida'},
  {id:'pedra',icone:()=>'x-pedra',nome:()=>'Petrificado',ate:()=>p.presoAte,dura:()=>2.5,faz:()=>'Você não anda, não ataca e não usa habilidades.',causa:()=>'Olhar da Medusa'},
  {id:'sono',icone:()=>'x-sono',nome:()=>'Dormindo',ate:()=>p.dormeAte,dura:()=>C.sono.dura,faz:()=>'Você não anda, não ataca e não usa habilidades. Um golpe acorda.',causa:veioDe('sono')},
+ {id:'tonto',icone:()=>'d-martelo',nome:()=>'Atordoado',ate:()=>p.zonzoAte,dura:()=>p.tontoDura,faz:()=>'Você não anda, não ataca e não usa habilidades.',causa:veioDe('tonto')},
  com('armadura',()=>p.fragilAte,()=>'Defesa física −'+C.armadura.corta+'%'),
  com('sangue',()=>p.sangue?.ate,()=>'−'+num(p.sangue.n)+' de vida por segundo'),
  com('veneno',()=>p.venenoAte,()=>'Toda cura vale '+(100-C.veneno.corta)+'%'),
@@ -121,5 +128,5 @@ function passo(){
  const m=aberta&&L.find(m=>m.id===aberta);if(m)mostra(m)
 }
 caixa.append(dica);setInterval(passo,120);
-return {C,LISTA,ativos,golpe,aplica,sangra,dorme,tick,corte,cura,defesa,de,chance,info,FICHA}
+return {C,LISTA,ativos,golpe,aplica,sangra,dorme,atordoa,tick,corte,cura,defesa,de,chance,info,FICHA}
 })();

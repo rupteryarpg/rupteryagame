@@ -43,7 +43,7 @@ const FERA={
  cp_sino:{bate:'mb-mordida'},cp_pavio:{...FOGO,boca:[13,24]},cp_gargula:{bate:'mb-pancada',peso:1},cp_sineiro:{bate:'aco-golpe',peso:1,boca:[34,24],olho:[4,52]},
  ea_pinca:{bate:'mb-talho'},ea_draco:{tiro:'tr-gelo',carga:'gelo',bate:'bt-gelo',area:'qx-water-geyser',boca:[20,22]},ea_cofre:{bate:'mb-mordida',y:22},ea_mordran:{bate:'mb-pancada',peso:1,boca:[42,24],olho:[18,46]},
  // Os três assassinos (medidas na arte de sprites-pesadelos.js)
- q_carrasco:{bate:'mb-talho',peso:1,boca:[30,20],olho:[6,88]},q_tecelao:{bate:'mb-arranha-sangue',boca:[34,52],olho:[14,84]},q_acougueiro:{bate:'qx-clash-sparks',peso:1,boca:[50,44],olho:[10,84]},
+ q_carrasco:{bate:'mb-pancada',peso:1,boca:[30,20],olho:[6,88]},q_tecelao:{bate:'mb-talho',boca:[34,52],olho:[14,84]},q_acougueiro:{bate:'qx-clash-sparks',peso:1,boca:[50,44],olho:[10,84]},
  nx_errante:{bate:'mb-arranha'},nx_veloz:{bate:'mb-arranha-sangue'},nx_cuspidor:{...ACIDO,boca:[12,28]},nx_baltor:{bate:'mb-pancada',peso:1,boca:[10,42],olho:[10,50]}
 };
 for(const [id,m] of Object.entries(window.RP_HUNTS?.monstros||{}))FERA[id]={...({FOGO,SOMBRA,ACIDO,FLECHA})[m.efeito.de],...m.efeito}; // hunts.json

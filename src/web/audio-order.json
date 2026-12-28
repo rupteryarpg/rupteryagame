@@ -727,7 +727,6 @@
   "chefes/abismo.mp3",
   "pesadelos/lago-passo-1.mp3",
   "pesadelos/lago-passo-2.mp3",
-  "pesadelos/lago-facao.mp3",
   "pesadelos/lago-agua.mp3",
   "pesadelos/timao-1.mp3",
   "pesadelos/timao-2.mp3",
@@ -759,5 +758,7 @@
   "pesadelos/longe-tabua.mp3",
   "pesadelos/longe-agua.mp3",
   "pesadelos/serra-marcha.mp3",
-  "pesadelos/serra-berro.mp3"
+  "pesadelos/serra-berro.mp3",
+  "pesadelos/lago-taco.mp3",
+  "pesadelos/tear-tesoura.mp3"
 ]
