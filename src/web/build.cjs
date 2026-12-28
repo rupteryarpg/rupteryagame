@@ -64,7 +64,7 @@ const custom = new Map([
   [3, () => script('game.js')],
   [16, () => read('context-guard.js')],
   [18, () => read('viking-init.js')],
-  [21, () => '\nwindow.RP_BANK=' + soundBank() + ';\n' + read('audio.js') + '\n']
+  [21, () => '\nwindow.RP_BANK=' + soundBank() + ';\n' + inclui('audio.js') + '\n']
 ])
 // Idiomas: o motor (idioma.js) vai sozinho no topo da página; cada dicionário é um arquivo que só baixa quem usa a língua.
 const idioma = arquivo => read('idioma.js').replace('{/*IDIOMAS*/}', () => '{' + ['en', 'es', 'ru', 'zh'].map(l => l + ':' + arquivo(l)).join(',') + '}')

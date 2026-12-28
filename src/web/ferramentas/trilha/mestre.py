@@ -6,6 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 SR=44100
 T={ # arquivo: (id no jogo, volume, clareza alvo em dB)
 'entrada':('entrada',-19.5,-25),'cidade':('cidade',-19.5,-24.5),'1-fogo-baixo':('casa',-19.5,None),'2-abaixo-de-morvane':('morvane',-19.5,None),'bosque':('sylvaren',-19.5,-26),'altheon':('altheon',-19.5,-25),'nerethis':('nerethis',-19.5,-26.5),'vorgath':('vorgath',-19.5,-26.5),'dungeon':('dungeon',-19.5,-27),'esgoto':('esgoto',-19.5,-26.5),'cnossos':('cnossos',-19.5,-24.5),'atrio':('atrio',-19.5,-25),'eter':('eter',-19.5,-24),'harpias':('harpias',-19.5,-25),'muralhas':('muralhas',-19.5,-26.5),'coroa':('coroa',-19.5,-25),'gvg':('gvg',-18.8,-25),
+'lago':('lago',-19.5,-26.5),'tear':('tear',-19.5,-25),'serra':('serra',-19.5,-25.5),
 'grifo':('chefe-grifo',-18.5,-24.5),'cavaleiro':('chefe-cavaleiro',-18.5,None),'3-machado-de-bronze':('chefe-minotauro',-18.5,None),'medusa':('chefe-medusa',-18.5,-23.5),'dragao':('chefe-dragao',-18.5,-24.5),'abismo':('chefe-abismo',-18.5,-24.5)}
 def lufs(y,tmp):
     sf.write(tmp,y,SR,subtype='FLOAT');t=subprocess.run(['ffmpeg','-hide_banner','-i',tmp,'-af','ebur128=framelog=quiet:peak=true','-f','null','-'],capture_output=True,text=True).stderr

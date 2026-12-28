@@ -254,5 +254,5 @@ function desenhoDe(nome){
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,passiva,runa,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
+return {...KIT,nevoa,respingo,passiva,runa,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
 })();

@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),aqui=f=>path.join(__dirnam
 const CHEFES=new Set(Object.values(G.mundos).map(m=>m.chefe))
 // O servidor não precisa de nome, cena, aviso nem golpe: o dano no herói é conta do jogo. Chefe tem 1,4 vez a vida da ficha, e os outros 1,25 (gerar-catalogo.cjs).
 function regras(){
- const {avisos,mundos,bichos,...r}=G // luz, cabeca, nome e cenas ficam só no jogo
+ const {avisos,mundos,bichos,mecanicas,...r}=G // mecanicas entra por mecanicas-pesadelos.sql; luz, cabeca, nome e cenas ficam só no jogo
  return {...r,mundos:Object.fromEntries(Object.entries(mundos).map(([k,m])=>[k,{mapa:m.mapa,chefe:m.chefe,bichos:m.bichos}])),
   bichos:Object.fromEntries(Object.entries(bichos).map(([k,b])=>[k,{vida:+(b.vida*(CHEFES.has(k)?1.4/1.25:1)).toFixed(3),...(b.xp?{xp:b.xp}:{}),...(b.ouro?{ouro:b.ouro}:{})}]))}
 }
