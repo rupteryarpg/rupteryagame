@@ -5,7 +5,7 @@
 // entra. Equipamento e item acima de Raro sempre perguntam antes. "Cadeados" muda o toque: em vez de vender, tranca ou abre.
 // O servidor confere cada posição (vender_lote, servidor/venda-de-tudo.sql): se uma mudou de lugar, nada é vendido.
 const RPVender=window.RPVender=(()=>{
- const GRUPOS={peca:'Peças',espolio:'Espólio',outro:'Materiais e poções'},ATE=2,MATERIAL=/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|selo-.+)$/; // atalho até Raro
+ const GRUPOS={peca:'Peças',espolio:'Espólio',outro:'Materiais e poções'},ATE=2,MATERIAL=/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|pedra-da-guarda|selo-.+)$/; // atalho até Raro
  let d=null,L=[],vai=new Map(),nos=new Map(),trava=false,ocupado=false,visto='';
  const aberto=()=>!!d?.open&&d.classList.contains('of-vender')&&!d.classList.contains('of-loja'); // a loja usa a mesma moldura
  const preco=i=>i.kit?i.sellGold:Math.min(35,5+3*i.level),foto=()=>JSON.stringify([raw()?.bag,p.joias,p.locks]);

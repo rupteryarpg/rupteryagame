@@ -14,7 +14,7 @@ function linhasItem(i){
  const e=stars.effective(i),En=RPEncantos.linhas(e.encanto),t=En.length?tiraEncanto(e.stats,En):e.stats||{},f=e.afixosFracao||1,A=e.afixos||{},C=window.RPCombate,L=[];
  const nomeEl=k=>((C?C.nome(k):rupteryaRPG.labels[k])||k),danoDe=k=>{const n=nomeEl(k).toLowerCase();return 'Dano '+(['fogo','gelo','veneno','natureza'].includes(n)?'de ':'')+n},cor=k=>C?C.cor(k):'#f2ead8',ic=k=>{const n=RPEncantos.NOVOS.includes(k)?RPEncantos.icone(k):k;return IC.includes(n)?n:'physical'};
  const poe=(g,k,v,nome,un,c)=>{v=casas(v);if(v)L.push({g,ic:ic(k),cor:c||CORES_ATRIB[k]||cor(k),nome,v,un,txt:(g==='corpo'?v<0?'−':'':v>0?'+':'−')+fmt(Math.abs(v))+un})};
- const numero=(g,k,v)=>poe(g,k,v,NOMES_ATRIB[k],ATRIB_PCT.has(k)?'%':'');
+ const numero=(g,k,v)=>poe(g,k,v,k==='atk'?RPDefesas.nomePoder(i):NOMES_ATRIB[k],ATRIB_PCT.has(k)?'%':'');
  const dano=(g,o)=>{for(const [k,v] of Object.entries(o||{}))poe(g,k,v,danoDe(k),'')};
  const guarda=(g,o)=>{for(const [k,v] of Object.entries(o||{}))poe(g,k,v,g==='afixo'?'Resist. '+nomeEl(k).toLowerCase():nomeEl(k),'%')};
  const menos=(o,a)=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,v-(a?.[k]||0)*f]));
@@ -38,6 +38,7 @@ function fichaSecoes(i){
   if(e.stats?.kind&&corpo.some(l=>l.ic==='atk')){const k=e.stats.kind,d=el('div','fi-peca fi-tipo');d.style.setProperty('--c',C?.cor(k)||'#f2ead8');const t=el('div','');t.append(el('b','',C?.nome(k)||k),el('small','','Tipo do golpe'));d.append(icAtrib(IC.includes(k)?k:'physical','g'),t);c.append(d)}
   box.append(c)
  }
+ {const j=RPJoias.da(i);if(j?.d==='a'||j?.g){const d=el('div','fi-estrela fi-guarda');d.append(icAtrib(j.g?'encaixe':'def'),el('span','',j.g?'Pedra da Guarda gravada':'Caiu com as duas defesas'));box.append(d)}}
  const atrib=[...de('atrib'),...de('dano')];
  if(atrib.length){const g=el('div','fi-grade');for(const l of atrib)g.append(linhaAtrib(l));box.append(g)}
  const res=de('resist');
@@ -73,7 +74,7 @@ function fichaTroca(s,i,slot){
  t.append(el('span','',atual?'Se trocar':'Se equipar'),el('b',r.ganho>0?'fi-sobe':r.ganho<0?'fi-desce':'',(r.ganho>0?'▲ ':r.ganho<0?'▼ ':'= ')+(r.ganho?fmt(Math.abs(r.ganho))+' Poder':'mesmo Poder')));box.append(t);
  const g=el('div','fi-chips');
  const poe=(ic,nome,d,un)=>{if(!d)return;const c=el('div','fi-chip '+(d>0?'fi-sobe':'fi-desce'));c.title=nome;if(/^Proteção/.test(nome))c.append(icAtrib('def','fi-mini'));c.append(icAtrib(ic),el('b','',(d>0?'+':'−')+fmt(casas(Math.abs(d)))+un));g.append(c)};
- for(const [k,nome] of Object.entries(statNames))poe(k,nome,(+r.depois[k]||0)-(+r.antes[k]||0),ATRIB_PCT.has(k)?'%':'');
+ for(const k of Object.keys(statNames))poe(k,nomeAtrib(k),(+r.depois[k]||0)-(+r.antes[k]||0),ATRIB_PCT.has(k)?'%':'');
  for(const [k,un] of [['bonus',''],['resist','%']]){const de=s.stats[k]||{},para=k==='resist'?r.resistencias||{}:r.depois[k]||{};for(const a of new Set([...Object.keys(de),...Object.keys(para)]))poe(IC.includes(a)?a:'physical',(k==='bonus'?'Dano de ':'Proteção a ')+(window.RPCombate?RPCombate.nome(a).toLowerCase():a),(para[a]||0)-(de[a]||0),un)}
  for(const k of RPEncantos.NOVOS)poe(RPEncantos.icone(k),RPEncantos.nome(k),(+r.depois[k]||0)-(+r.antes[k]||0),RPEncantos.pct(k)?'%':'');
  if(g.childNodes.length)box.append(g);

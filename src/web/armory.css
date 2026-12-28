@@ -362,3 +362,17 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
  .kt-joias,.kt-icon{--encaixe:3px;--limite-item:.64}
  .kt-joias>i{clip-path:none}
 }
+
+/* Presets de equipamento (presets.js): uma linha de botões entre a mochila e o ouro. */
+#kt .rp-presets{flex:none;display:grid;gap:5px;padding:5px 0;border-top:1px solid #313446}
+#kt .rp-presets[hidden]{display:none}
+#kt .rp-pre-linha,#kt .rp-pre-nome{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:thin;padding:1px}
+#kt .rp-pre-linha>*{flex:none}
+#kt .rp-pre-rot{font-size:14px;color:#c9b891;font-weight:inherit;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kt .rp-pre{display:inline-flex}
+#kt .rp-presets button{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:3px 9px;line-height:1.1}
+#kt .rp-presets button b{font-weight:inherit;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kt .rp-pre .rp-pre-m{margin-left:1px;padding:3px 7px}
+#kt .rp-pre-nome input{flex:1;min-width:120px;min-height:32px;padding:3px 8px;font:inherit;font-size:14px;color:#f3e6c4;background:#15161d;border:1px solid #6b5630}
+#kt .rp-presets .rp-pre-x{color:#ffb0a4}
+@media(pointer:coarse){#kt .rp-presets button,#kt .rp-pre-nome input{min-height:40px}}

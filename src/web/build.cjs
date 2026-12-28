@@ -15,7 +15,7 @@ const inclui = file => read(file).replace(/^\/\/ @include ([a-z0-9_-]+\.js)\n/gm
 const questsAprovadas = process.env.QUESTS_SEM_SELO && !process.env.VERCEL ? read('quests.json').trim() : require('./ferramentas/selo.cjs').fecha(read('quests.json'))
 function script(file) {
   const source = inclui(file)
-  return source.replace(/\/\* @json ([a-z0-9-]+\.json) \*\/null/g, (_, path) => path === 'quests.json' ? questsAprovadas : JSON.stringify(json(path)))
+  return source.replace(/\/\* @json ([a-z0-9-]+\.json) \*\/null/g, (_, path) => path === 'quests.json' ? questsAprovadas : JSON.stringify(json(path), (k, v) => k === 'leia' ? undefined : v))
 }
 
 // Keep the bank order stable, even where tracks and ambience alternate.

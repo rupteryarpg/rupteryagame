@@ -98,6 +98,7 @@ const RPFontes=(()=>{
   if(!i.slot&&!i.joia&&!i.pet)for(const d of M.dungeons)poeBau(d,hl);
   if(i.id==='ferro-ritual')l.push({t:'abates',n:5});
   else if(i.id==='aco-estelar')poe('elite',.4);
+  else if(i.id===RPDefesas.C.pedra.id){poe('guarda',RPDefesas.C.pedra.queda[1]/100,{elite:true});poe('guarda',RPDefesas.C.pedra.queda[0]/100)}
   else if(g>=0)poe('elite',.15,{grau:g+1});
   else if(i.id==='selo-lendario'){poe('chefes',.3);poe('ecos',.1)}
   else if(i.id==='nucleo-de-ruptura'){poe('chefes',1);poe('ecos',.2)}

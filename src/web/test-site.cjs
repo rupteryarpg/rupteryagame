@@ -47,6 +47,7 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,37 MB com o ranking de nível e de Poder e a carta do herói (cerca de 22 KB; a moldura e o lugar de cada classe são imagens à parte, baixadas quando uma carta abre).
 // 2,39 MB com os pontos e as runas do Caderno (runas.js, a aba, sete estouros e os textos nas cinco línguas: cerca de 25 KB; as pedras são imagens à parte).
 // 2,48 MB com as 17 hunts do 60 ao 100 (51 monstros em hunts.json, 612 vagas, as medidas dos desenhos e os textos nas cinco línguas); desenhos e cenários são baixados só lá.
+// A separação de defesa física e mágica, a Pedra da Guarda e os presets couberam no mesmo limite: as notas `leia` dos .json deixaram de ir para a página.
 assert(start < 2.48e6, 'O código inicial passou de 2,48 MB: '+start)
 // WebP com menos de 30 bytes não abre no Safari/WebKit: uma imagem vazia dessas deixava a praça inteira sem cenário.
 for (const f of fs.readdirSync('.').filter(f => f.endsWith('.js'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]{4,60})(?![A-Za-z0-9+/=])/g))

@@ -1,4 +1,5 @@
-// Afinidade: quanto do golpe do herói passa por cada monstro (fraqueza, resistência e imunidade da ficha dele). É a mesma conta do dano, sem a defesa.
+// Afinidade: quanto do golpe do herói passa por cada monstro: fraqueza, resistência e imunidade da ficha dele, e a armadura, física ou mágica (defesas.js),
+// comparada com a de um monstro comum do mesmo nível.
 // Usam: a Casa de Caça (game.js → openGuide, que avisa antes da viagem), o farm automático (hunt.js), a ficha do alvo (rpg-system.js) e a wiki.
 const RPAfinidade=window.RPAfinidade=(()=>{
  const T=window.RP_TIPOS,FIS=['slash','pierce','blunt'],guarda=new Map();let velho=0,mundo=0;
@@ -8,13 +9,20 @@ const RPAfinidade=window.RPAfinidade=(()=>{
   const s=window.rupteryaRPG?.stats?.();if(!s)return null;
   const P={[s.kind]:RPCombate.fisico(s.kind)?100:100+(s.magico||0)};for(const [k,v] of Object.entries(s.elements||{}))P[k]=(P[k]||0)+v;RPJoias.golpe(P,s);
   for(const [k,v] of Object.entries(s.bonus||{}))P[k]=(P[k]||0)+v*100/Math.max(1,s.atk);
+  if(s.chi&&p?.corAte>worldTime)P.magic=(P.magic||0)+s.chi*100/Math.max(1,s.atk);
   const v=(s.verdadeiroPet||0)+(s.verdadeiro||0)*100/Math.max(1,s.atk);if(v>0)P.true=v;return P
+ }
+ // A armadura forte segura mais e a fraca segura menos do que a média: é o que muda de um herói físico para um mágico.
+ function couraca(id,k){
+  const t=window.rupteryaRPG?.monsterTypes?.[id];if(!t?.armadura||k==='true')return 1;
+  const f=RPCombate.fisico(k),M=RPDefesas.C.monstro,L=MOB_TYPES[id]?.boss?M.chefe:[M.forte,M.fraca],v=f?t.def:t.mdef;
+  return (100+v*100/(t.armadura===(f?'f':'m')?L[0]:L[1]))/(100+v)
  }
  // 1 = golpe inteiro, 1,5 = fraqueza, 0 = imune. A conta vale por 1 s: o farm automático pergunta de cada monstro a cada quadro.
  function passa(m){
   const agora=performance.now();if(agora-velho>1000||!mundo){velho=agora;mundo=partes();guarda.clear()}
   if(!mundo)return 1;const id=m?.cfg?.ficha||m?.id||m;let v=guarda.get(id);
-  if(v===undefined){const r=resist(m);let a=0,b=0;for(const [k,n] of Object.entries(mundo)){a+=n;b+=n*corta(r[k])}guarda.set(id,v=a?b/a:1)}
+  if(v===undefined){const r=resist(m);let a=0,b=0;for(const [k,n] of Object.entries(mundo)){a+=n;b+=n*corta(r[k])*couraca(id,k)}guarda.set(id,v=a?b/a:1)}
   return v
  }
  // A ficha em palavras: quando o grupo inteiro é imune, uma linha só ("todo golpe físico", "toda magia") no lugar de quatro ou sete.

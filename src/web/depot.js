@@ -59,7 +59,7 @@ const RPDepot=window.RPDepot=(()=>{
   box.append(frame(c.i),nome,menos,f,mais,vai,button('Cancelar',()=>{quanto=null;barra()},'dp-nao'));vai.focus({preventScroll:true})
  }
  // Materiais dos ofícios, selos e jóias da mochila: vão todos de uma vez, um pedido por tipo. O que está trancado também pode ir.
- const material=i=>i&&!i.slot&&(!!i.joia||/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|selo-.+)$/.test(i.id));
+ const material=i=>i&&!i.slot&&(!!i.joia||/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|pedra-da-guarda|selo-.+)$/.test(i.id));
  async function guardaMateriais(){
   if(ocupado||!d)return;const tipos=[...new Set((raw()?.bag||[]).filter(id=>material(book.get(id))))];if(!tipos.length)return;
   ocupado=true;quanto=null;d.classList.add('dp-espera');const st=d.querySelector('.of-st');let n=0,q=0,erro='';

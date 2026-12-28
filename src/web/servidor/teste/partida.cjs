@@ -318,7 +318,7 @@ caso('em party, quem não puxou o bicho também vê: lugar, vida e morte certos 
   await junto(p,i=>monsters.find(m=>m.index===i).dead,i);await junto(v,i=>monsters.find(m=>m.index===i).dead,i,3000)
  }finally{for(const [n,pg] of [p,v].entries())await pg.evaluate(n=>{clearInterval(n);target=null;auto=false},vidas[n]);await soltar();await sai();for(const pg of [p,v])await pg.evaluate(()=>Frontier.go(-1));await p.waitForTimeout(600)}
 })
-caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
+caso('dois jogadores em party: os dois se veem e recebem o mesmo abate',async()=>{
  await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)
  await p.evaluate(()=>place(p,32,24));await v.evaluate(()=>place(p,33,24))
  const junto=async(pg,fn,ms=25000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await pg.evaluate(fn))return;await pg.waitForTimeout(150)}throw Error('esperou demais: '+fn)}
@@ -333,11 +333,13 @@ caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
  await p.evaluate(()=>Frontier.go(14));await v.evaluate(()=>Frontier.go(14));await zona(14);await junto(v,()=>Frontier.huntAt(p)?.id===14);await junto(p,()=>RPWorld.status().players===2);await junto(v,()=>RPWorld.status().players===2)
  assert.equal(new Set((await sql(`select copia from ${P}players where user_id=any($1)`,[[j.contas[0].id,j.contas[1].id]])).map(o=>o.copia)).size,1,'a party em cópias diferentes')
  await v.evaluate(()=>{globalThis.__segue=setInterval(()=>{p.hp=p.maxhp},200)});await p.evaluate(()=>RHUNT.ligar())
- // a Clériga acompanha de perto sem atacar
- for(let i=0;i<60&&await v.evaluate(n=>p.kills===n,antes);i++){const o=await p.evaluate(()=>({x:p.gx,y:p.gy}));await v.evaluate(o=>{if(Math.hypot(p.gx-o.x,p.gy-o.y)>4)place(p,o.x,o.y)},o);await p.waitForTimeout(400)}
- await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900)
+ // a Clériga caça junto: quem não ataca há mais de 20 s não divide nem recebe (hunts-party.sql)
+ await v.evaluate(()=>RHUNT.ligar())
+ const dividido=()=>j.trafego.flatMap(t=>t.json?.premios||[]).filter(x=>x.juntos===2)
+ for(let i=0;i<120&&dividido().length<2;i++){const o=await p.evaluate(()=>({x:p.gx,y:p.gy}));await v.evaluate(o=>{if(Math.hypot(p.gx-o.x,p.gy-o.y)>4)place(p,o.x,o.y)},o);await p.waitForTimeout(400)}
+ await p.evaluate(()=>RHUNT.desligar());await v.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900)
  assert(await v.evaluate(()=>p.kills)>antes,'a aliada não recebeu');const c=await j.personagem(1,'clerig');assert.equal(c.kills,await v.evaluate(()=>p.kills));assert.equal(c.xp,await v.evaluate(()=>p.xp))
- const dividido=j.trafego.flatMap(t=>t.json?.premios||[]).filter(x=>x.partes===2);assert(dividido.length>=2)
+ assert(dividido().length>=2)
 })
 caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',async()=>{
  // O respawn agora leva cerca de 1 minuto (como no Tibia): os casos anteriores mataram os monstros por perto. Revive todos.

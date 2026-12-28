@@ -73,10 +73,10 @@ function comparar(copy,s,i,slot,retirar){
  const r=projetar(s,slot,retirar?null:i.id),anel=i.slot==='ring'
  mostrarGanho(copy,(retirar?'Ao retirar':'Ao equipar')+(anel?' · '+slotName(slot,i):''),r)
  const lista=el('div','pw-deltas')
- for(const [k,nome] of Object.entries(statNames)){
+ for(const k of Object.keys(statNames)){
   const a=+r.antes[k]||0,b=+r.depois[k]||0
   if(a===b)continue
-  const linha=el('div','',nome)
+  const linha=el('div','',nomeAtrib(k))
   linha.append(el('span','',atributo(k,a)+' → '+atributo(k,b)),el('b',corGanho(b-a),diferenca(k,b-a)))
   lista.append(linha)
  }
@@ -116,10 +116,12 @@ function atributos(s){
  for(const k of [...Object.keys(pesos),'crit']){
   const a=+base[k]||0,n=+f[k]||0,b=n-a
   const row=corpo.insertRow()
-  const rotulo=el('th','',statNames[k]);if(pesos[k])rotulo.append(el('span','',' ×'+pesos[k]))
+  const rotulo=el('th','',nomeAtrib(k));if(pesos[k])rotulo.append(el('span','',' ×'+pesos[k]))
   row.append(rotulo,el('td','',atributo(k,a)),el('td',corGanho(b),b?sinal(b):'—'),
    el('td','',atributo(k,n)),el('td','',fmt(Math.round(c.parcelas[k]*c.mult))))
  }
+ // Monge: o poder mágico só sai com o Cajado Celeste (R) aceso; não entra no Poder.
+ if(f.chi){const r=corpo.insertRow(1);r.append(el('th','','Poder mágico'),el('td','',fmt(f.chi)),el('td','','—'),el('td','',fmt(f.chi)),el('td','','com R'));r.title='Só bate com o Cajado Celeste (R) aceso. Cresce com o nível, não com os itens.'}
  box.replaceChildren(faixa,t)
  const ajuste=c.total-Object.values(c.parcelas).reduce((v,n)=>v+Math.round(n*c.mult),0)
  if(ajuste)box.append(el('div','pw-arredonda','Arredondamento '+sinal(ajuste)))
@@ -130,7 +132,7 @@ function atributos(s){
  if(p.level<200){
   const prox=rupteryaRPG.prever(s.equipment,p.level+1),lin=el('div','pw-nivel')
   lin.append(el('strong','','Nível '+(p.level+1)+' · '+sinal(poderDe(fichaLocal(prox))-c.total)+' Poder'))
-  lin.append(el('div','',Object.keys(pesos).filter(k=>prox[k]!==s.stats[k]).map(k=>sinal(prox[k]-s.stats[k])+' '+statNames[k]).join(' · ')))
+  lin.append(el('div','',Object.keys(pesos).filter(k=>prox[k]!==s.stats[k]).map(k=>sinal(prox[k]-s.stats[k])+' '+nomeAtrib(k)).join(' · ')))
   box.append(lin)
  }
  const d=el('details');d.open=!!aberto
