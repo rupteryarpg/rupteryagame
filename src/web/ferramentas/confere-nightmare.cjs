@@ -7,9 +7,9 @@ const rules=JSON.parse(read('rupturas.json')),txt=read('sprites-pesadelos.js')
 const RAW=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1))
 const src=read('game.js')
 const unit=[
- ['lago',908,'q_carrasco','O Algoz do Lago',9,['marcha','execucao','presenca','marchaferida']],
- ['tear',909,'q_tecelao','O Pesadelo',7,['garras','sono','pesadelo']],
- ['serra',910,'q_acougueiro','O Açougueiro',9,['motor','serra','zigue','zigue2']]
+ ['lago',908,'q_carrasco','O Algoz do Lago',18,['marcha','execucao','presenca','marchaferida']],
+ ['tear',909,'q_tecelao','O Pesadelo',21,['garras','sono','pesadelo']],
+ ['serra',910,'q_acougueiro','O Açougueiro',18,['motor','serra','zigue','zigue2']]
 ]
 const C={RAW,walkable:(x,y)=>x>0&&x<50&&y>=6&&y<=10,
  zones:Array.from({length:22},()=>Array(60).fill(1)),clamp:(x,l,h)=>Math.max(l,Math.min(h,x)),
