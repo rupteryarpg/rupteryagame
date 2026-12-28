@@ -70,5 +70,12 @@
   {"andar": 2, "bichos": [[62, "c", 42, 29], [63, "b", 47, 31], [64, "b", 50, 28], [65, "a", 45, 27], [66, "c", 53, 30], [67, "a", 40, 31], [68, "b", 55, 28], [69, "a", 44, 30], [70, "c", 49, 29], [71, "a", 38, 28], [72, "b", 52, 31], [73, "a", 56, 30]]},
   {"andar": 3, "bichos": [[76, "a", 20, 42], [77, "c", 26, 44], [78, "b", 23, 40], [79, "a", 29, 42], [80, "c", 17, 44], [81, "b", 32, 40], [82, "a", 35, 42], [83, "b", 27, 41], [84, "c", 38, 44], [85, "a", 15, 41], [86, "b", 41, 42], [87, "a", 30, 44]]}
  ],
- "chefe": [75, "chefe", 36, 42]
+ "chefe": [75, "chefe", 36, 42],
+ "mecanicas": {
+  "leia": "O que enfraquece cada chefe de pesadelo (28/12/2026, pedido do dono). Quem manda é o servidor (servidor/mecanicas-pesadelos.sql), que lê a cópia em cat_config, chave 'rupturas': para calibrar ou desligar basta mudar lá, menos `passo`, `furia` e `fraco`, que são conta do jogo (as outras o jogo também usa, mas só para desenhar: depois de calibrar, publique igual). Segundos: comeca (depois de o chefe acordar), folga (com a peça na arena, antes da fúria subir), passo (de um grau da fúria para o outro, até 3), dura (chefe enfraquecido), pausa (até a próxima peça), tonto (chefe parado logo que dá certo). perto: a quantos px do herói a peça responde. segura: segundos perto da peça. quantos: peças com 1, 2, 3 ou mais heróis. lugares: casa x, y do andar; vale a que fica a uns `longe` passos do grupo. zona: onde a carga cai, em px a partir do gancho; gancho: a quantas casas da alavanca. longe, dentro de uma delas: de quantas casas ele solta habilidade na fúria (o normal é 8). folga, dentro de uma delas: vale no lugar da geral. furia: % a cada grau; fraco: % enquanto dura. dano e veloz são do chefe; espera é o tempo entre uma habilidade e outra.",
+  "ligado": true, "comeca": 6, "folga": 7, "passo": 9, "dura": 12, "pausa": 7, "tonto": 3, "perto": [44, 46], "longe": 9,
+  "lago": {"k": "timao", "segura": 2.6, "quantos": [1], "lugares": [[8, 41], [17, 41], [26, 41], [35, 41], [44, 41], [53, 41]], "furia": {"veloz": 16, "dano": 9}, "fraco": {"veloz": -30, "dano": -40, "espera": 40}},
+  "tear": {"k": "tonel", "segura": 0.8, "longe": 12, "quantos": [1, 2, 3], "lugares": [[7, 41], [14, 44], [21, 41], [28, 44], [35, 41], [42, 44], [49, 41], [56, 44]], "furia": {"espera": -22, "veloz": 10, "dano": 8}, "fraco": {"veloz": -15, "dano": -30, "espera": 60}},
+  "serra": {"k": "guincho", "segura": 0.5, "folga": 11, "quantos": [1], "zona": [80, 64], "gancho": 3, "lugares": [[9, 41], [18, 42], [27, 41], [36, 42], [45, 41], [54, 42]], "furia": {"veloz": 7, "dano": 6, "espera": -7}, "fraco": {"veloz": -30, "dano": -30, "espera": 40}}
+ }
 }

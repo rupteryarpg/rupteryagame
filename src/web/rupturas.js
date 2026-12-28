@@ -72,13 +72,14 @@ const RPRuptura=window.RPRuptura=(()=>{
  }}
  function servidor(dg){
   const z=Frontier.huntAt(p),antes=ev;ev=dg.ev;if(!ev)return
+  RPRupMec.recebe(dg.mec,ev[4])
   if(!antes||antes[2]!==ev[2])for(const m of doVale(z)){const de=m.maxhp;m.cfg.hp=m.maxhp=Math.round(Math.round(m.cfg.hpBase*ev[2]/100)*(m.cfg.boss?1.4:1.25)); // a conta de Ecos.balance; `units` não muda: no banco a vida é uma fração
    if(!m.dead&&de>0)m.hp=Math.min(m.maxhp,m.hp*m.maxhp/de)}
   if(antes&&ev[0]>antes[0]){const h=ev[0];if(h===CHEFE){faixa(nomeChefe(aqui()),'O chefe da ruptura acordou.','chefe');shake?.(true)}
    else faixa('Horda '+h+' de '+G.hordas.length,G.mundos[aqui()].hordas?.[h-1]||mundo(aqui()).faixas[G.hordas[h-1].andar],'')}
   if(ev[4]&&!(antes&&antes[4])){setTimeout(()=>{if(ev?.[4]===2)premio();else if(ev?.[4]===1)notify('A ruptura foi vencida, mas você quase não feriu o chefe: sem prêmio desta vez.');else if(ev?.[4]===4)faixa('Ruptura de teste vencida','Ruptura de teste não dá prêmio.','chefe')},2600)}
  }
- const saiu=()=>{ev=null}
+ const saiu=()=>{ev=null;RPRupMec.limpa()}
  const horda=()=>ev?.[0]||0,vencida=()=>!!ev?.[4]
  // A passagem do andar n para o seguinte: o acampamento abre na hora; os outros, quando as duas hordas do andar caem.
  const passa=n=>horda()>=2*n+1
@@ -211,5 +212,5 @@ const RPRuptura=window.RPRuptura=(()=>{
  // De quanto em quanto tempo falar com o servidor: devagar na espera do acampamento; com gente junto na luta, um passo fixo. 0: o ritmo de sempre.
  const ritmo=n=>!ev||!RPDungeon.estado().corrida?.ev?0:!horda()?G.ritmoMs[0]:n?G.ritmoMs[n>4?2:1]:0
  const esperaHorda=()=>{const n=RPDungeon.estado().andar;return !!ev&&!vencida()&&(n===3||!passa(n))}
- return {G,mundo,mapaDe,podeTestar,teste,testar,ritmo,esperaHorda,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,seguiu,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,daVez,proximo,testando,ev,visto,fase:fase(),entra:entra()}),chefe:()=>monsters.find(m=>CHEFES.has(m.id)&&m.cfg.arena)}
+ return {G,mundo,mapaDe,podeTestar,teste,testar,ritmo,esperaHorda,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,seguiu,estado,faixa,falta:()=>abre-agora(),alvo:o=>RPRupMec.alvo(o),ponto:()=>RPRupMec.ponto(),ver:()=>({abre,depois,daVez,proximo,testando,ev,visto,fase:fase(),entra:entra()}),chefe:()=>monsters.find(m=>CHEFES.has(m.id)&&m.cfg.arena)}
 })();
