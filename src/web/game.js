@@ -1004,7 +1004,7 @@ window.RP_IMUNIDADE=v=>{if(!Number.isFinite(v))v=HUNTS.regra.imunidade;for(const
 const PESADELOS={};
 for(const [id,name,kind,speed,ataque,resist,skills,mais] of [
  ['q_carrasco','O Algoz do Lago','slash',62,{slash:100},{ice:30,dark:15,fire:-20,holy:-15},[['Passos Implacáveis','marcha'],['Sentença','execucao'],['Água morta','presenca'],['Passos Implacáveis','marchaferida']],{acelera:.9}],
- ['q_tecelao','O Pesadelo','dark',72,{slash:50,dark:50},{dark:35,poison:10,holy:-25,fire:-10},[['Garras do Pesadelo','garras'],['Sono Profundo','sono'],['Pesadelo Compartilhado','pesadelo']],{}],
+ ['q_tecelao','O Pesadelo','dark',72,{slash:50,dark:50},{dark:35,poison:10,holy:-25,fire:-10},[['Três Tesouradas','garras'],['Sono Profundo','sono'],['Pesadelo Compartilhado','pesadelo']],{}],
  ['q_acougueiro','O Açougueiro','slash',70,{slash:75,fire:25},{fire:25,blunt:10,ice:-20,pierce:-10},[['Motor Ligado','motor'],['Serra Descontrolada','serra'],['Caçada em zigue-zague','zigue'],['Caçada em zigue-zague','zigue2']],{}]
 ]){
  units[id]={...units.w_eye};register({id,key:'pesadelo',name,level:30,range:2,height:36,kind,boss:true,quest:true,skills:skills.map(([name,type])=>({name,type}))},FRONTIERS[3]);

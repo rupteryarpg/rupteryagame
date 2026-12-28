@@ -131,15 +131,17 @@ async function main(){
    const parado=acao.poses.at(-1).inicio
    const [bate]=acao.impactosMs||[],{n,bate:contato,de,ate}=comum
    const q=index===0?Array.from({length:n},(_,i)=>Math.round(i<contato?de+(bate-de)*i/contato:bate+(ate-bate)*(i-contato)/(n-contato)))
-    :index===1?porPose(acao,25):index===2?acao.poses.map(p=>p.inicio)
+    :index===1?porPose(acao,40):index===2?acao.poses.map(p=>p.inicio)
     :index===3?porPose(acao,20,levou,parado+60):index===4?iguais(100/3,levou,fimQueda)
-    :index===8?porPose(acao,20,0,600)
+    :index===8?porPose(acao,40,0,600)
     // A Caçada vai da partida até uma volta da passada, que o jogo repete.
-    :porPose(acao,20,0,index===7&&k==='acougueiro'?acao.partidaMs+8*acao.poses.at(-1).ms:Infinity)
+    :porPose(acao,40,0,index===7&&k==='acougueiro'?acao.partidaMs+8*acao.poses.at(-1).ms:Infinity)
    if(index===4)morre=Math.round((fimQueda-levou)/10)/100
    if(index===1)fps.idle=Math.round(q.length/acao.duracaoMs*1e5)/100
    if(index===2)fps.walk=Math.round(8/acao.duracaoMs*1e5)/100
    const {folha,pt,ordem}=await montar(ator,imagem,k,acao,atlas,info,q,index===1?recorte:0)
+   // Só os golpes consultam o relógio do pacote (quadros, em golpes-pesadelos.js, e a cópia do Pesadelo).
+   if(!key.startsWith('attack'))delete folha.q
    anims[key]=folha
    if(key!=='death'&&Object.keys(pt).length)pontosDe[key]=pt
    if(key.startsWith('attack')){

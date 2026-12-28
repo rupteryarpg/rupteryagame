@@ -6,23 +6,24 @@
 //  · longe: um som solto de cada vez, com silêncio no meio (regra do dono: "não tudo de uma vez a poluição sonora fica muito alta"). No Tear, uma pessoa gritando
 //  · mec: sons do timão, do tonel e do guincho (mecanicas-pesadelos.js)
 const pesadelos=(()=>{
- const V=n=>'pesadelos/'+n,VEZES={'lago-passo':2,timao:2,'tear-rasgo':2,'serra-puxa':2,guincho:2,grito:6},vezes=n=>VEZES[n.slice(10)]||1
+ const V=n=>'pesadelos/'+n,VEZES={'lago-passo':2,timao:2,'tear-corta':2,'serra-puxa':2,guincho:2,grito:6},vezes=n=>VEZES[n.slice(10)]||1
  const SONS={
-  lago:['lago-passo','lago-facao','lago-agua','timao','comporta','longe-porta','longe-tabua','longe-agua'],
-  tear:['tear-rasgo','tear-sono','tear-copias','tonel','tear-queima','grito'],
+  lago:['lago-passo','lago-taco','lago-agua','timao','comporta','longe-porta','longe-tabua','longe-agua'],
+  tear:['tear-corta','tear-sono','tear-copias','tonel','tear-queima','grito'],
   serra:['serra-puxa','serra-liga','serra-passa','serra-corta','serra-engasga','guincho','carga','serra-marcha','serra-berro','longe-ganchos','longe-serra']}
- // Segundos dentro do arquivo até o som bater: o facão desce em 1,66, a água arrebenta em 0,41, o rasgo pega em 0,16 e o sono pesa em 1,05.
+ // Segundos dentro do arquivo até o som bater: o taco desce em 1,6, a água arrebenta em 0,41, a tesoura fecha em 0,34, as linhas arrebentam em 1,05 e a
+ // pancada do ataque comum estala em 0,088.
  const CORTE={
-  marcha:(f,c)=>{f.forEach((q,i)=>c(q.t-.04,'lago-passo',.95,i%2?1:.93));c(f.at(-1).t-.05,'*ataque',.7)},
+  marcha:(f,c)=>{f.forEach((q,i)=>c(q.t-.04,'lago-passo',.95,i%2?1:.93));c(f.at(-1).t-.088,'*ataque',.95)},
   marchaferida:(f,c)=>CORTE.marcha(f,c),
-  execucao:(f,c)=>c(f[0].t-1.66,'lago-facao'),
-  presenca:(f,c)=>f.forEach((q,i)=>{c(q.t-.81,'lago-agua',.85,i%2?1.06:1);c(q.t-.07,'*ataque',.95,i%2?1.05:.97)}),
-  garras:(f,c)=>f.forEach((q,i)=>c(q.t-.16,'tear-rasgo',.9,[1,1.07,.9][i%3])),
+  execucao:(f,c)=>c(f[0].t-1.6,'lago-taco'),
+  presenca:(f,c)=>f.forEach((q,i)=>{c(q.t-.81,'lago-agua',.85,i%2?1.06:1);c(q.t-.088,'*ataque',1,i%2?1.05:.97)}),
+  garras:(f,c)=>f.forEach((q,i)=>c(q.t-.34,'tear-corta',.95,1)),
   sono:(f,c)=>c(f[0].t-1.05,'tear-sono'),
-  pesadelo:(f,c)=>{c(.45,'tear-copias',.9);f.forEach((q,i)=>c(q.t-.16,'tear-rasgo',.95,i?1.05:.95))},
-  motor:(f,c)=>{[.4,.95,1.35,1.7].forEach((t,i)=>c(t,'serra-puxa',.8,.96+i*.03));c(1.95,'serra-liga')},
+  pesadelo:(f,c)=>{c(.45,'tear-copias',.9);f.forEach(q=>c(q.t-.34,'tear-corta',.95,1))},
+  motor:(f,c)=>{[.45,1.1,1.45,1.75].forEach((t,i)=>c(t,'serra-puxa',.8,.96+i*.03));c(1.95,'serra-liga')},
   serra:(f,c)=>{c(.35,'serra-puxa',.7);c(f[0].t-.2,'serra-passa');c(f[0].t+.02,'serra-corta',.8)},
-  zigue:(f,c)=>{[.3,.8,1.3,1.75].forEach((t,i)=>c(t,'serra-puxa',.75,.97+i*.03));CORTE.zigue2(f,c)},
+  zigue:(f,c)=>{[.5,1.2,1.5,1.78].forEach((t,i)=>c(t,'serra-puxa',.75,.97+i*.03));CORTE.zigue2(f,c)},
   zigue2:(f,c)=>f.forEach((q,i)=>c(q.t-.28,'serra-passa',.9,i%2?1.05:.97))}
  function golpe(m,w){
   const C=CORTE[w.skill?.type];if(!C)return false;const ok=()=>!m.dead&&m.wind===w&&!(m.stun>worldTime)||m.wind!==w&&worldTime>=w.end-.1&&!m.dead&&!(m.stun>worldTime)
