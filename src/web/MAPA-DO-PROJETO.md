@@ -186,7 +186,7 @@ Poções: ficam nos espaços **1** e **2** da HUD ([hud-rpg.js](hud-rpg.js); no 
 
 O jogo inteiro é em visão de lado: chão em 60% da tela, cenário em camadas atrás. Cada andar do mundo tem **64 × 48 casas de 32 × 32 pixels**, e dentro dele cada trecho é uma faixa de 5 linhas. O eixo X vai de 0 a 63, Y de 0 a 47; o y do mundo é o índice do andar × 64.
 
-[mundo.json](mundo.json) é a lista dos andares, na ordem do servidor, com nome, nível e texto da Casa de Caça. [lateral.js](lateral.js) → `ZONAS` tem o chão, as passagens e as vagas de cada um. [game.js](game.js) → `montaMundo` junta os dois. **Não mude a ordem:** o índice é o andar no banco. Mapa que sai do jogo deixa um andar `vago`.
+[mundo.json](mundo.json) é a lista dos andares, na ordem do servidor, com nome, nível e texto da Casa de Caça. [lateral.js](lateral.js) → `ZONAS` tem o chão, as passagens e as vagas de cada um. [game.js](game.js) → `montaMundo` junta os dois. **Não mude a ordem:** o índice é o andar no banco. Mapa que sai do jogo deixa um andar `vago`. Quem tem `"andar"` entra naquele número, depois das dungeons (33 em diante); `montaMundo` para na hora se o número não bater.
 
 | Andar | Chave | Lugar | Trechos | Vagas |
 |---|---|---|---:|---:|
@@ -206,6 +206,23 @@ O jogo inteiro é em visão de lado: chão em 60% da tela, cenário em camadas a
 | 17 | `atrio` | Átrio do Sol, 30–50 | 2 | 36 |
 | 19 | `templo` | Ruínas de Cnossos, 15–35 | 3 | 54 |
 | 21 a 32 | `dg0` a `dg11` | Dungeons, vazias até alguém entrar | 4 | por corrida |
+| 33 | `salinas` | Salinas de Vidro, 60–67 | 2 | 36 |
+| 34 | `mosteiro` | Mosteiro das Traças, 65–72 | 2 | 36 |
+| 35 | `caravana` | Caravana Sem Sol, 65–72 | 2 | 36 |
+| 36 | `geleira` | Geleira dos Sinos Mudos, 70–77 | 2 | 36 |
+| 37 | `piche` | Fornalhas de Piche, 70–77 | 2 | 36 |
+| 38 | `teatro` | Teatro dos Substitutos, 75–82 | 2 | 36 |
+| 39 | `jardimossos` | Jardim de Ossos, 75–82 | 2 | 36 |
+| 40 | `estacao` | Estação do Último Trem, 80–87 | 2 | 36 |
+| 41 | `barragem` | Barragem de Basalto, 80–87 | 2 | 36 |
+| 42 | `enxame` | Enxame da Lua Oca, 85–92 | 2 | 36 |
+| 43 | `mangueolhos` | Mangue dos Cem Olhos, 85–92 | 2 | 36 |
+| 44 | `arquivo` | Arquivo de Carne, 90–96 | 2 | 36 |
+| 45 | `recife` | Recife Suspenso, 90–96 | 2 | 36 |
+| 46 | `invertida` | Catedral Invertida, 95–100 | 2 | 36 |
+| 47 | `poco` | Poço do Meio-Dia, 95–100 | 2 | 36 |
+| 48 | `ossario` | Ossário das Horas, 98–100 | 2 | 36 |
+| 49 | `bazar` | Bazar do Fim do Mundo, 98–100 | 2 | 36 |
 | fim da lista | `boss_room`, `gvg_arena` | Sala de chefe e arena da GvG, criadas na hora | 1 | 0 |
 
 Os andares 1, 9, 10, 13, 18 e 20 estão vagos. Os mapas vistos de cima, a arte deles e o editor F2 saíram do projeto em 23/12/2026, a pedido do dono ("os antigos vão ser substituidos pelos novos e excluidos"); o histórico do Git guarda tudo.
@@ -276,17 +293,19 @@ Os andares 1, 9, 10, 13, 18 e 20 estão vagos. Os mapas vistos de cima, a arte d
 
 ### Hunts novas, feitas de dados (26/12/2026, pedido do dono)
 
-As hunts do 55 ao 100 saem de [hunts.json](hunts.json): cada monstro tem nível, passo, golpe, fraquezas, efeito, som e espólio lá, e o resto do jogo lê dali (o laço em [game.js](game.js), selo `hunts-novas`). Prontas: **Cais dos Afogados** (andar 9, 55 a 62), **Fundição do Silêncio** (10, 55 a 62) e **Pomar de Dentes** (13, 60 a 67), nove monstros com a arte do dono. Todos só com golpe comum (`basico`), por escolha dele.
+As hunts do 55 ao 100 saem de [hunts.json](hunts.json): cada monstro tem nível, passo, golpe, fraquezas, efeito, som e espólio lá, e o resto do jogo lê dali (o laço em [game.js](game.js), selo `hunts-novas`). Prontas: **Cais dos Afogados** (andar 9, 55 a 62), **Fundição do Silêncio** (10, 55 a 62) e **Pomar de Dentes** (13, 60 a 67), com nove monstros, no ar desde 27/12/2026; e as **17 do nível 60 ao 100** (andares 33 a 49, 28/12/2026), com 51 monstros. Arte dos 60 monstros e dos 34 cenários novos: do dono. Todos só com golpe comum (`basico`), por escolha dele.
+
+**Papéis** (o que cada monstro das 17 faz na luta, em `vida`, `dano`, `vel`, `alcance` e `mantem`): resistente tem mais vida e golpe normal; rápido tem menos vida e bate mais fraco; quem atira tem menos vida. O trio de cada hunt, a afinidade e os níveis são da tabela do dono, que vence qualquer conta.
 
 **Afinidade**, regra dele: fraqueza 150%, neutro 100%, resistência 60%, imunidade 0% (`regra` em hunts.json: -50, 40 e 100 na tabela de `resist`). `fisico` e `magia` valem pelo grupo inteiro (`RP_TIPOS`). [afinidade.js](afinidade.js) diz quanto do golpe do herói passa por cada monstro: `passa(m)`, `hunt(z)` e `resumo(resist)`. Quem usa: a Casa de Caça (aviso antes da viagem e "Seu golpe: 0%" em cada monstro), a ficha do alvo, a wiki, o "Imune" no golpe (uma linha no diário por espécie) e o farm automático (não escolhe quem é imune, não liga quando a hunt inteira é imune, e ganhou os alvos **Atirador** e **Mais dano** em `ALVOS`).
 
 **Pôr mais uma hunt**, na ordem:
-1. Arte dos três monstros: a pasta dela no pacote do dono e uma linha em [arte/bichos/hunts.py](arte/bichos/hunts.py) → `sprites-hunts.js`. Tamanho nativo, sem redimensionar. A folha só desce para quem entra na hunt (`sozinho`).
+1. Arte dos três monstros: a pasta dela no pacote do dono e uma linha em [arte/bichos/hunts.py](arte/bichos/hunts.py) → `sprites-hunts.js` (as três primeiras) ou em [arte/bichos/hunts60.py](arte/bichos/hunts60.py) → `sprites-hunts-60.js` (as 17). Tamanho nativo, sem redimensionar; o segundo também tira pixel solto e linha de sombra debaixo do pé. A folha só desce para quem entra na hunt (`sozinho`).
 2. [hunts.json](hunts.json): a linha da hunt (região das jóias e família) e as três fichas. `vida`, `xp` e `dano` são fatores sobre a curva do nível; `boca` é de onde sai o tiro, em px à frente e acima do pé, medida no quadro em que ele dispara.
-3. Um andar vago em [mundo.json](mundo.json) (hoje 1, 18 e 20) e o número dele na lista do Caio (`guides`, game.js), na ordem de nível. **Só sobram três andares**: a partir da sétima hunt nova é preciso abrir andares depois das dungeons e das rupturas, que começam no 21, e mudar as regras do servidor que tratam 21 em diante como dungeon (`area>=21`).
-4. Vagas e trechos em [lateral.js](lateral.js) (`VAGAS`, `ZONAS`, 100 números de vaga por hunt a partir de 16300) e o cenário: uma função por trecho em [arte/lateral/hunts_novas.py](arte/lateral/hunts_novas.py) → `lateral-arte-<hunt>.js`, mais o `@include` em game.js e a linha em [lateral-cenas.js](lateral-cenas.js). Miniatura: `LISTA` em [ferramentas/miniaturas-hunts.cjs](ferramentas/miniaturas-hunts.cjs).
+3. Uma linha no fim de [mundo.json](mundo.json) com `"andar"` igual ao próximo número livre (hoje 50) e o número na lista do Caio (`guides`, game.js), na ordem de nível. O servidor já trata só 21 a 32 como dungeon e aceita herói até o andar 49 (`y` até 102400): passando daí, suba o limite em `players_y_check` e em `world_command` (veja `limite` e `ANDARES_NOVOS` em [gerar-hunts.cjs](servidor/gerar-hunts.cjs)).
+4. Vagas e trechos em [lateral.js](lateral.js) (`VAGAS`, `ZONAS`, 100 números de vaga por hunt a partir de 16300) e o cenário: uma função por trecho em [arte/lateral/hunts_novas.py](arte/lateral/hunts_novas.py) → `lateral-arte-<hunt>.js` (as 17 vêm dos arquivos do dono, por [arte/lateral/hunts_60.py](arte/lateral/hunts_60.py): completa o céu para o celular em pé, põe a corrente nas peças penduradas e os sons de lugar, sem mudar um pixel do que ele desenhou), mais o `@include` em game.js e a linha em [lateral-cenas.js](lateral-cenas.js). Miniatura: `LISTA` em [ferramentas/miniaturas-hunts.cjs](ferramentas/miniaturas-hunts.cjs).
 5. [joias.json](joias.json) → `areas`, a música em `MUNDO` ([audio.js](audio.js)) e os textos nas quatro línguas.
-6. `npm run catalogo && node servidor/gerar-hunts.cjs` → `servidor/hunts-novas.sql` e a volta dele. Testes: `servidor/teste/hunts-novas.cjs` e `test-source.cjs`. O fundo das páginas do Caderno: `ferramentas/caderno-cenas.cjs`.
+6. `npm run catalogo && node servidor/gerar-hunts.cjs` → `servidor/hunts-novas.sql` e `servidor/hunts-60-a-100.sql`, cada um com a volta dele. O segundo roda depois de `runas.sql`, por último, e de novo se um script recriar uma das dez funções que ele ajusta. Testes: `servidor/teste/hunts-novas.cjs`, `servidor/teste/hunts-novas.cjs hunts-60-a-100` e `test-source.cjs`. O fundo das páginas do Caderno: `ferramentas/caderno-cenas.cjs`.
 7. Medir: `node ferramentas/afinidade-classes.cjs 62` (só a conta, as classes todas) e `node ferramentas/luta-hunt.cjs 9,10,13 mage 60 90 normal` (o herói no auto farm; `troca` veste a arma, a infusão e as jóias que rendem mais ali).
 
 **XP do 55 ao 100** (pedido do dono): cada nível pede 5% a mais no 55, subindo até 25% a mais no 100. Do 101 ao 111 o custo fica parado no do 100, para nenhum nível custar menos que o anterior; do 112 em diante nada mudou. Conta em `xpDoNivel` (game.js) e `proximo_nivel` ([servidor/xp-55-a-100.sql](servidor/xp-55-a-100.sql), que também ajusta a barra de quem já está nessa faixa, sem mexer no nível). Teste: `servidor/teste/xp-55-a-100.cjs`.

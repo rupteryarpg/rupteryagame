@@ -67,7 +67,7 @@ function montar(arq='hunts-novas'){
 --  2. cat_areas ${nomes} e as vagas dos monstros (olimpo_spawns ${de} a ${ate}).
 --  3. cat_config 'joias': a região de cada hunt.
 --  4. world_command: a chegada e a ligação dos dois trechos; chegada_hunt: as chegadas entram na lista (mapa normal ou PvP).
-${alto?`--  5. Os andares 33 a ${IDS.at(-1)} passam a valer: o limite do mundo (players_y_check e world_command) sobe para o andar 49, e dungeon volta a ser só do 21 ao 32 em ${new Set(ANDARES_NOVOS.map(x=>x[0])).size} funções.\n`:''}-- Não mexe em contas nem itens. Roda depois de ${alto?'runas.sql, por último, e de novo se um script recriar uma dessas funções':'inferno-e-praga.sql'}. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada. Volta: desfazer-${arq}.sql.
+${alto?`--  5. Os andares 33 a ${IDS.at(-1)} passam a valer: o limite do mundo (players_y_check e world_command) sobe para o andar 49, e dungeon volta a ser só do 21 ao 32 em ${new Set(ANDARES_NOVOS.map(x=>x[0])).size} funções.\n`:''}-- Não mexe em contas nem itens. Roda depois de ${alto?'runas.sql, por último, e de novo se um script recriar uma dessas funções':'inferno-e-praga.sql'}. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada.${alto?' Só acrescenta: não apaga linha nenhuma.':''} Volta: desfazer-${arq}.sql.
 do $migration$
 declare src text; par text[]; n int;
 begin
@@ -79,9 +79,8 @@ ${troca()}${limite('67584','102400')}`:''}  if exists(select from ${P}cat_areas 
   insert into ${P}cat_criaturas(${cols}) values
 ${linhas('cat_criaturas',MONSTROS)}
     on conflict(id) do update set ${cols.split(',').slice(1).map(c=>c+'=excluded.'+c).join(',')};
-  delete from ${P}cat_espolio where criatura in(${lista(MONSTROS)});
-  insert into ${P}cat_espolio(criatura,item,chance) values
-${linhas('cat_espolio',MONSTROS)};
+${alto?'':`  delete from ${P}cat_espolio where criatura in(${lista(MONSTROS)});\n`}  insert into ${P}cat_espolio(criatura,item,chance) values
+${linhas('cat_espolio',MONSTROS)}${alto?'\n    on conflict(criatura,item) do update set chance=excluded.chance':''};
 ${alto?`  insert into ${P}cat_areas(id,chave,nivel,caca,xp,ouro) values ${linhasArea}\n    on conflict(id) do update set chave=excluded.chave,nivel=excluded.nivel,caca=excluded.caca,xp=excluded.xp,ouro=excluded.ouro;`
 :`  update ${P}cat_areas a set chave=v.chave,nivel=v.nivel,caca=v.caca,xp=v.xp,ouro=v.ouro from (values ${linhasArea}) v(id,chave,nivel,caca,xp,ouro) where a.id=v.id;`}
   insert into ${P}olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values

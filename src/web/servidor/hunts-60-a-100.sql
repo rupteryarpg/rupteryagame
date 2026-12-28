@@ -5,7 +5,7 @@
 --  3. cat_config 'joias': a região de cada hunt.
 --  4. world_command: a chegada e a ligação dos dois trechos; chegada_hunt: as chegadas entram na lista (mapa normal ou PvP).
 --  5. Os andares 33 a 49 passam a valer: o limite do mundo (players_y_check e world_command) sobe para o andar 49, e dungeon volta a ser só do 21 ao 32 em 10 funções.
--- Não mexe em contas nem itens. Roda depois de runas.sql, por último, e de novo se um script recriar uma dessas funções. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada. Volta: desfazer-hunts-60-a-100.sql.
+-- Não mexe em contas nem itens. Roda depois de runas.sql, por último, e de novo se um script recriar uma dessas funções. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada. Só acrescenta: não apaga linha nenhuma. Volta: desfazer-hunts-60-a-100.sql.
 do $migration$
 declare src text; par text[]; n int;
 begin
@@ -97,7 +97,6 @@ begin
     ('te_ponto',78,924,160,false,1496,1870,75,59,'{"holy":40,"slash":-50,"magic":-50,"poison":100}',false),
     ('te_rei',82,1016,168,false,2033,2541,79,61,'{"dark":40,"slash":-50,"fire":-50,"poison":100}',false)
     on conflict(id) do update set nivel=excluded.nivel,xp=excluded.xp,ouro=excluded.ouro,chefe=excluded.chefe,unidades=excluded.unidades,vida=excluded.vida,def=excluded.def,mdef=excluded.mdef,resist=excluded.resist,eco=excluded.eco;
-  delete from rp_pixel_private.cat_espolio where criatura in('sl_tesoura','sl_camarao','sl_ermitao','mo_traca','mo_broca','mo_abade','cv_faqueira','cv_atirador','cv_porteiro','ge_bode','ge_foca','ge_urso','pi_brasinha','pi_chamine','pi_carvoeiro','te_bailarina','te_ponto','te_rei','jo_cervo','jo_coruja','jo_coveiro','es_picotador','es_maquinista','es_passageira','ba_ariete','ba_garca','ba_carcereiro','en_vespa','en_louva','en_escaravelho','mg_salamandra','mg_ra','mg_sapo','ar_cao','ar_escriba','ar_atlas','re_moreia','re_raia','re_peixe','in_querubim','in_serafim','in_penitente','po_chacal','po_olho','po_brutamontes','os_raptor','os_mamute','os_tatu','bz_bolsa','bz_tapete','bz_balanca');
   insert into rp_pixel_private.cat_espolio(criatura,item,chance) values
     ('sl_tesoura','perola-da-enseada',0.12),
     ('sl_tesoura','cristais-do-norte',0.06),
@@ -200,7 +199,8 @@ begin
     ('bz_tapete','seda-da-penumbra',0.35),
     ('bz_tapete','barra-de-ouro',0.024),
     ('bz_balanca','minerio-de-ouro',0.18),
-    ('bz_balanca','barra-de-ouro',0.018);
+    ('bz_balanca','barra-de-ouro',0.018)
+    on conflict(criatura,item) do update set chance=excluded.chance;
   insert into rp_pixel_private.cat_areas(id,chave,nivel,caca,xp,ouro) values (33,'salinas',60,true,1,1),(34,'mosteiro',65,true,1,1),(35,'caravana',65,true,1,1),(36,'geleira',70,true,1,1),(37,'piche',70,true,1,1),(38,'teatro',75,true,1,1),(39,'jardimossos',75,true,1,1),(40,'estacao',80,true,1,1),(41,'barragem',80,true,1,1),(42,'enxame',85,true,1,1),(43,'mangueolhos',85,true,1,1),(44,'arquivo',90,true,1,1),(45,'recife',90,true,1,1),(46,'invertida',95,true,1,1),(47,'poco',95,true,1,1),(48,'ossario',98,true,1,1),(49,'bazar',98,true,1,1)
     on conflict(id) do update set chave=excluded.chave,nivel=excluded.nivel,caca=excluded.caca,xp=excluded.xp,ouro=excluded.ouro;
   insert into rp_pixel_private.olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values
