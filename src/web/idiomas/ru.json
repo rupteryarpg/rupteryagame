@@ -4916,5 +4916,17 @@
 "fúria # de #":"ярость # из #",
 "O que a água guarda":"Что хранит вода",
 "Fios que não dormem":"Нити, что не спят",
-"O ferro ainda gira":"Железо всё ещё вертится"
+"O ferro ainda gira":"Железо всё ещё вертится",
+"Quem curar":"Кого лечить",
+"Eu mesma":"Себя",
+"O escolhido vem primeiro. Quem estiver quase caindo passa na frente.":"Сначала лечится выбранный. Тот, кто вот-вот падёт, идёт вне очереди.",
+"A cura vai para quem tem menos vida na party":"Лечение получает тот, у кого в группе меньше всего здоровья",
+"A cura vai primeiro para você":"Сначала лечение получаете вы",
+"A cura vai para {0}":"Лечение получает {0}",
+"Toque para curar {0}":"Нажмите, чтобы лечить: {0}",
+"{0} caiu. A cura foi para quem tem menos vida.":"{0} пал. Лечение получил тот, у кого меньше всего здоровья.",
+"{0} está longe demais. A cura foi para quem tem menos vida.":"{0} слишком далеко. Лечение получил тот, у кого меньше всего здоровья.",
+"Ergue o cajado e cura a Clériga e os aliados da party por perto. Quem você escolheu curar recebe de mais longe.":"Поднимает посох и лечит Клирика и союзников по группе рядом. До того, кого вы выбрали лечить, лечение достаёт дальше.",
+"escolhido até # SQMs":"выбранный до # кл.",
+"Cura #% da vida da party em até # SQMs. O escolhido recebe em até #.":"Лечит #% здоровья группы до # кл. Выбранного достаёт до # кл."
 }

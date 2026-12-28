@@ -5,7 +5,7 @@
 // o golpe inteiro, já descontado o tempo que o aviso levou para chegar.
 // Lance: [número, instante, tipo, ...]. O servidor confere e repassa (servidor/luta-junta.sql). Em party ele vai também pelo canal ao vivo
 // (ao-vivo.js), que chega antes: o golpe já aparece, e o dano espera o servidor confirmar que veio de quem controla o monstro (fere).
-//   h: tecla, monstro mirado, de onde saiu (x, y), lugar mirado (x, y), direção (dx, dy)
+//   h: tecla, monstro mirado, de onde saiu (x, y), lugar mirado (x, y), direção (dx, dy) e, na cura da Clériga, o aliado que ela escolheu
 //   m: monstro, geração, forma (0 golpe, 1 habilidade), sequência ou índice da habilidade, casa de origem, casa mirada, ms até sair, ms de voo, marcas, quem levou a mira,
 //      e, no golpe de chefe que mira mais de um, as outras casas miradas ("x,y;x,y")
 //   s: monstro, geração, estado (t atordoa, l prende, p provoca, s sangra), ms
@@ -103,7 +103,7 @@ function heroi(k,monstro){
  if(!junto())return;
  const g=p.mira?.k===k&&worldTime-p.mira.t<.6?p.mira:null,u=p.alvoGolpe,m=u&&u.ate>worldTime?u.m:target&&!target.dead?target:null,y0=base()*32;
  const o=g?.o||p,at=g?g.at:m?{x:m.x,y:m.y}:null,d=g?.d||(m?dir8(m.x-p.x,m.y-p.y):p.facing)||{dx:p.flip?-1:1,dy:0},c=v=>Math.round(v*100)/100;
- manda('h',k,monstro??null,Math.round(o.x),Math.round(o.y-y0),at?Math.round(at.x):null,at?Math.round(at.y-y0):null,c(d.dx||0),c(d.dy||0))
+ manda('h',k,monstro??null,Math.round(o.x),Math.round(o.y-y0),at?Math.round(at.x):null,at?Math.round(at.y-y0):null,c(d.dx||0),c(d.dy||0),...(p.id==='clerig'&&p.cura?.k===k&&worldTime-p.cura.t<.6?[p.cura.id]:[]))
 }
 // Atordoar (t), prender (l) e provocar (p) valem para quem controla o monstro e aparecem para todos.
 function estado(m,k,seg){if(!junto()||!m)return;const i=numero(m);if(i!=null&&seg>0)manda('s',i,m.wGeneration||0,k,ms(seg))}
@@ -151,14 +151,14 @@ function fere(h,fn){const r=h.prova;if(!r?.canal)return fn();(r.espera||=[]).pus
 let erros=0;
 const novo=v=>performance.now()-(v.lutaEm??-1e9)<6000;// este jogador já manda os lances: o gesto antigo dele não toca de novo
 // Golpe do aliado: entra na fila dele, que toca na hora em que ele aparece fazendo (world-online.js → glide).
-function dele(v,t0,n,[k,monstro,ox,oy,tx,ty,dx,dy]){
+function dele(v,t0,n,[k,monstro,ox,oy,tx,ty,dx,dy,aliado]){
  if(!['a','q','e','r','f'].includes(k))return;const y0=base()*32,num=x=>Number.isFinite(x);
  const g={id:'l'+n,k,...(Number.isInteger(monstro)?{alvo:monstro}:{}),...(num(dx)&&num(dy)?{dx:lim(dx,-1,1),dy:lim(dy,-1,1)}:{}),
-  ...(num(ox)&&num(oy)?{de:{x:ox,y:oy+y0}}:{}),...(num(tx)&&num(ty)?{mira:{x:tx,y:ty+y0}}:{})};
+  ...(typeof aliado==='string'?{cura:aliado}:{}),...(num(ox)&&num(oy)?{de:{x:ox,y:oy+y0}}:{}),...(num(tx)&&num(ty)?{mira:{x:tx,y:ty+y0}}:{})};
  v.cues.push({t:t0,gesture:g});v.cues.sort((a,b)=>a.t-b.t);if(v.cues.length>80)v.cues.shift();
  if(v.class_id==='mage'&&k==='f'&&g.mira)fendas.push({...cell(g.mira.x,g.mira.y),x:g.mira.x,y:g.mira.y,next:worldTime+.2,end:worldTime+(window.RPMagos?.rules.mage.f.vida||2)})
 }
-const cura=(v,[k])=>{if(['e','r','f'].includes(k))window.RPClerig?.receive({...v,x:v.rx,y:v.ry,gesture:{k}},M().daParty(v.id))};
+const cura=(v,[k,,,,,,,,alvo])=>{if(['e','r','f'].includes(k))window.RPClerig?.receive({...v,x:v.rx,y:v.ry,gesture:{k,alvo}},M().daParty(v.id))};
 // A fenda do Mago de outro jogador puxa os monstros que esta tela controla. adiados: golpes de cópia esperando a vez.
 let fendas=[],adiados=[];
 function repete(v,idade,d,prova,chegou){
