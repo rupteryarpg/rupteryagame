@@ -1,6 +1,7 @@
 // Party na tela: painel com o retrato de cada membro (vida, mana, líder, onde está) e
 // os membros no mapa (M), mesmo longe. Os dados vêm do status da party (servidor/grupo.sql),
 // consultado a cada 0,5 s enquanto o jogador está numa party. Quem está perto usa a posição ao vivo.
+// Com a Clériga, o painel também escolhe quem ela cura: tocar no companheiro, ou um dos botões de cima (clerig-fx.js → escolher).
 (()=>{
 'use strict';
 const W=()=>window.RPWorld,by=id=>document.getElementById(id);
@@ -31,6 +32,14 @@ const css=document.createElement('style');css.textContent=`
 #rp-grupo .gs button[aria-pressed=true]{color:#9fe09a}
 #rp-grupo .gs button:not([aria-pressed]){color:#ffe6a9;border-color:#c6a161}
 #rp-grupo .gs button[hidden]{display:none}
+#rp-grupo .gc{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-bottom:3px}
+#rp-grupo .gc[hidden]{display:none}
+#rp-grupo .gc button{min-width:0;min-height:26px;padding:2px 4px 4px;border:1px solid #8c7447;border-radius:3px;background:linear-gradient(#15161df0,#0e0f14f0);color:#c9b88f;font:16px/1 Jersey,monospace;text-shadow:0 1px #000;white-space:nowrap;cursor:pointer}
+#rp-grupo .gc button[aria-pressed=true]{color:#a5f28f;border-color:#a5f28f}
+#rp-grupo .gp>*{pointer-events:none}
+#rp-grupo.cura .gp{cursor:pointer}
+#rp-grupo .gp .cruz{display:none;position:absolute;left:22px;bottom:-4px;width:15px;height:15px;background:linear-gradient(#a5f28f 0 0) center/5px 11px no-repeat,linear-gradient(#a5f28f 0 0) center/11px 5px no-repeat,#141917;border-radius:2px}
+#rp-grupo .gp.curar .cruz{display:block}
 body.rp-touch #rp-grupo{left:8px;top:98px;width:150px;gap:3px}
 body.rp-touch #rp-grupo .gp{grid-template-columns:30px 1fr;padding:3px 5px 3px 3px;font-size:9px}
 body.rp-touch #rp-grupo .gp canvas{width:28px;height:28px}
@@ -66,7 +75,8 @@ function linha(m){
  let l=linhas.get(m.id);
  if(!l){
   const el=document.createElement('div');el.className='gp';
-  el.innerHTML='<canvas width="36" height="36"></canvas><b></b><i class="v"><em></em></i><i class="m"><em></em></i><s></s>';
+  el.innerHTML='<canvas width="36" height="36"></canvas><b></b><i class="v"><em></em></i><i class="m"><em></em></i><s></s><span class="cruz"></span>';
+  el.onclick=()=>{if(p?.id==='clerig')RPClerig.escolher(m.id)};
   l={el,id:'',pronto:false};linhas.set(m.id,l)
  }
  if(l.id!==m.class_id||!l.pronto){l.id=m.class_id;l.pronto=retrato(m.class_id,l.el.querySelector('canvas'));l.el.style.setProperty('--c',COR[m.class_id]||'#c3a16d')}
@@ -74,7 +84,8 @@ function linha(m){
 }
 function pintarPainel(){
  const w=W(),lista=w?.grupo?.()||[];painel.hidden=!lista.length;if(!lista.length){painel.replaceChildren();linhas.clear();return}
- const fica=new Set();
+ const fica=new Set(),ordem=[],ela=p?.id==='clerig',curar=ela?RPClerig.escolha():null;
+ painel.classList.toggle('cura',ela);if(ela)ordem.push(pintarCura(curar));
  for(const m of lista){
   const l=linha(m),el=l.el;fica.add(m.id);
   const longe=!m.perto,dist=sqm(m);
@@ -86,11 +97,20 @@ function pintarPainel(){
   const outra=m.online&&!(m.sala&&!m.perto)&&area(m)!==area(p),s=el.querySelector('s');el.classList.toggle('onde',outra&&tem(m));
   s.textContent=!m.online?'off':m.sala&&!m.perto?'chefe':outra?lugar(m).split(' · ').pop():longe||dist>9?dist+' sqm':'';el.classList.toggle('curto',!!s.textContent&&!el.classList.contains('onde'));
   let coroa=el.querySelector('.lider');if(m.leader&&!coroa){coroa=document.createElement('span');coroa.className='lider';coroa.textContent='★';coroa.title='Líder';el.append(coroa)}else if(!m.leader&&coroa)coroa.remove();
-  painel.append(el)
+  el.classList.toggle('curar',curar===m.id);if(ela){el.setAttribute('role','button');el.setAttribute('aria-pressed',String(curar===m.id));el.title=(curar===m.id?'A cura vai para ':'Toque para curar ')+m.nick+' · '+el.title}else{el.removeAttribute('role');el.removeAttribute('aria-pressed')}
+  ordem.push(el)
  }
- for(const [id,l] of linhas)if(!fica.has(id)){l.el.remove();linhas.delete(id)}
- const pe=window.RPSegue?.rodape();if(pe)painel.append(pe);else painel.querySelector('.gs')?.remove()
+ for(const id of linhas.keys())if(!fica.has(id))linhas.delete(id);
+ const pe=window.RPSegue?.rodape();if(pe)ordem.push(pe);
+ // Só mexe na página quando a lista muda: tirar e pôr o cartão no meio do toque perdia o clique.
+ if(ordem.length!==painel.children.length||ordem.some((e,i)=>painel.children[i]!==e))painel.replaceChildren(...ordem)
 }
+// Clériga: os dois botões de cima. Os companheiros são os próprios cartões.
+const barraCura=document.createElement('div');barraCura.className='gc';barraCura.setAttribute('role','group');barraCura.setAttribute('aria-label','Quem curar');
+for(const [id,nome,dica] of [['menos','Menos vida','A cura vai para quem tem menos vida na party'],['eu','Eu mesma','A cura vai primeiro para você']]){
+ const b=document.createElement('button');b.type='button';b.dataset.quem=id;b.textContent=nome;b.title=dica;b.onclick=()=>{b.blur();RPClerig.escolher(id)};barraCura.append(b)
+}
+function pintarCura(curar){for(const b of barraCura.children){const v=String(b.dataset.quem===curar);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}return barraCura}
 
 // Mapa (M): um marcador por membro na mesma área; quem está em outra área aparece numa lista no canto.
 const marcas=new Map();

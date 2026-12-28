@@ -49,6 +49,7 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,39 MB com os pontos e as runas do Caderno (runas.js, a aba, sete estouros e os textos nas cinco línguas: cerca de 25 KB; as pedras são imagens à parte).
 // 2,48 MB com as 17 hunts do 60 ao 100 (51 monstros em hunts.json, 612 vagas, as medidas dos desenhos e os textos nas cinco línguas); desenhos e cenários são baixados só lá.
 // 2,49 MB com o que enfraquece os três chefes de pesadelo (timão, tonel e guincho) e a voz deles (cerca de 30 KB com os textos nas cinco línguas); sons e músicas são baixados só nos mapas deles.
+// 2,50 MB com a Clériga escolhendo quem curar (painel da party, Farm manager, a luz do cetro e os textos nas cinco línguas: cerca de 6 KB).
 // 2,50 MB com as quests uma depois da outra e o XP, o ouro e as poções no prêmio (a tabela, o cadeado, a janela do prêmio e os textos: cerca de 5 KB).
 assert(start < 2.5e6, 'O código inicial passou de 2,50 MB: '+start)
 // WebP com menos de 30 bytes não abre no Safari/WebKit: uma imagem vazia dessas deixava a praça inteira sem cenário.

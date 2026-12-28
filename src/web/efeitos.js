@@ -160,6 +160,8 @@ const clerig={
  toque(x,y,k=1,s=1){toca('bt-luz',x,y,{flip:s<0})},
  impacto(x,y,forte,s){if(forte)toca('luz-castigo',x,y+24,{flip:s<0});else toca('bt-luz',x,y,{flip:s<0})},
  lanca(a,b,t,forte,espera){voa('luz-orbe',a,b,t,{delay:espera});depois(espera+t,()=>clerig.impacto(b.x,b.y,forte,b.x<a.x?-1:1))},
+ // Prece e Milagre: a luz sai do cetro erguido e vai até o aliado escolhido.
+ envia(a,b,t,espera){toca('bt-luz',a.x,a.y,{delay:Math.max(0,espera-.08),ate:.2});voa('luz-orbe',a,b,t,{delay:espera})},
  cura(o,segue,espera=0){toca('luz-cura',segue?0:o.x,segue?0:o.y,{bate:espera,...(segue?{follow:segue}:{})})},
  solo(o,espera,seg){toca('luz-onda',o.x,o.y+4,{bate:espera});toca('luz-solo',o.x,o.y+4,{delay:espera,volta:seg,some:.5,surge:.3,piso:true})},
  milagre(o,espera){toca('luz-milagre',0,0,{follow:o,bate:espera});toca('luz-onda',o.x,o.y+4,{bate:espera})},
