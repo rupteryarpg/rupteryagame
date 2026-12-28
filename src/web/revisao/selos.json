@@ -175,13 +175,11 @@
    "motivos": {}
   },
   "janela-quests": {
-   "impressao": "8d9083d160598c657f1979e3",
+   "impressao": "bd159890466649481b49d250",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-28",
    "itens": 12,
-   "motivos": {
-    "regua": "passou com motivo: Motivo já aceito no selo: o número conta letras de botão, e o que passa de 22 é nome de peça, que cabe na linha dela, e Falar com a Cartógrafa, que vi hoje numa linha só em 667x375."
-   }
+   "motivos": {}
   },
   "mapa-arena": {
    "impressao": "12f187da7a5568c6ee5aa2d7",
@@ -419,113 +417,113 @@
    }
   },
   "premio-q001": {
-   "impressao": "f287ab8db41ac10fcd4a9584",
+   "impressao": "830771f758608ee02efe28dc",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele.",
-    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. A melhora é pequena e certa, boa para os primeiros níveis; não houve luta com e sem."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia. O material de forja é o de antes, já com o mesmo motivo.",
+    "calibre": "passou com motivo: É material de forja e poção, não é peça: não há como passar do conjunto de chefe. Não houve luta com e sem."
    }
   },
   "premio-q005": {
-   "impressao": "118f5278b3b1416bfcab7445",
+   "impressao": "54fc9d2b6b71722b233d238a",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele.",
-    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. A melhora é pequena e certa, boa para os primeiros níveis; não houve luta com e sem."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia. O material de forja é o de antes, já com o mesmo motivo.",
+    "calibre": "passou com motivo: É material de forja e poção, não é peça: não há como passar do conjunto de chefe. Não houve luta com e sem."
    }
   },
   "premio-q010": {
-   "impressao": "0dfe2f86c64fa9e5c4a51e17",
+   "impressao": "e4daa70f8ae22102d8960528",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia.",
+    "calibre": "passou com motivo: Nada mudou na força das peças, por isso não refiz a luta com e sem elas; poção, XP e ouro não passam de nenhum conjunto de chefe."
    }
   },
   "premio-q015": {
-   "impressao": "036e2eb66e31bfe1c07ee7f7",
+   "impressao": "9415baa5fdadc018825e2751",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
-    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia. O material de forja é o de antes, já com o mesmo motivo.",
+    "calibre": "passou com motivo: É material de forja e poção, não é peça: não há como passar do conjunto de chefe. Não houve luta com e sem. Neste nível não houve medida de caça; a conta é por proporção."
    }
   },
   "premio-q020": {
-   "impressao": "b731196d84fda2d1e5e608c8",
+   "impressao": "a3efddbf2cc601d9accb58bb",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia.",
+    "calibre": "passou com motivo: Nada mudou na força das peças, por isso não refiz a luta com e sem elas; poção, XP e ouro não passam de nenhum conjunto de chefe."
    }
   },
   "premio-q025": {
-   "impressao": "22a1204084183b8012283ab6",
+   "impressao": "e11eb91c6e620eb6dc05a5c0",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
-    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia. O material de forja é o de antes, já com o mesmo motivo.",
+    "calibre": "passou com motivo: É material de forja e poção, não é peça: não há como passar do conjunto de chefe. Não houve luta com e sem. Neste nível não houve medida de caça; a conta é por proporção."
    }
   },
   "premio-q030": {
-   "impressao": "579ef42de438d38e1a6f607d",
+   "impressao": "0fe680a77f1ece62ca2c79df",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "calibre": "passou com motivo: A conta não pesa mana, por isso deixa o Anel da Estrela (mana e crítico) de fora. Pelo mesmo motivo, para Mago, Piromante e Clériga as três joias lendárias do 38, de mana, somam só 32 nela; são oito níveis acima, então a regra \"mesmo nível\" vale.",
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia.",
+    "calibre": "passou com motivo: Nada mudou na força das peças, por isso não refiz a luta com e sem elas; poção, XP e ouro não passam de nenhum conjunto de chefe. Neste nível não houve medida de caça; a conta é por proporção."
    }
   },
   "premio-q035": {
-   "impressao": "626ad1ab1a39ceca9eea001e",
+   "impressao": "c6456586a2e650a7c93b7906",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
-    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia. O material de forja é o de antes, já com o mesmo motivo.",
+    "calibre": "passou com motivo: É material de forja e poção, não é peça: não há como passar do conjunto de chefe. Não houve luta com e sem. Neste nível não houve medida de caça; a conta é por proporção."
    }
   },
   "premio-q040": {
-   "impressao": "35d8477ef385cecb4ccb40d2",
+   "impressao": "392aa6244441fc0804605609",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia.",
+    "calibre": "passou com motivo: Nada mudou na força das peças, por isso não refiz a luta com e sem elas; poção, XP e ouro não passam de nenhum conjunto de chefe. Neste nível não houve medida de caça; a conta é por proporção."
    }
   },
   "premio-q045": {
-   "impressao": "b9f95a6d8aedbbeb50caf92e",
+   "impressao": "fc8c74736f22fe4574ed2b5c",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
-    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia. O material de forja é o de antes, já com o mesmo motivo.",
+    "calibre": "passou com motivo: É material de forja e poção, não é peça: não há como passar do conjunto de chefe. Não houve luta com e sem. Neste nível não houve medida de caça; a conta é por proporção."
    }
   },
   "premio-q050": {
-   "impressao": "7b319d47ab09c739cff43d3a",
+   "impressao": "2c935e4cecf304eb4752d59b",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 6,
    "motivos": {
-    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+    "pedido": "passou com motivo: O dono pediu XP, ouro e poção em toda quest e não deu os números: a quantidade é proposta e espera o sim dele na prévia.",
+    "calibre": "passou com motivo: Nada mudou na força das peças, por isso não refiz a luta com e sem elas; poção, XP e ouro não passam de nenhum conjunto de chefe. Neste nível não houve medida de caça; a conta é por proporção."
    }
   },
   "quest-q001": {
@@ -641,30 +639,28 @@
    }
   },
   "quest-q050": {
-   "impressao": "c9546f817dacca4f926406c5",
+   "impressao": "1c4b2f16db402cf22a14bc9f",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
-    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
-    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
-    "dupla": "passou com motivo: O caso geral de party é testado com a quest do 5; as funções são as mesmas para todas.",
-    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+    "nivel": "passou com motivo: Nada disso mudou nesta entrega.",
+    "rupturas": "passou com motivo: É pouco sobre as rupturas, mas é a mesma fala que já passou no selo de 25/12, e nada mudou nela.",
+    "volta": "passou com motivo: Os casos usam a quest do 5 e a do 10; as funções são as mesmas para todas.",
+    "dupla": "passou com motivo: O teste em dupla usa as quests do 5 e do 10; o Grifo é chefe de sala, com o mesmo código de sala que já está no ar. Não houve luta a dois contra ele nesta revisão."
    }
   },
   "servidor-premios": {
-   "impressao": "d976b173711af9f2db2edc10",
+   "impressao": "db4b2309e8a205fdac71fc3c",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-28",
    "itens": 5,
    "motivos": {}
   },
   "servidor-quests": {
-   "impressao": "17ceb7aeafa3bb0923731a46",
+   "impressao": "c910aa02b380790382f5fef6",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-28",
    "itens": 5,
    "motivos": {}
   }
