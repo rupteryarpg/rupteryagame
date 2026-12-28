@@ -4884,5 +4884,12 @@
 "VER O BAÚ ABRIR":"VER ABRIRSE EL COFRE",
 "ABRINDO O BAÚ…":"ABRIENDO EL COFRE…",
 "IR ATÉ O BAÚ":"IR HASTA EL COFRE",
-"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Mochila llena: mira el resto del cofre en el depósito y en la bolsa bloqueada"
+"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Mochila llena: mira el resto del cofre en el depósito y en la bolsa bloqueada",
+"Trancada":"Bloqueada",
+"Faça antes: {0}":"Haz antes: {0}",
+"Para aceitar de novo, faça antes: {0}":"Para aceptarla de nuevo, haz antes: {0}",
+"Ver essa quest":"Ver esa misión",
+"Os itens desta quest você já recebeu. Falta receber isto.":"Ya recibiste los objetos de esta misión. Falta recibir esto.",
+"Você subiu para o nível {0}.":"Subiste al nivel {0}.",
+"Prêmio: {0} de XP e {1} ouro":"Premio: {0} de XP y {1} oro"
 }

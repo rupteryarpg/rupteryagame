@@ -4884,5 +4884,12 @@
 "VER O BAÚ ABRIR":"WATCH THE CHEST OPEN",
 "ABRINDO O BAÚ…":"OPENING THE CHEST…",
 "IR ATÉ O BAÚ":"GO TO THE CHEST",
-"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Backpack full: check the depot and the locked pouch for the rest of the chest"
+"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Backpack full: check the depot and the locked pouch for the rest of the chest",
+"Trancada":"Locked",
+"Faça antes: {0}":"Do this first: {0}",
+"Para aceitar de novo, faça antes: {0}":"To accept it again, first do: {0}",
+"Ver essa quest":"See that quest",
+"Os itens desta quest você já recebeu. Falta receber isto.":"You already got this quest's items. This is what's left to collect.",
+"Você subiu para o nível {0}.":"You reached level {0}.",
+"Prêmio: {0} de XP e {1} ouro":"Reward: {0} XP and {1} gold"
 }

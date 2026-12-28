@@ -1,5 +1,5 @@
 // Copia de premios.json para servidor/premios.sql o que o servidor precisa: os itens que só vêm de quest (com os graus de forja), os afixos deles e
-// o que cada quest paga. As linhas dos itens saem de catalogo.sql (rode npm run catalogo antes).
+// o que cada quest paga (também para quests-ganhos.sql). As linhas dos itens saem de catalogo.sql (rode npm run catalogo antes).
 // Uso: node servidor/gerar-premios.cjs   (servidor/teste/premios.cjs confere que estão iguais)
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),ler=(...f)=>fs.readFileSync(path.join(__dirname,...f),'utf8'),SQL=path.join(__dirname,'premios.sql')
@@ -10,7 +10,7 @@ function pecas(){
  RP.entradas(l,[],nomes.map(name=>({name})));return l
 }
 const afixos=()=>Object.fromEntries(pecas().map(i=>[i.id,A.gerar(i)]).filter(([,a])=>a))
-const regras=()=>({versao:G.versao,quests:Object.fromEntries(Object.entries(G.quests).map(([id,q])=>[id,{...(q.itens?{itens:Object.keys(q.itens)}:{}),...(q.leva?{leva:q.leva}:{}),...(q.pets?.length?{pets:q.pets}:{})}]))})
+const regras=()=>({versao:G.versao,quests:Object.fromEntries(Object.entries(G.quests).map(([id,q])=>[id,{...(q.itens?{itens:Object.keys(q.itens)}:{}),...(q.leva?{leva:q.leva}:{}),...(q.pets?.length?{pets:q.pets}:{})}])),ganhos:G.ganhos})
 const COL=['id','base','slot','nivel','classes','maos','kit','premium','eco','eco_de','fonte','chance','raridade','grupo','loja','preco','venda','forja','forja_custo','mana','atributos'],cols=COL.join(',')
 const muda='\n  on conflict(id) do update set '+COL.slice(1).map(c=>c+'=excluded.'+c).join(',')+';\n'
 function itens(){
@@ -27,5 +27,6 @@ where i.fonte='quest' and i.id=i.base`+muda+"update rp_pixel_private.cat_itens i
 }
 const BLOCOS={itens,afixos:()=>'novos jsonb:=$afixos$'+JSON.stringify(afixos())+'$afixos$;\n',regras:()=>"insert into rp_pixel_private.cat_config(chave,valor) values('premios',$cfg$"+JSON.stringify(regras())+'$cfg$)\n  on conflict(chave) do update set valor=excluded.valor;\n'}
 const montar=s=>Object.entries(BLOCOS).reduce((s,[k,f])=>s.replace(new RegExp('(-- \\['+k+'\\]\\n)[\\s\\S]*?(-- \\[/'+k+'\\])'),(_,a,b)=>a+f()+b),s)
-if(require.main===module){fs.writeFileSync(SQL,montar(fs.readFileSync(SQL,'utf8')));console.log('premios.sql ·',pecas().length,'peças ·',Object.keys(G.quests).length,'quests')}
+const GANHOS=path.join(__dirname,'quests-ganhos.sql') // a mesma tabela, no script que ensina o servidor a pagar XP, ouro e poções
+if(require.main===module){for(const f of [SQL,GANHOS])fs.writeFileSync(f,montar(fs.readFileSync(f,'utf8')));console.log('premios.sql ·',pecas().length,'peças ·',Object.keys(G.quests).length,'quests')}
 module.exports={pecas,afixos,regras,montar}

@@ -2,7 +2,7 @@
 //   FOTOS=<prefixo> guarda uma imagem por etapa · CELULAR=1 (em pé), DEITADO=1 ou TELA=667x375
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{iniciar}=require('./jogo.cjs'),{regras,criaturas}=require('../gerar-quests.cjs')
-const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf8')),E=process.env,FOTO=E.FOTOS,P='rp_pixel_private.',espera=ms=>new Promise(ok=>setTimeout(ok,ms))
+const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf8')),premios=JSON.parse(fs.readFileSync(path.join(__dirname,'../../premios.json'),'utf8')),E=process.env,FOTO=E.FOTOS,P='rp_pixel_private.',espera=ms=>new Promise(ok=>setTimeout(ok,ms))
 ;(async()=>{
  const tela=E.TELA?{width:+E.TELA.split('x')[0],height:+E.TELA.split('x')[1],celular:true}:E.CELULAR?{width:390,height:844,celular:true}:E.DEITADO?{width:844,height:390,celular:true}:undefined
  const j=await iniciar({trancar:true,...(tela?{tela}:{})}),p=j.pagina;p.setDefaultTimeout(15000)
@@ -44,7 +44,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
   await ate(p,()=>{if(!target||target.dead||target.id!=='w_rat')target=monsters.filter(m=>!m.dead&&m.id==='w_rat'&&mesmoTrecho(m,p)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0]||null;auto=true;return RPQuests.estado().minhas.q001?.p===1},null,120000);assert.deepEqual(await quest(0,'glad','q001'),{p:1,c:{},f:false})
   assert.equal((await pede(p,'falar','q001')).erro,'longe','entregar só na cidade');const ouro=()=>sql(`select (data->'characters'->'glad'->>'gold')::int o,(data->'characters'->'glad'->>'level')::int l from ${P}world_accounts where user_id=$1`,[id(0)]).then(r=>r[0])
   await p.evaluate(()=>{auto=false;target=null;p.batalhaEm=null;Frontier.go(0)});await ate(p,()=>Frontier.town(p));await espera(700);const antes=await ouro();await p.evaluate(()=>RPQuests.abrir());await espera(500);await foto('entregar');await toca(p.locator('.qs-ficha .gd-ok'));await fala();await ate(p,()=>RPQuests.estado().minhas.q001.f)
-  assert.equal((await quest(0,'glad','q001')).f,true);assert.equal((await ouro()).o,antes.o,'a recompensa ainda não foi definida: nada é pago');await p.evaluate(()=>RPQuests.fecha())
+  assert.equal((await quest(0,'glad','q001')).f,true);assert.equal((await ouro()).o,antes.o+premios.ganhos.q001.ouro,'o ouro da quest chega uma vez');await p.evaluate(()=>RPQuests.fecha())
   // ── nível 5: a ruptura
   await nivel(0,'glad',5);await ate(p,()=>p.level===5);await pede(p,'aceitar','q005');assert.equal((await pede(p,'entrar','q005')).erro,'nao_agora','entrar antes de abrir caminho');await sql(`update ${P}quests set passo=1,conta='{}' where user_id=$1 and quest='q005'`,[id(0)]);await p.evaluate(()=>{RPQuests.fecha();RPQuests.abrir('q005')});await ate(p,()=>RPQuests.estado().minhas.q005?.p===1);await espera(300);await foto('ruptura-pronta')
   await toca(p.locator('.qs-ficha .gd-ok'));await espera(500);await fala();await ate(p,()=>RPDungeon.zona(Frontier.huntAt(p)?.id)&&monsters.length>=16);const v=await vagaDe(),base=(21+v)*64;await espera(1200);await foto('passagem')

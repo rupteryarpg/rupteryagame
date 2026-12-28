@@ -4884,5 +4884,12 @@
 "VER O BAÚ ABRIR":"ПОСМОТРЕТЬ ОТКРЫТИЕ СУНДУКА",
 "ABRINDO O BAÚ…":"СУНДУК ОТКРЫВАЕТСЯ…",
 "IR ATÉ O BAÚ":"ИДТИ К СУНДУКУ",
-"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Рюкзак полон: остальное из сундука ищите в хранилище и в запертой сумке"
+"Mochila cheia: veja o resto do baú no depot e na bolsa trancada":"Рюкзак полон: остальное из сундука ищите в хранилище и в запертой сумке",
+"Trancada":"Закрыто",
+"Faça antes: {0}":"Сначала выполните: {0}",
+"Para aceitar de novo, faça antes: {0}":"Чтобы взять снова, сначала выполните: {0}",
+"Ver essa quest":"Открыть это задание",
+"Os itens desta quest você já recebeu. Falta receber isto.":"Предметы за это задание вы уже получили. Осталось забрать это.",
+"Você subiu para o nível {0}.":"Вы достигли уровня {0}.",
+"Prêmio: {0} de XP e {1} ouro":"Награда: {0} опыта и {1} золота"
 }

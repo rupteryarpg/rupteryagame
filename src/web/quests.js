@@ -3,11 +3,13 @@
 //  · quests.json: a lista (nível, região, passos, falas) e o mapa de cada ruptura. Sem `pronta`, a quest aparece como "Em criação".
 //  · a ruptura usa os andares reservados da dungeon (dungeon.js): bichos, cenas e nomes vêm de `mapas`
 //  · recompensa: premios.json (itens em premios-itens.js). O servidor paga na última conversa (servidor/premios.sql); `receber` são as quests terminadas
-//    que ainda não pagaram (terminou antes de haver prêmio, ou faltou lugar na mochila e no depot).
+//    que ainda não pagaram (terminou antes de haver prêmio, ou faltou lugar na mochila e no depot); `resto`, as que só devem XP, ouro e poções.
+//  · em ordem (28/12/2026): uma quest só abre com todas as anteriores feitas (`anterior`). A marcada `party` não segura a fila. O servidor confere o mesmo
+//    em servidor/quests-em-ordem.sql.
 const RPQuests=window.RPQuests=(()=>{
  const G=/* @json quests.json */null,T=32,POR=Object.fromEntries(G.lista.map(q=>[q.id,q])),el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e}
  const erros={sem_lugar:'Mochila e depot cheios. Abra espaço e receba o prêmio.',ja_recebeu:'Você já recebeu este prêmio.',longe:'Volte para a cidade e fale com a Cartógrafa.',nivel:'Seu nível ainda é baixo para esta quest.',muitas:'Você já tem '+G.maximo+' quests abertas. Termine uma antes.',em_criacao:'Esta quest ainda está em criação.',cheias:'Todas as rupturas estão ocupadas. Tente de novo em instantes.',espere:'Sua ruptura acabou de abrir. Espere um minuto para abrir outra.',guardas:'Derrote os guardas primeiro.',nao_agora:'Ainda não é a hora deste passo.',offline:'Sem conexão com o servidor.',ja_tem:'Você já aceitou esta quest.',nao_tem:'Você não está nesta quest.'}
- let minhas={},ajuda=[],receber=[],heroi='',sel=null,d=null,pedindo=false,buscado=0,conversaAberta=null,desistindo=''
+ let minhas={},ajuda=[],receber=[],resto=[],heroi='',sel=null,d=null,pedindo=false,buscado=0,conversaAberta=null,desistindo=''
  const local=()=>!window.RPWorld?.live?.()
  const nomeDe=id=>MOB_TYPES[id]?.name||id,itemDe=id=>Armory.book.get(id)?.name||id,regiao=id=>Frontier.special[id]?.name||''
  const passo=q=>{const m=minhas[q.id];return m&&!m.f?q.passos[m.p]:null}
@@ -17,16 +19,18 @@ const RPQuests=window.RPQuests=(()=>{
  function trecho(k,r){const z=Frontier.special[r],Z=z&&Lateral.zonas[z.key];if(!Z)return '';const f=new Set((Z.vagas||[]).filter(v=>v.k==='rpg_'+k).map(v=>Z.faixas.findLast(f=>v.y>=f.y0)?.nome));return f.size&&f.size<Z.faixas.length?[...f].join(' e '):''}
  // Quest em criação é rascunho: nome, história e chefe só aparecem para o dono (contas do menu Dev) e nas prévias.
  const rascunho=q=>!q.pronta&&window.RPBanco?.producao!==false&&!(typeof DevMenu!=='undefined'&&DevMenu.pode?.())
+ // A primeira quest que falta fazer antes desta. Quem já tinha aceitado uma mais alta segue nela.
+ const anterior=q=>G.lista.find(o=>o.pronta&&!o.party&&o.nivel<q.nivel&&!minhas[o.id]?.f)
  // Em que pé está a quest para este herói.
  function estado(q){
   const m=minhas[q.id];if(m?.f)return receber.includes(q.id)?'premio':'feita';if(m)return passo(q)?.t==='falar'?'entregar':'andamento'
-  return !q.pronta?'criacao':p&&p.level<q.nivel?'nivel':'nova'
+  return !q.pronta?'criacao':p&&p.level<q.nivel?'nivel':anterior(q)?'trancada':'nova'
  }
  const aberta=()=>G.lista.filter(q=>minhas[q.id]&&!minhas[q.id].f)
  // ---------- servidor ----------
  async function pede(acao,quest,muda){
   if(pedindo)return null;if(local()){notify('As quests precisam da conexão com o servidor.');return null}
-  pedindo=true;try{const o={acao,...(quest?{quest}:{})},r=await(muda?RPWorld.passa('quest',o,muda):RPWorld.doing('quest',o));if(r.erro){notify(erros[r.erro]||'Não foi possível agora.');return null}if(r.quests)minhas=r.quests;if(r.ajuda)ajuda=r.ajuda;if(r.receber)receber=r.receber;pinta();return r}
+  pedindo=true;try{const o={acao,...(quest?{quest}:{})},r=await(muda?RPWorld.passa('quest',o,muda):RPWorld.doing('quest',o));if(r.erro){notify(r.erro==='anterior'&&POR[r.falta]?'Faça antes: '+POR[r.falta].nome:erros[r.erro]||'Não foi possível agora.');return null}if(r.quests)minhas=r.quests;if(r.ajuda)ajuda=r.ajuda;if(r.receber){receber=r.receber;resto=r.resto||[]}pinta();return r}
   catch{notify('Sem resposta do servidor. Tente de novo.');return null}finally{pedindo=false}
  }
  // Chega junto com a sincronização, só quando algo mudou.
@@ -55,7 +59,7 @@ const RPQuests=window.RPQuests=(()=>{
  const retrato=(c,quem)=>LateralGente.retrato(c,quem,performance.now()/1000)
  // ---------- ações ----------
  const aceitar=q=>conversa('cartografa',q.falas?.aceitar,async()=>{const r=await pede('aceitar',q.id);if(r){log('Quest aceita: '+q.nome,'good');window.RPSom?.fx?.('mochila',.6)}})
- const entregar=q=>conversa('cartografa',q.falas?.fim,async()=>{const r=await pede('falar',q.id);if(r){notify('Quest concluída: '+q.nome);log('Quest concluída: '+q.nome,'good');window.RPSom?.fx?.('nivel',.8);ganhou(q,r.premio);sel=receber.includes(q.id)?q.id:proxima()?.id||q.id;pinta()}})
+ const entregar=q=>conversa('cartografa',q.falas?.fim,async()=>{const r=await pede('falar',q.id);if(r){notify('Quest concluída: '+q.nome);log('Quest concluída: '+q.nome,'good');window.RPSom?.fx?.('nivel',.8);sel=receber.includes(q.id)?q.id:proxima()?.id||q.id;pinta();ganhou(q,r.premio)}})
  async function recebe(q){const r=await pede('premio',q.id);if(r){window.RPSom?.fx?.('nivel',.8);ganhou(q,r.premio)}}
  async function entraNaRuptura(q){const r=await pede('entrar',q.id,r=>{fecha();RPDungeon.abre(r.dungeon)});if(r)log('Você entrou na ruptura: '+POR[q.id].passos.find(s=>s.mapa)?.mundo+'.','good')}
  const entrar=q=>minhas[q.id]?.c&&!Object.keys(minhas[q.id].c).length&&q.falas?.abrir?conversa('cartografa',q.falas.abrir,()=>entraNaRuptura(q)):entraNaRuptura(q)
@@ -107,7 +111,7 @@ const RPQuests=window.RPQuests=(()=>{
  }
  const icone=nome=>{const i=el('i','qs-i');i.style.backgroundImage='url('+QUESTS_ARTE.src+')';i.style.backgroundPositionX=-QUESTS_ARTE.nomes.indexOf(nome)*16+'px';i.setAttribute('aria-hidden','true');return i}
  // ---------- janela ----------
- const SINAL={feita:['feito','Concluída'],premio:['premio','Prêmio à espera'],entregar:['volta','Entregar'],andamento:['','Em andamento'],nova:['nova','Nova'],nivel:['','Nível baixo'],criacao:['','Em criação']}
+ const SINAL={feita:['feito','Concluída'],premio:['premio','Prêmio à espera'],entregar:['volta','Entregar'],andamento:['','Em andamento'],nova:['nova','Nova'],trancada:['preso','Trancada'],nivel:['','Nível baixo'],criacao:['','Em criação']}
  function tarefas(q){ // as linhas de cada passo: [ícone, verbo, o quê, contagem, pronto?]
   const m=minhas[q.id],out=[];q.passos.forEach((s,i)=>{const feito=!!m&&(m.f||m.p>i),agora=!!m&&!m.f&&m.p===i,c=agora?m.c||{}:{}
    const poe=(ic,verbo,oque,n,ok,onde='')=>out.push({ic,verbo,oque,n,ok:feito||ok,agora,onde}),derrota=(s,ok)=>poe('chefe',ela(s.nomeChefe)?'Derrotar a':'Derrotar o',s.nomeChefe,'',ok)
@@ -126,41 +130,46 @@ const RPQuests=window.RPQuests=(()=>{
  function ficha(q){
   const e=estado(q),s=passo(q),na=Frontier.town(p),f=el('section','qs-ficha'),R=el('div','qs-rola'),raso=rascunho(q);R.append(el('h3','',raso?'Quest em criação':q.nome));const sub=el('p','qs-sub');sub.append(el('span','','Nível '+q.nivel),el('span','',regiao(q.regiao)));if(q.party&&!raso)sub.append(el('span','','Em party'));R.append(sub);if(!raso)R.append(el('p','qs-texto',q.resumo))
   const ol=el('ul','qs-passos');if(!raso)for(const l of tarefas(q)){const li=el('li',l.ok?'feito':l.agora?'agora':''),oque=el('b','',l.oque);if(l.onde)oque.append(el('small','',l.onde));li.append(icone(l.ok?'feito':l.ic),el('span','',l.verbo),oque);if(l.n)li.append(el('em','',l.n));ol.append(li)}R.append(ol)
-  const lista=raso?[]:RPPremios.de(q.id,p?.id),pet=raso?[]:RPPremios.pets(q.id),r=el('div','qs-premio'),rt=el('p','');rt.append(icone('premio'),el('span','','Recompensa'));if(!lista.length)rt.append(el('b','',raso?'Em breve':'A definir'));r.append(rt)
-  if(lista.length)r.append(pecas(lista));if(pet.length){const s=el('div','qs-sorteio');for(const id of pet)s.append(RPPets.retrato(id,44));s.append(el('p','qs-pet','E um pet básico, por sorteio.'));r.append(s)}
+  const so=e==='premio'&&resto.includes(q.id),lista=raso||so?[]:RPPremios.de(q.id,p?.id),pet=raso||so?[]:RPPremios.pets(q.id),g=raso?null:RPPremios.ganhos(q.id),r=el('div','qs-premio'),rt=el('p','');rt.append(icone('premio'),el('span','','Recompensa'));if(!lista.length&&!g)rt.append(el('b','',raso?'Em breve':'A definir'));r.append(rt)
+  if(so)r.append(el('p','qs-pet','Os itens desta quest você já recebeu. Falta receber isto.'));if(g)r.append(ganhos(g));if(lista.length||g)r.append(pecas([...lista,...(g?.pocoes||[]).map(([id,n])=>({id,n}))]));if(pet.length){const s=el('div','qs-sorteio');for(const id of pet)s.append(RPPets.retrato(id,44));s.append(el('p','qs-pet','E um pet básico, por sorteio.'));r.append(s)}
   // Antes de aceitar, o prêmio vem primeiro: é ele que dá vontade de ir. Depois de aceitar, primeiro o que falta fazer.
-  if(['nova','nivel','criacao','premio'].includes(e))ol.before(r);else R.append(r);f.append(R);R.tabIndex=-1;const mais=()=>R.toggleAttribute('data-mais',R.scrollHeight-R.clientHeight-R.scrollTop>6);R.onscroll=mais;requestAnimationFrame(mais)
+  if(['nova','trancada','nivel','criacao','premio'].includes(e))ol.before(r);else R.append(r);f.append(R);R.tabIndex=-1;const mais=()=>R.toggleAttribute('data-mais',R.scrollHeight-R.clientHeight-R.scrollTop>6);R.onscroll=mais;requestAnimationFrame(mais)
   const pe=el('footer',''),bt=(t,fn,c='')=>{const b=el('button',c,t);b.type='button';b.onclick=()=>fn(q);pe.append(b);return b}
   if(e==='nova')na?bt('Aceitar quest',aceitar,'gd-ok'):pe.append(el('p','','Fale com a Cartógrafa, na praça da cidade.'))
+  else if(e==='trancada'){const a=anterior(q);pe.append(el('p','','Faça antes: '+a.nome));bt('Ver essa quest',()=>{sel=a.id;pinta();d.querySelector('.qs-linha[aria-pressed=true]')?.scrollIntoView({block:'center'})})}
   else if(e==='nivel')pe.append(el('p','','Você é nível '+p.level+'. Volte no nível '+q.nivel+'.'))
   else if(e==='criacao')pe.append(el('p','',ajuda.includes(q.id)?'':'Esta quest ainda está em criação.'))
   else if(e==='premio')na?bt('Receber prêmio',recebe,'gd-ok'):pe.append(el('p','','Volte para a cidade para receber o prêmio.'))
   else if(e==='entregar')na?bt('Falar com a Cartógrafa',entregar,'gd-ok'):pe.append(el('p','','Volte para a cidade e fale com a Cartógrafa.'))
   else if(s){if(s.t==='cacar'||s.t==='juntar')bt('Ir caçar',cacar,'gd-ok');else if(s.t==='dungeon')bt('Ir para a dungeon',cacar,'gd-ok');else if(s.t==='ruptura')na?bt('Entrar na ruptura',entrar,'gd-ok'):pe.append(el('p','','A Cartógrafa abre a passagem, na praça da cidade.'));else if(s.t==='chefe')bt('Ver a sala do chefe',()=>{fecha();Salas.open(s.chefe)},'gd-ok')}
   if(ajuda.includes(q.id)&&s?.t!=='ruptura'&&na)bt('Ajudar a party na ruptura',entraNaRuptura,'gd-ok')
+  if(desistindo===q.id&&anterior(q))pe.append(el('p','','Para aceitar de novo, faça antes: '+anterior(q).nome))
   if(e==='andamento')bt(desistindo===q.id?'Confirmar desistência':'Desistir',desistir,'gd-mal')
   f.append(pe);return f
  }
  // ---------- prêmio ----------
+ const num=n=>Number(n).toLocaleString('pt-BR')
+ // XP e ouro, lado a lado. As poções vão com as peças.
+ function ganhos(g){const box=el('div','qs-ganhos'),xp=el('span','',num(g.xp)+' de XP'),o=el('span','');rkCoin(o,num(g.ouro)+' ouro');box.append(xp,o);return box}
  // Cada peça com o ícone, o nome na cor da raridade e quantas são. O toque abre a ficha dela na wiki.
  function pecas(lista){
   const box=el('div','qs-pecas');for(const {id,n} of lista){const i=Armory.book.get(id);if(!i)continue;const b=el('button','qs-peca'),t=el('span','',i.name);b.type='button';b.style.setProperty('--rc',RPPremios.cor(i.rank??0));b.append(Armory.icon(i),t);if(n>1)b.append(el('em','',n+'×'));b.onclick=()=>Armory.wiki.abrir({item:i});box.append(b)}
   return box
  }
  const junta=ids=>[...ids.reduce((m,id)=>m.set(id,(m.get(id)||0)+1),new Map())].map(([id,n])=>({id,n}))
- // O que acabou de sair do servidor: {itens, depot, pet} ou {erro}.
+ // O que acabou de sair do servidor: {itens, depot, pet, xp, ouro, pots, niveis} ou {erro}.
  let premio=null
  function ganhou(q,g){
   if(!g)return;if(g.erro){notify(erros[g.erro]||'Não foi possível agora.');return}
   if(!premio){premio=el('dialog','gd-win');premio.id='rp-premio';premio.setAttribute('aria-label','Recompensa');premio.addEventListener('keydown',e=>e.stopPropagation());premio.onclick=e=>{if(e.target===premio)premio.close()};document.body.append(premio)}
   const topo=el('header',''),x=el('button','','×'),corpo=el('div','gd-corpo'),sai=()=>premio.close(),pe=el('footer',''),bt=(t,fn,c='')=>{const b=el('button',c,t);b.type='button';b.onclick=fn;pe.append(b)}
   x.type='button';x.dataset.fechar='';x.setAttribute('aria-label','Fechar');x.onclick=sai;topo.append(el('b','','Recompensa'),x)
-  corpo.append(el('h3','',q.nome));const itens=[...(g.itens||[]),...(g.depot||[])];if(itens.length)corpo.append(pecas(junta(itens)))
+  corpo.append(el('h3','',q.nome));const itens=[...(g.itens||[]),...(g.depot||[])],todos=junta(itens);if(g.pots){const k=todos.findIndex(x=>x.id.startsWith('pocao-'));todos.splice(k<0?todos.length:k,0,{id:'pocao-de-vida',n:g.pots})}if(g.niveis>0)corpo.append(el('p','qs-aviso','Você subiu para o nível '+p.level+'.'));if(g.xp)corpo.append(ganhos(g));if(todos.length)corpo.append(pecas(todos))
   if(g.depot?.length)corpo.append(el('p','qs-aviso',g.itens.length?'A mochila encheu: o resto foi para o depot.':'A mochila está cheia: tudo foi para o depot.'))
   const L=g.pet&&RPPetsDados.LISTA[g.pet];if(L){const s=el('section','qs-meupet'),t=el('div',''),l=el('ul','');t.append(el('b','',L.nome));for(const [,v,o] of RPPetsDados.linhas(g.pet)){const m=el('small','');m.append(el('strong','',v),' ',el('span','',o));t.append(m)}
    for(const o of ['O pet anda com você e ajuda sozinho. Ele não luta, não apanha e não atrapalha.','Só um fica com você por vez. Para trocar, abra Pets no inventário.',`Outros pets caem de monstros, de chefes e do Baú do Premier, a partir do nível ${RPPetsDados.C.nivel}.`])l.append(el('li','',o))
    s.append(RPPets.retrato(g.pet,64),t);corpo.append(el('h4','','Você ganhou um pet'),s,l);bt('Ver meus pets',()=>{sai();RPPets.abre()})}
-  bt('Continuar',sai,'gd-ok');premio.replaceChildren(topo,corpo,pe);if(!premio.open)premio.showModal();const mais=()=>corpo.toggleAttribute('data-mais',corpo.scrollHeight-corpo.clientHeight-corpo.scrollTop>6);corpo.onscroll=mais;requestAnimationFrame(mais);for(const {id,n} of junta(itens))log('Prêmio: '+Armory.book.get(id)?.name+(n>1?' × '+n:''),'good')
+  bt('Continuar',sai,'gd-ok');premio.replaceChildren(topo,corpo,pe);if(!premio.open)premio.showModal();const mais=()=>corpo.toggleAttribute('data-mais',corpo.scrollHeight-corpo.clientHeight-corpo.scrollTop>6);corpo.onscroll=mais;requestAnimationFrame(mais);if(g.xp)log('Prêmio: '+num(g.xp)+' de XP e '+num(g.ouro)+' ouro','good');for(const {id,n} of todos)log('Prêmio: '+Armory.book.get(id)?.name+(n>1?' × '+n:''),'good')
  }
  function pinta(){
   rastreia();if(!d?.open)return;const L=d.querySelector('.qs-lista'),y=L.scrollTop;L.replaceChildren(...G.lista.map(linha));L.scrollTop=y;const q=POR[sel]||G.lista[0];const F=d.querySelector('.qs-ficha'),rolou=F.dataset.quest===q.id?F.querySelector('.qs-rola')?.scrollTop||0:0,nova=ficha(q);nova.dataset.quest=q.id;F.replaceWith(nova);nova.querySelector('.qs-rola').scrollTop=rolou
