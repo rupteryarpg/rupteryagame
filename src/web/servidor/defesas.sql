@@ -8,7 +8,7 @@
 --  4. cat_criaturas: armadura forte de um tipo e fraca do outro (coluna guarda: f, m; F, M nos chefes, mais brando), também no monstro que muda de nível.
 --  5. Monge com o R aceso: o golpe leva junto o poder mágico dele (ficha.chi).
 --  6. Operação `preset`: até 6 conjuntos de peças salvos no personagem, vestidos de uma vez. Só guarda a marca de cada peça; não cria nem copia item.
---  7. calibragem.nivel: monstro acima do herói aguenta mais e bate mais forte, a partir de 2 níveis de diferença.
+--  7. calibragem.nivel: monstro acima do herói aguenta mais e bate mais forte, a partir de 2 níveis de diferença. Abaixo do nível 15 a folga é maior (herói 1: 9 níveis).
 -- Roda por último. Não apaga peça, ouro nem conta. Os números de antes ficam em copia_defesas. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada.
 -- Volta: desfazer-defesas.sql, junto com o site de antes.
 begin;

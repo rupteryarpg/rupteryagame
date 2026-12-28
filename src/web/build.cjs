@@ -64,7 +64,7 @@ const custom = new Map([
   [3, () => script('game.js')],
   [16, () => read('context-guard.js')],
   [18, () => read('viking-init.js')],
-  [21, () => '\nwindow.RP_BANK=' + soundBank() + ';\n' + read('audio.js') + '\n']
+  [21, () => '\nwindow.RP_BANK=' + soundBank() + ';\n' + inclui('audio.js') + '\n']
 ])
 // Idiomas: o motor (idioma.js) vai sozinho no topo da página; cada dicionário é um arquivo que só baixa quem usa a língua.
 const idioma = arquivo => read('idioma.js').replace('{/*IDIOMAS*/}', () => '{' + ['en', 'es', 'ru', 'zh'].map(l => l + ':' + arquivo(l)).join(',') + '}')
@@ -92,5 +92,5 @@ if (!process.env.VERCEL) {
   fs.mkdirSync('dist-teste', { recursive: true })
   fs.writeFileSync('dist-teste/completo.html', html.replace('<!-- IDIOMA -->', () => '<script data-src="idioma.js">' + idioma(l => read('idiomas/' + l + '.json')) + '</script>').replace('</body>', () => '<script type="text/plain" id="rp-forno">' + read('efeitos-forno.js').replace(/<\/script/gi, '<\\/script') + '</script></body>'))
 }
-require('./build-site.cjs')({ template, parts, soundBank, read, idioma })
+require('./build-site.cjs')({ template, parts, soundBank, read, inclui, idioma })
 console.log('Olimpo Online', Buffer.byteLength(html), 'bytes, SHA-256', crypto.createHash('sha256').update(html).digest('hex'))

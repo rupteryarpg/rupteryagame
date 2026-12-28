@@ -22,6 +22,7 @@ for (const file of files) {
   const pattern = file.endsWith('.css') ? /url\(["']?([a-z0-9-]*\.?[a-f0-9]{12}\.[a-z0-9]+)["']?\)/g : /["'(]a\/((?:[a-z0-9-]+\.)?[a-f0-9]{12}\.[a-z0-9]+)/g
   for (const [, name] of text.matchAll(pattern)) { assert(known.has(name), file + ' → ' + name); links++ }
   assert(!/base64,[A-Za-z0-9+/=]{2000}/.test(text), 'Imagem ou som embutido em ' + file)
+  assert(!/^\s*\/\/ @include /m.test(text), 'Arquivo que devia entrar ficou de fora em ' + file) // 28/12/2026: o site saiu sem som-pesadelos.js e o jogo ficou mudo
 }
 // O forno dos efeitos (efeitos-forno) não conta: roda num Worker e é baixado depois que a página abre.
 const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-forno')).reduce((n, f) => n + fs.statSync(path.join('dist/a', f)).size, 0)
@@ -47,8 +48,9 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,37 MB com o ranking de nível e de Poder e a carta do herói (cerca de 22 KB; a moldura e o lugar de cada classe são imagens à parte, baixadas quando uma carta abre).
 // 2,39 MB com os pontos e as runas do Caderno (runas.js, a aba, sete estouros e os textos nas cinco línguas: cerca de 25 KB; as pedras são imagens à parte).
 // 2,48 MB com as 17 hunts do 60 ao 100 (51 monstros em hunts.json, 612 vagas, as medidas dos desenhos e os textos nas cinco línguas); desenhos e cenários são baixados só lá.
-// A separação de defesa física e mágica, a Pedra da Guarda e os presets couberam no mesmo limite: as notas `leia` dos .json deixaram de ir para a página.
-assert(start < 2.48e6, 'O código inicial passou de 2,48 MB: '+start)
+// 2,49 MB com o que enfraquece os três chefes de pesadelo (timão, tonel e guincho) e a voz deles (cerca de 30 KB com os textos nas cinco línguas); sons e músicas são baixados só nos mapas deles.
+// 2,51 MB com a defesa física ou mágica, a Pedra da Guarda e os presets (cerca de 25 KB com os textos nas cinco línguas); as notas `leia` dos .json deixaram de ir para a página.
+assert(start < 2.51e6, 'O código inicial passou de 2,51 MB: '+start)
 // WebP com menos de 30 bytes não abre no Safari/WebKit: uma imagem vazia dessas deixava a praça inteira sem cenário.
 for (const f of fs.readdirSync('.').filter(f => f.endsWith('.js'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]{4,60})(?![A-Za-z0-9+/=])/g))
   assert(Buffer.from(m[1], 'base64').length >= 30, f + ': WebP de menos de 30 bytes; use PNG')

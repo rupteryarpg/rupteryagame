@@ -34,7 +34,7 @@ function copia({q,s},surge,bate,se,j){const A=RAW.q_tecelao.anims.attack3,qd=n=>
 // A serra ligada solta fumaça e faísca enquanto ele anda (mob.vigia).
 function serraLigada(m){if(m.fumacaEm>worldTime)return;m.fumacaEm=worldTime+.22;const q=naMao(m,'escape'),k=(m.fumaca=(m.fumaca||0)+1);nevoa(q.x-(m.flip?-1:1)*4,q.y-2,FUMACA,{n:3,raio:6,t:.7,alto:8,largo:6,sobe:26});if(k%2===0)respingo({x:naMao(m,'lamina').x,y:naMao(m,'lamina').y+12},FAISCA,4)}
 Object.assign(CHEFES,{
- q_carrasco:{usa:['qx-ripple','qx-water-splash','qx-water-dive-splash','qx-shine','mi-racha','po','mb-talho','bt-sangue','qx-metal-clang','qx-landing-dust'],
+ q_carrasco:{usa:['qx-ripple','qx-water-splash','qx-water-dive-splash','qx-shine','mi-racha','po','mb-talho','bt-sangue','qx-metal-clang','qx-landing-dust','ch-onda'],
   // Cada pisada racha o chão e espirra a água do lago que ele traz nas botas.
   marcha:{golpe({f,m,e}){pisada(f,m,e)}},marchaferida:{golpe({f,m,e}){pisada(f,m,e)}},
   execucao:{aviso({m,h,se}){const t=h.fases[0].t;tocaEm('qx-shine',m,'ponta',{delay:t-.55,se});tocaEm('qx-shine',m,'ponta',{delay:t-.3,se})},
@@ -43,7 +43,7 @@ Object.assign(CHEFES,{
   // Some em névoa de um lado e sai da névoa do outro.
   presenca:{aviso({m,h,se}){h.fases.forEach((f,i)=>{const [de,ate]=h.some[i],q=f.centro;let x=null;nevoa(i?h.fases[i-1].centro.x:h.o.x,(i?h.fases[i-1].centro.y:h.o.y)+4,NEVOA,{delay:Math.max(0,de-.12),n:12,raio:18,t:1,alto:84,largo:24,se});nevoa(q.x,q.y+4,NEVOA,{delay:ate-.34,n:12,raio:18,t:1,alto:84,largo:24,se});tocaEm('qx-shine',m,'ponta',{delay:f.t-.26,se})})},
    golpe({f,m,casas,e}){const q=f.centro,s=f.rumo;rasgos({x:q.x+s*2,y:q.y-86},{x:q.x+s*104,y:q.y+2},SANGUE,{n:1,curva:-s*30,grosso:6});rasgos({x:q.x-s*6,y:q.y-30},{x:q.x+s*112,y:q.y-14},SANGUE,{n:1,curva:s*20,grosso:3,delay:.04});e('mi-racha',q.x+s*70,q.y+6,{flip:s<0,piso:true});nevoa(q.x+s*50,q.y+6,NEVOA,{n:5,raio:12,t:.8,alto:20,largo:50});for(const a of heroisEm(casas))respingo({x:a.rx??a.x,y:a.ry??a.y},SANGUE,14)}}},
- q_tecelao:{usa:['bt-sombra','ca-sombra','mb-arranha-sangue','qx-shadow-burst','qx-dash-dust','po'],
+ q_tecelao:{usa:['bt-sombra','ca-sombra','mb-arranha-sangue','qx-shadow-burst','qx-dash-dust','po','qx-landing-dust','ch-onda','pyro-arde','pyro-estouro'],
   // Três cortes de quatro dedos: de frente, na diagonal e de baixo para cima.
   garras:{aviso({m,h,se}){h.viaja.forEach(v=>tocaEm('qx-dash-dust',m,null,{delay:v.t,se,dy:4}));for(const f of h.fases)tocaEm('ca-sombra',m,'garra',{delay:Math.max(0,f.t-.4),ate:.34,se})},
    golpe({f,m,o,s,g,casas,e}){const R=(a,b,o)=>rasgos(a,b,SONHO,{n:4,vao:11,t:.46,...o});
@@ -55,7 +55,7 @@ Object.assign(CHEFES,{
    golpe({f,e}){f.marcas.forEach((q,j)=>{nevoa(q.x,q.y+8,['#f6e2ff','#c48af0','#7a3cc8','#341468'],{n:9,raio:13,t:1.1,alto:30,largo:34,sobe:22});e('bt-sombra',q.x,q.y-10,{flip:j%2>0});respingo(q,SONHO,14)})}},
   pesadelo:{aviso({m,h,se}){tocaEm('ca-sombra',m,'garra',{delay:.35,se});h.fases.forEach(f=>f.copias.forEach((v,j)=>copia(v,f.vez?.75:.5,f.t,se,j+f.vez*3)))},
    golpe({f,casas,e}){for(const {q,s} of f.copias){if(!f.vez)rasgos({x:q.x+s*8,y:q.y-44},{x:q.x+s*170,y:q.y+2},SONHO,{n:4,vao:12,curva:-s*16,t:.5});else{rasgos({x:q.x+s*10,y:q.y-92},{x:q.x+s*122,y:q.y+30},SONHO,{n:4,vao:12,curva:-s*30,t:.5});rasgos({x:q.x+s*14,y:q.y+40},{x:q.x+s*118,y:q.y-50},SONHO,{n:3,vao:12,curva:s*18,t:.46,delay:.05})}}for(const a of heroisEm(casas))e('bt-sombra',a.rx??a.x,(a.ry??a.y)-18)}}},
- q_acougueiro:{usa:['qx-forge-sparks','qx-clash-sparks','qx-skid-dust','qx-dash-dust','qx-shine','ch-onda','mi-racha','po','bt-sangue'],
+ q_acougueiro:{usa:['qx-forge-sparks','qx-clash-sparks','qx-skid-dust','qx-dash-dust','qx-shine','ch-onda','mi-racha','mi-estouro','qx-landing-dust','po','bt-sangue'],
   // Dois puxões na corda; no segundo a corrente pega e a fumaça toma o chão em volta.
   motor:{aviso({m,h,se}){for(const [t,n] of [[.4,3],[.95,5],[1.35,4],[1.7,6]])puxao(m,t,n,se);chispa(m,{delay:1.1,se});chispa(m,{delay:1.55,se})},
    golpe({m,o,f,e}){e('ch-onda',m.x,m.y+4,{cor:'ambar'});chispa(m,{});for(let i=0;i<8;i++){const a=i/8*Math.PI*2;for(let k=0;k<3;k++)nevoa(o.x+Math.cos(a)*(k%2?26:50),o.y+8+Math.sin(a)*(k%2?16:34),FUMACA,{delay:k*1.15+(i%3)*.12,n:4,raio:12,t:1.75,alto:12,largo:24,sobe:16})}}},

@@ -313,13 +313,17 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   for(const [o,q] of [[1,'#0c0a12'],[0,cor]])for(const [a,b] of pontos){c.fillStyle=q;const X=Math.round((x+(dx*a*2-dy*b*1.4))/2)*2,Y=Math.round((y+(dy*a*2+dx*b*1.4))/2)*2;o?c.fillRect(X-2,Y-2,6,6):c.fillRect(X,Y,2,2)}
  }
  function guia(c){
-  if(!ativa())return;const L=camera.drawX,T=camera.drawY,W=viewport.width,H=viewport.height,quica=Math.round(Math.sin(worldTime*7)*3)
-  for(const q of metas()){
+  if(!ativa())return;setas(c,metas());const quica=Math.round(Math.sin(worldTime*7)*3)
+  if(M.k==='touro'&&!M.pausa){const o=corpoDe(M.alvo);if(o){const q=lugar(o);seta(c,q.x,q.y-58+quica,0,1,'#ff4a3a');if(o===p){c.font='16px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c0808';c.strokeText('NA MIRA',p.x,p.y-76+quica);c.fillStyle='#ffb09a';c.fillText('NA MIRA',p.x,p.y-76+quica)}}}
+ }
+ // Uma seta em cima de cada peça à vista e, para as que estão fora da tela, na borda, com a distância. Serve também a mecanicas-pesadelos.js.
+ function setas(c,l){
+  const L=camera.drawX,T=camera.drawY,W=viewport.width,H=viewport.height,quica=Math.round(Math.sin(worldTime*7)*3)
+  for(const q of l){
    if(q.x>L+20&&q.x<L+W-20&&q.y>T+20&&q.y<T+H-20){if(q.alto)seta(c,q.x,q.y-q.alto+quica+14,0,1,q.cor[1]);continue}
    const cx=L+W/2,cy=T+H*.52,a=Math.atan2(q.y-cy,q.x-cx),k=Math.min((W/2-34)/Math.max(.01,Math.abs(Math.cos(a))),(H*.36)/Math.max(.01,Math.abs(Math.sin(a)))),x=cx+Math.cos(a)*(k+quica),y=cy+Math.sin(a)*(k+quica)
    seta(c,x,y,Math.cos(a),Math.sin(a),q.cor[0]);const n=Math.round(Math.hypot(q.x-p.x,q.y-p.y)/32)+' casas';c.font='14px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#120e18';const tx=clamp(x-Math.cos(a)*30,L+34,L+W-34),ty=y-Math.sin(a)*22+4;c.strokeText(n,tx,ty);c.fillStyle='#fff4d8';c.fillText(n,tx,ty)
   }
-  if(M.k==='touro'&&!M.pausa){const o=corpoDe(M.alvo);if(o){const q=lugar(o);seta(c,q.x,q.y-58+quica,0,1,'#ff4a3a');if(o===p){c.font='16px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c0808';c.strokeText('NA MIRA',p.x,p.y-76+quica);c.fillStyle='#ffb09a';c.fillText('NA MIRA',p.x,p.y-76+quica)}}}
  }
 
  // ───── Faixa embaixo da barra do chefe: nome, o que fazer e quanto tempo falta (visual em interface.css) ─────
@@ -348,9 +352,15 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   poe(nome,R.nome);poe(diz,d[0]);poe(estado,d[1]);barra.firstChild.style.width=clamp01(d[2])*100+'%'
  }
 
+ // Fora da sala, a mesma faixa diz a mecânica dos chefes de pesadelo: [nome, o que fazer, estado, quanto da barra, classe] ou nada.
+ function pintaFora(d){
+  const v=$('view');if(v&&faixa.parentElement!==v)v.append(faixa);if(faixa.hidden===!!d){faixa.hidden=!d;document.body.classList.toggle('rp-com-mec',!!d)}
+  if(!d)return;const [nome,diz,barra,estado]=faixa.children;if(faixa.className!==d[4])faixa.className=d[4];poe(nome,d[0]);poe(diz,d[1]);poe(estado,d[2]);barra.firstChild.style.width=clamp01(d[3])*100+'%'
+ }
+
  // ───── A cada passo do jogo ─────
  const antes=update;update=function(dt){
-  antes(dt);if(!run)return
+  antes(dt);if(!run){pintaFora(window.RPRupMec?.dizeres());return}
   if(fins.length){const ja=fins.filter(f=>worldTime>=f.ate);if(ja.length){for(const f of ja){some(f.m);if(f.m.id==='w_harpy')harpias.delete(f.m.num)}fins.splice(0,fins.length,...fins.filter(f=>worldTime<f.ate))}}
   if(ativa()&&M.k==='almas'&&!p.dead)for(const e of M.o){
    if(e.a!==undefined||agora()<e.t||toques.has(e.i)&&worldTime-toques.get(e.i)<1.4)continue;const [x,y]=ondeAlma(e)
@@ -363,5 +373,5 @@ const RPMecanicas=window.RPMecanicas=(()=>{
 
  function limpaPecas(){for(const m of todas())some(m);for(const f of fins)some(f.m);ovos.clear();harpias.clear();toques.clear();pecas.length=fins.length=0;vez='';visto=null;dor=0}
  function limpa(){limpaPecas();M=null;run=null;meu=false;faixa.hidden=true;document.body.classList.remove('rp-com-mec')}
- return {elos,segura,ocupado,recebe,pacote,hit,bicho,objetos,limpa,chao,guia,deCostas,como:id=>REGRA[id],estado:()=>({M,meu,ovos,harpias,toques,pecas}),CFG}
+ return {elos,anel,miolo,setas,segura,ocupado,recebe,pacote,hit,bicho,objetos,limpa,chao,guia,deCostas,como:id=>REGRA[id],estado:()=>({M,meu,ovos,harpias,toques,pecas}),CFG}
 })()
