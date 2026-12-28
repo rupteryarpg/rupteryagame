@@ -78,7 +78,7 @@
     "abrir": ["Nesse mundo é sempre noite, e as duas luas não se põem.", "A Astrônoma entrou para olhar de perto e não saiu mais. Leve poções."],
     "preso": ["Contei as estrelas deste céu, e nenhuma é das nossas. Obrigada por me tirar daqui!", "Quando as luas se cruzarem, corra para onde uma cobre a outra. É o único lugar seguro."],
     "fim": ["A Astrônoma desenhou o céu inteiro daquele lugar.", "Hoje só há uma lua no nosso. Assim está melhor."]}},
-  {"id": "q050", "nivel": 50, "regiao": 4, "pronta": true, "nome": "Asas sobre a Cidade",
+  {"id": "q050", "nivel": 50, "regiao": 4, "pronta": true, "party": true, "nome": "Asas sobre a Cidade",
    "resumo": "O Grifo Real fez ninho perto de uma ruptura. Ele ataca quem chega perto.",
    "passos": [{"t": "juntar", "de": "w_watcher", "item": "seda-da-penumbra", "n": 6}, {"t": "chefe", "chefe": "w_gryphon", "nomeChefe": "Grifo Real"}, {"t": "falar"}],
    "falas": {

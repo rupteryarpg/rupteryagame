@@ -279,13 +279,23 @@ function regiao(){
     return !window.RPNivel?.trancada(k) && worldTime >= (p.cd[k] || 0) && p.mp >= CUSTO[k];
   }
 
+  // Clériga: Prece e Milagre saem pela vida de quem ela escolheu curar, com ou sem monstro ao alcance (clerig-fx.js → foco, pede). Antes só contava a vida dela.
+  // Depois de uma cura espera 1,2 s: a vida nova do aliado leva um instante para chegar aqui, e sem isso as duas curas sairiam juntas.
+  function curarParty() {
+    if (p.id !== "clerig" || p.step || worldTime < F.proxSkill || worldTime < (F.proxCura || 0) || Frontier.sheltered(p)) return;
+    for (const k of RPClerig.pede(vizinhos(p, 2) >= 4)) {
+      if (window.RPNivel?.trancada(k) || worldTime < (p.cd[k] || 0) || p.mp < custoMana(k, RPCombat.book.clerig[k].cost)) continue;
+      F.proxSkill = worldTime + 0.48; F.proxCura = worldTime + 1.2; skill(k); return;
+    }
+  }
+
   // usa as habilidades do mesmo jeito que as teclas Q, E e R
   function usarHabilidades(m){if(Frontier.sheltered(p))return;
  if(p&&window.RPCombat?.custom(p.id)&&m&&!m.dead){
   if(worldTime<F.proxSkill||!RPCombat.clear(p,m))return;
   const id=p.id,d=tileDistance(p,m),many=vizinhos(m,2)>=2;
   const forte=m.hp>baseDamage()*6,fugir=d<=1&&m.aggro&&p.hp<p.maxhp*.55;
-  const options={monk:[['r',d<=1],['f',d<=3&&(forte||many)],['q',d<=3]],mage:[['e',fugir],['f',d<=7&&(vizinhos(m,3)>=2||forte)],['r',d<=7&&(many||forte)],['q',d<=7]],pyro:[['f',d<=7&&(many||forte)],['e',d<=7&&(many||forte)],['r',d<=5&&(vizinhos(p,5)>=2||forte)],['q',d<=7]],clerig:[['f',p.hp<p.maxhp*(vizinhos(p,2)>=4?.6:.42)],['e',p.hp<p.maxhp*.7],['r',d<=2&&vizinhos(p,2)>=2],['q',d<=7]],glad:[['r',d>1&&d<=4],['e',many&&d<=4],['f',many&&d<=2],['q',d===1]],cent:[['e',many&&d<=4],['f',many&&d<=4],['r',d===1&&p.hp<p.maxhp*.6],['q',d===1]],arch:[['e',many&&d<=7],['f',many&&d<=7],['r',many&&d<=6],['q',d<=7]],dwarf:[['r',p.hp<p.maxhp*.7||vizinhos(p,1)>=4],['f',vizinhos(p,3)>=3],['e',d>1&&d<=5],['q',d<=1]],sam:[['f',many&&d<=3],['r',many&&d<=5],['q',d<=2]]};
+  const options={monk:[['r',d<=1],['f',d<=3&&(forte||many)],['q',d<=3]],mage:[['e',fugir],['f',d<=7&&(vizinhos(m,3)>=2||forte)],['r',d<=7&&(many||forte)],['q',d<=7]],pyro:[['f',d<=7&&(many||forte)],['e',d<=7&&(many||forte)],['r',d<=5&&(vizinhos(p,5)>=2||forte)],['q',d<=7]],clerig:[['r',d<=2&&vizinhos(p,2)>=2],['q',d<=7]],glad:[['r',d>1&&d<=4],['e',many&&d<=4],['f',many&&d<=2],['q',d===1]],cent:[['e',many&&d<=4],['f',many&&d<=4],['r',d===1&&p.hp<p.maxhp*.6],['q',d===1]],arch:[['e',many&&d<=7],['f',many&&d<=7],['r',many&&d<=6],['q',d<=7]],dwarf:[['r',p.hp<p.maxhp*.7||vizinhos(p,1)>=4],['f',vizinhos(p,3)>=3],['e',d>1&&d<=5],['q',d<=1]],sam:[['f',many&&d<=3],['r',many&&d<=5],['q',d<=2]]};
   for(const [key,use] of options[id]){const s=RPCombat.book[id][key];if(use&&!window.RPNivel?.trancada(key)&&p.mp>=custoMana(key,s.cost)&&worldTime>=(p.cd[key]||0)){F.proxSkill=worldTime+.48;skill(key);break}}
   return
  }
@@ -392,7 +402,7 @@ function regiao(){
       if(!marcado&&!aperto&&atira(atras))return;
       if(perto<=folga||marcado){
         const fuga=Tatica.fugir({p,passo,atras:(colados.length?colados:atras).map(visao),dormindo,ultimo:F.ultimoPasso});
-        if((!fuga||fuga.folga<.6)&&perto<=1&&pronta('e')&&worldTime>=F.proxSkill){target=colados.find(m=>tileDistance(p,m)<=1)||target;F.proxSkill=worldTime+.5;skill('e')}
+        if((!fuga||fuga.folga<.6)&&perto<=1&&p.id!=='clerig'&&pronta('e')&&worldTime>=F.proxSkill){target=colados.find(m=>tileDistance(p,m)<=1)||target;F.proxSkill=worldTime+.5;skill('e')}
         else if(fuga)andar(fuga.dir)
       }
       if(p.step||perto<=folga||atras.some(m=>tileDistance(p,m)<=alcance&&Frontier.sight(p,m)))return;
@@ -521,6 +531,7 @@ function regiao(){
       log("Auto farm: novo ponto de caça.", "good");
     }
 
+    curarParty();
     if (seguirLider()) return;
 
     // Vida baixa e ninguém em cima: espera a poção curar antes de chamar mais monstro (a cura leva segundos).
@@ -677,6 +688,16 @@ function regiao(){
       b.title={perto:'Bate no monstro mais perto',fraco:'Bate no monstro com menos vida',forte:'Bate no monstro com mais vida',longe:'Bate primeiro em quem ataca de longe',dano:'Bate primeiro em quem sofre mais com o seu golpe'}[k];
       b.onclick=()=>{escolher({alvo:k});pintarAlvo()};return b}))
   }
+  // Clériga: quem recebe a cura. A mesma escolha do painel da party (party-ui.js).
+  const curaEl=document.createElement('div');curaEl.className='al';curaEl.id='rp-farm-cura';
+  const curaTit=document.createElement('h5');curaTit.textContent='Quem curar';
+  const curaNota=document.createElement('small');curaNota.className='pc-nota';curaNota.textContent='O escolhido vem primeiro. Quem estiver quase caindo passa na frente.';
+  alvoEl.after(curaTit,curaEl,curaNota);
+  function pintarCura(){
+    const ela=p.id==='clerig';for(const e of [curaTit,curaEl,curaNota])e.style.display=ela?'':'none';if(!ela)return;
+    const l=RPClerig.opcoes(),k=JSON.stringify([RPClerig.escolha(),l]);if(curaEl.dataset.k===k)return;curaEl.dataset.k=k;
+    curaEl.replaceChildren(...l.map(([id,nome,nick])=>{const b=document.createElement('button');b.type='button';b.textContent=nome;b.translate=!nick;b.setAttribute('aria-pressed',String(id===RPClerig.escolha()));b.onclick=()=>{RPClerig.escolher(id);pintarCura()};return b}))
+  }
   // Poções: para vida e mana, a % que dispara e o tamanho.
   const pocoesEl=document.createElement('div');pocoesEl.className='pc';janela.append(pocoesEl);
   function pintarPocoes(){
@@ -709,7 +730,7 @@ function regiao(){
     if(!p)return;const e=estilo();
     setTxt(btnEstilo,'Farm: '+e.nome+(e.tipo==='kite'||e.tipo==='box'?' '+e.juntar:'')+' (Y)');
     if(janela.hidden)return;
-    pintarPocoes();pintarAlvo();
+    pintarPocoes();pintarAlvo();pintarCura();
     const chave=p.id+e.tipo;if(opcoesEl.dataset.k!==chave){opcoesEl.dataset.k=chave;opcoesEl.replaceChildren(...Object.entries(e.opcoes).map(([tipo,[nome,texto]])=>{
       const b=document.createElement('button'),t=document.createElement('strong'),d=document.createElement('small');b.type='button';t.textContent=nome;d.textContent=texto;b.append(t,d);
       b.setAttribute('aria-pressed',String(tipo===e.tipo));b.onclick=()=>{escolher({tipo});pintarEstilo()};return b}))}

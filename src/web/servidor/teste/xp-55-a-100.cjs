@@ -1,9 +1,9 @@
 // xp-55-a-100.sql: a curva nova, a mesma no jogo e no servidor; ninguém perde nível nem vê a barra andar; e a volta. Num banco local.
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{criar,ULTIMOS}=require('./banco.cjs'),P='rp_pixel_private.',ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
-const jogo=ler('../game.js'),xpDoNivel=new Function(jogo.match(/function xpDoNivel\(n\)\{[^\n]+\}/)[0].replace(/function needXP[\s\S]*/,'')+';return xpDoNivel')(),velha=n=>50*n*n-150*n+200
+const jogo=ler('../game.js'),xpDoNivel=new Function('window',jogo.match(/function xpDoNivel\(n\)\{[^\n]+\}/)[0]+';return xpDoNivel')({}),velha=n=>50*n*n-150*n+200
 ;(async()=>{
- const b=await criar({ordem:ULTIMOS.filter(s=>s!=='xp-55-a-100')}),um=async(q,v)=>(await b.sql(q,v))[0],sql=ler('xp-55-a-100.sql'),volta=ler('desfazer-xp-55-a-100.sql')
+ const b=await criar({ordem:ULTIMOS.filter(s=>s!=='xp-55-a-100'&&s!=='xp-do-55')}),um=async(q,v)=>(await b.sql(q,v))[0],sql=ler('xp-55-a-100.sql'),volta=ler('desfazer-xp-55-a-100.sql')
  const NIVEIS=[1,30,54,55,56,60,61,75,99,100,101,105,111,112,150,200],PARTES=[0,.001,.37,.5,.999],contas=[]
  for(const n of NIVEIS){const u=await b.usuario();await u.jogo('join',{class_id:'glad',nick:'Barra '+n});contas.push(u)
   await b.sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters}',$2::jsonb),rev=rev+1 where user_id=$1`,[u.id,JSON.stringify(Object.fromEntries(['glad','arch','mage','monk','pyro'].map((c,i)=>[c,{level:n,xp:Math.floor(velha(n)*PARTES[i]),gold:7}])))])}

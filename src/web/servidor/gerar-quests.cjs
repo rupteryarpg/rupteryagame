@@ -13,7 +13,7 @@ function confere(){
 function regras(){
  confere()
  const lista={},mapas={}
- for(const q of G.lista)lista[q.id]={nivel:q.nivel,pronta:!!q.pronta,passos:q.passos.map(p=>({t:p.t,...(p.alvos?{alvos:p.alvos}:{}),...(p.mapa?{mapa:p.mapa}:{}),...(p.preso?{preso:true}:{}),...(p.chefe?{chefe:p.chefe}:{}),...(p.item?{item:p.item,n:p.n}:{}),...(p.dungeon?{dungeon:p.dungeon,premier:p.premier}:{})}))}
+ for(const q of G.lista)lista[q.id]={nivel:q.nivel,pronta:!!q.pronta,...(q.party?{party:true}:{}),passos:q.passos.map(p=>({t:p.t,...(p.alvos?{alvos:p.alvos}:{}),...(p.mapa?{mapa:p.mapa}:{}),...(p.preso?{preso:true}:{}),...(p.chefe?{chefe:p.chefe}:{}),...(p.item?{item:p.item,n:p.n}:{}),...(p.dungeon?{dungeon:p.dungeon,premier:p.premier}:{})}))}
  for(const [id,m] of Object.entries(G.mapas))mapas[id]={quest:m.quest,min:m.min,...(m.preso?{preso:[m.preso.x,m.preso.y,m.preso.n]}:{}),monstros:m.monstros}
  return {versao:G.versao,maximo:G.maximo,npc:[G.npc.x,21],lista,mapas}
 }

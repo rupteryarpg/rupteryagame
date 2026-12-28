@@ -191,10 +191,10 @@ function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=paraCi
 function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.batalhaEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));if(window.RPPets&&!(val=RPPets.recebe(val,m))||window.RPPassivas&&!(val=RPPassivas.recebe(val)))return;p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0&&(window.RPPets?.salva(m)||window.RPPassivas?.salva()))return;if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 // Dano que é parte da vida do herói (mecânica de chefe): sem defesa nem resistência no meio, que rpg-system.js acrescenta depois.
 const danoDireto=damagePlayer;
-// XP para passar do nível atual ao próximo: a curva do Tibia (50·n² − 150·n + 200). Igual a proximo_nivel no servidor.
-// XP para o próximo nível: a conta do Tibia. Do 55 ao 100 pede de 5% a 25% a mais; do 101 ao 111 fica no custo do 100, até a conta normal alcançar.
-// Igual a proximo_nivel no servidor (servidor/xp-55-a-100.sql).
-function xpDoNivel(n){const b=50*n*n-150*n+200;return n>=55&&n<=100?Math.floor((b*(945+4*(n-55))+450)/900):n>100&&n<112?606500:b}
+// XP para o próximo nível: a conta do Tibia (50·n² − 150·n + 200). Do 55 ao 100 pede de 5% a 25% a mais; do 101 ao 111 fica no custo do 100, até a conta
+// normal alcançar. E do 55 em diante tudo isso vezes o número que o servidor manda (calibragem.json → xp.vezes; sem ele, uma vez).
+// Igual a proximo_nivel no servidor (servidor/xp-do-55.sql).
+function xpDoNivel(n){const b=50*n*n-150*n+200;return (n>=55&&n<=100?Math.floor((b*(945+4*(n-55))+450)/900):n>100&&n<112?606500:b)*(n>=55?window.RPCalibragem?.vezes()||1:1)}
 function needXP(){return xpDoNivel(p.level)}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
 function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m,kind)||p.id==='arch'&&window.RPArte&&(face(p,m.x-p.x,m.y-p.y),RPArte.arch.boca(p))||(p.id==='mage'||p.id==='pyro')&&window.RPArte?.arma&&(face(p,m.x-p.x,m.y-p.y),RPArte.arma(p,m))||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}

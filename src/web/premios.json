@@ -3,6 +3,19 @@
  "venda":5,
  "classes":{"guerreiro":["glad","cent","arch","sam","viking","dwarf","hammer","pal","lance","monk"],"mago":["mage","pyro","clerig"],"todos":["glad","cent","arch","sam","viking","dwarf","hammer","pal","lance","monk","mage","pyro","clerig"]},
  "conjuntos":{"colosso-partido":"Colosso Partido","cidade-de-pedra":"Cidade de Pedra","joias-de-asterio":"Labirinto de Astério","leviata-palido":"Leviatã Pálido","mar-sem-fundo":"Mar sem Fundo","guarda-do-grifo":"Guarda do Grifo","pena-do-grifo":"Pena do Grifo"},
+ "ganhos":{
+  "q001":{"xp":200,"ouro":150,"pocoes":[["pocao-de-vida",30],["pocao-de-mana",10]]},
+  "q005":{"xp":700,"ouro":300,"pocoes":[["pocao-de-vida",30],["pocao-de-mana",15]]},
+  "q010":{"xp":1900,"ouro":500,"pocoes":[["pocao-de-vida",40],["pocao-de-mana",20]]},
+  "q015":{"xp":4600,"ouro":750,"pocoes":[["pocao-de-vida",40],["pocao-de-mana",25]]},
+  "q020":{"xp":8600,"ouro":1000,"pocoes":[["pocao-de-vida",50],["pocao-de-mana",30]]},
+  "q025":{"xp":13800,"ouro":1250,"pocoes":[["pocao-de-vida-media",20],["pocao-de-mana-media",20]]},
+  "q030":{"xp":20000,"ouro":1500,"pocoes":[["pocao-de-vida-media",20],["pocao-de-mana-media",20]]},
+  "q035":{"xp":28000,"ouro":1750,"pocoes":[["pocao-de-vida-media",20],["pocao-de-mana-media",20]]},
+  "q040":{"xp":37000,"ouro":2000,"pocoes":[["pocao-de-vida-grande",15],["pocao-de-mana-grande",15]]},
+  "q045":{"xp":47000,"ouro":2250,"pocoes":[["pocao-de-vida-grande",15],["pocao-de-mana-grande",15]]},
+  "q050":{"xp":59000,"ouro":2500,"pocoes":[["pocao-de-vida-grande",20],["pocao-de-mana-grande",20]]}
+ },
  "quests":{
   "q001":{"nivel":1,"leva":[["ferro-ritual",5]]},
   "q005":{"nivel":5,"leva":[["ferro-ritual",5],["selo-comum",2]]},

@@ -64,7 +64,7 @@ function cue(o,c,now){
  if(lugar)o.mira={x:lugar.x,y:lugar.y,ate:now+520};
  RPFull.notePeer?.(seen);
  // tracked: o que acompanha o corpo segue o aliado. x e y são sempre os de agora.
- window.RPClassFX?.cast(g.k,{id:o.class_id,appearance:o.outfit,ref:o,tracked:o,get x(){return o.rx},get y(){return o.ry},flip,facing:dir,mira:g.mira||null,de:g.de||null},m)
+ window.RPClassFX?.cast(g.k,{id:o.class_id,appearance:o.outfit,ref:o,tracked:o,get x(){return o.rx},get y(){return o.ry},flip,facing:dir,mira:g.mira||null,de:g.de||null,cura:g.cura||null},m)
 }
 
 // Banco: a produção só atende os endereços oficiais do jogo (banco.json → producao.hosts). Prévias da Vercel, o
@@ -690,12 +690,15 @@ function drawPeer({v,now}){
 const oldRender=render;render=function(){
  oldRender();if(!online||!p||!peers.size)return;
  ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);ctx.textAlign='center';ctx.font='12px Jersey,monospace';
+ const escolhido=p.id==='clerig'?window.RPClerig?.escolha():null;
  for(const v of peers.values()){
   if(!inView(v.rx-48,v.ry-80,96,100))continue;
   const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),sobe=barraHeroi(v.class_id,v.outfit)-47,gvg=window.RPGvg?.active()&&v.lado,color=gvg?(v.lado===RPGvg.lado()?PARTY_NAME:'#ff8a7a'):ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
   ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.cru=true;ctx.strokeText(v.nick,x,y-51-sobe);ctx.fillStyle=color;ctx.fillText(v.nick,x,y-51-sobe);ctx.cru=false;
   window.rpTagGuilda?.(ctx,v.guilda,v.cargo,x,y-62-sobe);ctx.font='12px Jersey,monospace';
   ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47-sobe,36,5);const vida=ally?(vidaViva(v)??partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46-sobe,34*Math.max(0,Math.min(100,vida))/100,3);
+  // Clériga: a cruz ao lado da vida marca quem ela escolheu curar.
+  if(ally&&escolhido===v.id){ctx.fillStyle='#141917';ctx.fillRect(x-29,y-49-sobe,9,9);ctx.fillStyle='#a5f28f';ctx.fillRect(x-26,y-48-sobe,3,7);ctx.fillRect(x-28,y-46-sobe,7,3)}
  }
  ctx.restore()
 };
@@ -816,7 +819,7 @@ Object.assign(window.RPWorld,{
  // Para luta-junta.js: os jogadores por perto, os monstros pelo número, o relógio do servidor e o pedido adiantado.
  pares:()=>[...peers.values()],par:id=>peers.get(id),monstro:i=>lookup.get(i),monstroDe:monstroDoGolpe,relogio:serverNow,eu:()=>self?.id||session?.user?.id,daParty:isPartyMember,adianta,cobra,
  // O golpe também vai pelo canal ao vivo da party (ao-vivo.js), que chega antes; tem: este jogador está falando pelo canal.
- canal:(...x)=>Vivo.lance(...x),canalPet:(id,agiu)=>Vivo.pet(id,agiu),noCanal:v=>Vivo.tem(v),
+ canal:(...x)=>Vivo.lance(...x),canalPet:(id,agiu)=>Vivo.pet(id,agiu),canalCura:n=>Vivo.cura(n),noCanal:v=>Vivo.tem(v),
  updateMode,viajaCom,pvp:()=>!!self?.pvp,alvoPvp:()=>{const v=rivalPvp();return v?{id:alvoPvp,x:v.rx,y:v.ry,nick:v.nick}:null},risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,
  // Membros da party, menos eu. Quem está perto usa a posição ao vivo; os outros, a do último status.

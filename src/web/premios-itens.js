@@ -26,6 +26,8 @@ const RPPremios=window.RPPremios=(()=>{
  // O que um herói recebe por uma quest: [{id, n}], na ordem em que aparece. Pet: só o aviso, o servidor sorteia.
  const de=(q,ch)=>{const x=G.quests[q];return x?[...Object.entries(x.itens||{}).filter(([,i])=>classesDe(i).includes(ch)).map(([id])=>({id,n:1})),...(x.leva||[]).map(([id,n])=>({id,n}))]:[]}
  // As quests que dão este item, para a wiki.
- const onde=id=>Object.entries(G.quests).filter(([,x])=>x.itens?.[id]||x.leva?.some(l=>l[0]===id)).map(([q])=>q)
- return {G,entradas,de,onde,cor:r=>cores[r]||cores[0],quest:id=>porItem[String(id).split('~')[0]]||null,pets:q=>G.quests[q]?.pets||[]}
+ const onde=id=>Object.entries(G.quests).filter(([q,x])=>x.itens?.[id]||x.leva?.some(l=>l[0]===id)||G.ganhos[q]?.pocoes.some(l=>l[0]===id)).map(([q])=>q)
+ // XP, ouro e poções, que vêm a mais em toda quest: {xp, ouro, pocoes: [[id, quantas]]}. Quem paga é servidor/quests-ganhos.sql.
+ const ganhos=q=>G.ganhos[q]||null
+ return {G,entradas,de,onde,ganhos,cor:r=>cores[r]||cores[0],quest:id=>porItem[String(id).split('~')[0]]||null,pets:q=>G.quests[q]?.pets||[]}
 })();
