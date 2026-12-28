@@ -50,7 +50,7 @@ function semComentarios(js) {
   return out + js.slice(pos)
 }
 
-module.exports = ({ template, parts, soundBank, read, idioma }) => {
+module.exports = ({ template, parts, soundBank, read, inclui, idioma }) => {
   const out = path.join('dist', FOLDER)
   fs.mkdirSync(out, { recursive: true })
   const stats = {}
@@ -90,7 +90,7 @@ module.exports = ({ template, parts, soundBank, read, idioma }) => {
   })
   html = html.replace(/<script ([^>]*)>__RUPTERYA_BLOCK_(\d+)__<\/script>/g, (_, attributes, id) => {
     const n = Number(id)
-    const text = n === 21 ? '\nwindow.RP_BANK=' + soundBank(publish) + ';\n' + read('audio.js') + '\n' : parts[n]
+    const text = n === 21 ? '\nwindow.RP_BANK=' + soundBank(publish) + ';\n' + inclui('audio.js') + '\n' : parts[n]
     const name = (/data-src="([a-z0-9-]+)\.js"/.exec(attributes)?.[1] || ({ 3: 'jogo', 16: 'protecao', 18: 'viking' })[n]).replace(/^$/, 'parte')
     return '<script defer src="' + code(name, text) + '"></script>'
   })

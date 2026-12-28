@@ -22,6 +22,7 @@ for (const file of files) {
   const pattern = file.endsWith('.css') ? /url\(["']?([a-z0-9-]*\.?[a-f0-9]{12}\.[a-z0-9]+)["']?\)/g : /["'(]a\/((?:[a-z0-9-]+\.)?[a-f0-9]{12}\.[a-z0-9]+)/g
   for (const [, name] of text.matchAll(pattern)) { assert(known.has(name), file + ' → ' + name); links++ }
   assert(!/base64,[A-Za-z0-9+/=]{2000}/.test(text), 'Imagem ou som embutido em ' + file)
+  assert(!/^\s*\/\/ @include /m.test(text), 'Arquivo que devia entrar ficou de fora em ' + file) // 28/12/2026: o site saiu sem som-pesadelos.js e o jogo ficou mudo
 }
 // O forno dos efeitos (efeitos-forno) não conta: roda num Worker e é baixado depois que a página abre.
 const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-forno')).reduce((n, f) => n + fs.statSync(path.join('dist/a', f)).size, 0)
