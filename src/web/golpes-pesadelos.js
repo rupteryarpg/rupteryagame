@@ -1,5 +1,5 @@
 // ───────────── Os três assassinos das rupturas de pesadelo ─────────────
-// Arte, nomes e ideia de cada habilidade são do dono (pacote de 26/12/2026); a cena de cada uma fica em efeitos-pesadelos.js. Este trecho entra em chefes-golpes.js.
+// Arte, nomes e ideia de cada habilidade são do dono (Rupterya-Nightmare); a cena de cada uma fica em efeitos-pesadelos.js. Este trecho entra em chefes-golpes.js.
 //  some   [de, até]: segundos em que o chefe não aparece · vira, no `viaja`: para que lado ele olha quando chega · emenda: [golpe que sai em seguida, quantas vezes]
 //  passagem: golpe que só sai emendado, nunca na vez dele · calmo: só acima de metade da vida (o par dele, com furia, entra abaixo)
 //  nas fases: sangra: quem levou fica sangrando · dorme: quem levou dorme (males.js) · motor: por quantos segundos a serra fica ligada
@@ -10,8 +10,18 @@ const quadros=(g,pose,l)=>{const q=RAW[g.m.id].anims[pose].q;return l.map(([t,n]
 const marcha=(g,n)=>{const l=[],fila=[...g.alvos];let q=g.o,ux=g.s,uy=0;for(let i=0;i<n;i++){while(fila.length>1&&Math.max(Math.abs(fila[0].gx-q.gx),Math.abs(fila[0].gy-q.gy))<1)fila.shift();const a=fila[0],dx=a.gx-q.gx,dy=a.gy-q.gy;if(dx||dy){ux=clamp(dx,-2,2);uy=clamp(dy,-2,2)}else if(!Math.abs(ux)){ux=2*g.s;uy=0}
  q=cabe(g,[soma(q,ux,uy),soma(q,ux,0),soma(q,Math.sign(ux),0),soma(q,0,uy),q]);if(q===g.o&&l.length)q=l[l.length-1];l.push(q)}return l};
 const passos=(g,T,D)=>marcha(g,T.length).map((q,i)=>({t:T[i],de:i?Math.max(0,T[i]-1):0,onda:'p'+(i>>1),fator:1.05,centro:q,passo:i,casas:bola(g,q,1.65),dur:D[i]}));
-// O ciclo do andar tem 36 quadros e dois passos: um pé por pisada.
-const andar=(g,f)=>{const N=[[0,0]];f.forEach((v,i)=>{const a=i%2?18:0,b=i%2?34:18;N.push([v.t-v.dur,a],[v.t,b])});return quadros(g,'walk',N.filter(([t],i)=>!i||t>N[i-1][0]))};
+// Passos implacáveis. A marcha ferida repete o primeiro ciclo. O corte ascendente
+// coincide com o último passo, sem acrescentar dano ou mover a área do golpe.
+const andar=(g,f)=>{
+ const T=f.at(-1).t, N=[[0,0],[f[0].t-f[0].dur,8]]
+ for(let i=0;i<f.length-1;i++){
+  const falta=f.length-1-i
+  N.push([f[i].t,falta===1?36:falta%2?21:28])
+  if(falta===4)N.push([f[i].t+.001,8])
+ }
+ N.push([T-.12,42],[T,46],[T+.12,49],[T+.36,55],[T+.52,66])
+ return quadros(g,'attack4',N)
+}
 // Onde ele reaparece: do outro lado de cada alvo, um por vez (até três), sempre virado para ele.
 const sombras=g=>g.alvos.slice(0,3).map((a,i)=>{const s=i%2?-g.s:g.s,q=cabe(g,[soma(a,2*s,0),soma(a,s,0),soma(a,-2*s,0),a]);return {q,s:Math.sign(a.gx-q.gx)||-s}});
 const tSombra=i=>1.9+i*.85;
@@ -28,24 +38,24 @@ const correndo=(g,ini)=>zigue(g,4).slice(1).map((q,i)=>({t:ini+i*PERNA,dur:PERNA
 // 32 quadros de passada, em volta e meia por perna.
 const passada=(g,ini,antes)=>{const N=[...antes];for(let i=0;i<4;i++)N.push([ini+i*PERNA+.001,48],[ini+(i+1)*PERNA,79]);return quadros(g,'attack4',N)};
 Object.assign(GOLPES,{
- // ── Carrasco do Lago: não para de andar, desce o facão e some na névoa para voltar atrás de alguém.
- marcha:{calmo:true,dica:'Ele não para! Saia do caminho dos passos!',pose:'walk',gesto:andar,fases:g=>passos(g,[1.05,1.6,2.1,2.55],[.5,.5,.46,.42]),viaja:g=>GOLPES.marcha.fases(g).map(f=>({t:f.t-f.dur,dur:f.dur,ate:f.centro}))},
- marchaferida:{furia:true,dica:'Ferido, ele anda mais rápido! Saia do caminho!',pose:'walk',gesto:andar,fases:g=>passos(g,[.95,1.33,1.68,2,2.3,2.58],[.38,.36,.33,.3,.28,.26]),viaja:g=>GOLPES.marchaferida.fases(g).map(f=>({t:f.t-f.dur,dur:f.dur,ate:f.centro}))},
- execucao:{dica:'Saia da frente do facão! O corte faz sangrar!',pose:'attack2',gesto:g=>quadros(g,'attack2',[[0,0],[.3,8],[.75,18],[1.32,34],[1.6,40],[2.1,52],[2.7,73]]),
+ // ── Algoz do Lago: não para de andar, desce o facão e some na névoa para voltar atrás de alguém.
+ marcha:{calmo:true,dica:'Ele não para! Saia do caminho dos passos!',pose:'attack4',gesto:andar,fases:g=>passos(g,[1.05,1.6,2.1,2.55],[.5,.5,.46,.42]),viaja:g=>GOLPES.marcha.fases(g).map(f=>({t:f.t-f.dur,dur:f.dur,ate:f.centro}))},
+ marchaferida:{furia:true,dica:'Ferido, ele anda mais rápido! Saia do caminho!',pose:'attack4',gesto:andar,fases:g=>passos(g,[.95,1.33,1.68,2,2.3,2.58],[.38,.36,.33,.3,.28,.26]),viaja:g=>GOLPES.marchaferida.fases(g).map(f=>({t:f.t-f.dur,dur:f.dur,ate:f.centro}))},
+ execucao:{dica:'Saia da frente do facão! O corte faz sangrar!',pose:'attack2',gesto:g=>quadros(g,'attack2',[[0,0],[.3,8],[.75,16],[1.32,31],[1.52,36],[1.6,38],[2.1,48],[2.7,62]]),
   fases:g=>[{t:1.6,fator:1.6,sangra:true,casas:g.casas(6,5,(x,y)=>x*g.s>=0&&longe(x,y)<=5.4&&Math.abs(y)<=x*g.s*.62+1)}]},
- presenca:{dica:'Ele some e volta atrás de você! Saia da marca!',pose:'attack3',gesto:(g,f)=>quadros(g,'attack3',[[0,0],[.5,12],...f.flatMap(({t})=>[[t-.6,46],[t-.22,55],[t,60],[t+.16,64]]),[f.at(-1).t+.6,78],[f.at(-1).t+.9,89]]),
+ presenca:{dica:'Ele some e volta atrás de você! Saia da marca!',pose:'attack3',gesto:(g,f)=>quadros(g,'attack3',[[0,0],[.5,11],...f.flatMap(({t})=>[[t-.6,20],[t-.22,26],[t,31],[t+.08,34],[t+.16,40]]),[f.at(-1).t+.6,49],[f.at(-1).t+.9,60]]),
   fases:g=>sombras(g).map(({q,s},i)=>({t:tSombra(i),de:i?tSombra(i)-1:.55,fator:1.35,centro:q,rumo:s,casas:g.casas(4,4,(x,y)=>longe(x,y)<=3.7&&x*s>=-.1,q)})),
   some:g=>sombras(g).map((_,i)=>i?[tSombra(i-1)+.16,tSombra(i)-.4]:[.5,1.1]),
   viaja:g=>sombras(g).map(({q,s},i)=>({t:i?tSombra(i)-.52:.78,dur:.03,ate:q,vira:s}))},
- // ── Tecelão de Sonhos: três rasgos seguidos, o sono nas marcas e as duas cópias que cercam.
+ // ── Pesadelo: três rasgos seguidos, o sono nas marcas e as duas cópias que cercam.
  garras:{dica:'Três cortes: para trás, fora da diagonal, para o lado!',pose:'attack3',gesto:g=>quadros(g,'attack3',[[0,0],[.75,12],[1.1,19],[1.4,26],[1.75,32],[2.15,41],[2.45,47],[2.8,56],[3.2,74]]),
   fases:g=>{const k=g.par?1:-1,l=g.alvos.slice(0,3);return [{t:1.1,fator:1,corte:0,centro:g.o,casas:g.casas(4,4,(x,y)=>x*g.s>=-.1&&longe(x,y)<=3.7)},{t:1.75,de:.7,fator:1,corte:1,k,centro:g.at,casas:g.casas(5,5,(x,y)=>Math.abs(x-k*y)<=1&&longe(x,y)<=5.2,g.at)},{t:2.45,de:1.35,fator:1.25,corte:2,colunas:l,centro:g.at,casas:unicas(l.flatMap(q=>g.casas(1,7,()=>true,q)))}]},
   viaja:g=>({t:1.38,dur:.3,ate:perto(g,g.at)})},
  sono:{dica:'Saia das marcas! Quem ficar dorme!',pose:'attack2',gesto:g=>quadros(g,'attack2',[[0,0],[.5,11],[.9,20],[1.6,38],[1.85,44],[2.3,55],[2.9,85]]),
   fases:g=>{const l=marcas(g);return [{t:1.85,fator:.55,dorme:true,marcas:l,alvos:l,casas:unicas(l.flatMap(q=>bola(g,q,1.65)))}]}},
- pesadelo:{dica:'Uma cópia de cada lado! Corra para a que já atacou!',pose:'attack4',gesto:g=>quadros(g,'attack4',[[0,0],[.75,18],[2.05,48],[2.7,62],[3.1,75],[3.6,97]]),
+ pesadelo:{dica:'Uma cópia de cada lado! Corra para a que já atacou!',pose:'attack4',gesto:g=>quadros(g,'attack4',[[0,0],[.75,18],[2.05,49],[2.75,62],[3.1,75],[3.6,97]]),
   fases:g=>{const l=copias(g);return [{t:2.05,de:.55,onda:'a',fator:1.15,vez:0,copias:l.map(v=>v[0]),alvos:l.map(v=>v[0].q),casas:unicas(l.flatMap(([{q,s}])=>g.casas(6,1,x=>x*s>=0&&x*s<=5,q)))},{t:2.75,de:1.5,onda:'b',fator:1.15,vez:1,copias:l.map(v=>v[1]),alvos:l.map(v=>v[1].q),casas:unicas(l.flatMap(([,{q,s}])=>g.casas(4,4,(x,y)=>x*s>=-.1&&longe(x,y)<=3.9,q)))}]}},
- // ── Açougueiro da Ruptura: liga o motor, arranca pelo corredor e caça em zigue-zague até alguém o atordoar.
+ // ── Açougueiro: liga o motor, arranca pelo corredor e caça em zigue-zague até alguém o atordoar.
  motor:{dica:'A serra ligou: ele corre mais! A fumaça deixa lento!',pose:'attack2',gesto:g=>quadros(g,'attack2',[[0,0],[.55,14],[1.1,28],[2,58],[2.5,79]]),
   fases:g=>[{t:2,mudo:true,fator:0,motor:9,fica:{seg:4,fator:0,lento:true},casas:bola(g,g.o,2.3)}],avisos:g=>[{t:2,tom:'blunt',casas:bola(g,g.o,2.3)}]},
  serra:{dica:'Saia do corredor pelo lado! A serra pega três vezes!',pose:'attack3',gesto:g=>quadros(g,'attack3',[[0,0],[.25,6],[1.4,34],[1.6,41],[1.84,46],[2.08,51],[2.5,62],[3,89]]),
