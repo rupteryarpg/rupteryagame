@@ -2,7 +2,7 @@
 // Quem chama é RPCombat.npc (arts.js: comeca e bate) e as habilidades dos chefes (game.js: aviso e estoura). Só desenha: o tempo do golpe vem de lá
 // e o efeito se encaixa nele.
 //  boca: de onde sai, no quadro do disparo (px à frente e acima do pé, virado para a direita, já com a altura de quem voa).
-//  tiro: o que voa · raio: feixe contínuo do olho · carga: tom do brilho que junta antes do golpe forte · bate: marca em quem levou · area: golpe forte marcado no chão
+//  tiro: o que voa (folha da lista, ou um desenho de VOA) · raio: feixe contínuo do olho · carga: tom do brilho que junta antes do golpe forte · bate: marca em quem levou · area: golpe forte marcado no chão
 //  peso: o baque também levanta poeira no pé de quem levou · y: altura da marca, para bicho baixo.
 const FOGO={tiro:'mb-bola',carga:'fogo',bate:'bt-fogo',area:'cai-fogo'},SOMBRA={tiro:'tr-sombra',carga:'sombra',bate:'bt-sombra',area:'cai-sombra'},
  ACIDO={tiro:'tr-acido',carga:'acido',bate:'bt-acido',area:'cai-acido'},OLHAR={raio:true,carga:'sombra',bate:'bt-sombra',area:'cai-sombra'},
@@ -67,9 +67,21 @@ function raioDe(nome,c,now,ini,a,b,perto){
 }
 // De onde sai o golpe, agora: acompanha o monstro se ele der um passo no meio.
 const boca=(m,f,s)=>({x:m.x+s*(f.boca?.[0]||12),y:m.y-(f.boca?.[1]||22)});
+// O que voa e é desenhado na hora, pixel a pixel na direção do tiro, sem folha. a: a boca · z: o alvo · u: quanto do caminho · t: segundos no ar.
+const VOA={
+ // Agulha com a linha vermelha do Ponto Invisível: medidas, cores e onda do efeitos.mjs do dono (pacote Teatro-dos-Substitutos). A linha sai da mão e vai atrás.
+ agulha(c,a,z,u,t){
+  const d=unitario(a,z),v=d.x<0?-1:1,X=a.x+(z.x-a.x)*u,Y=a.y+(z.y-a.y)*u,len=Math.min(33,Math.hypot(X-a.x,Y-a.y)-15),q=t*14;
+  // k: px atrás da ponta · j: px abaixo do fio
+  const p=(k,j,cor)=>{c.fillStyle=cor;c.fillRect(Math.round(X-d.x*k-d.y*j*v),Math.round(Y-d.y*k+d.x*j*v),1,1)},faixa=(k0,k1,j0,j1,cor)=>{for(let k=k0;k<=k1;k+=.5)for(let j=j0;j<=j1;j+=.5)p(k,j,cor)};
+  for(const cor of [0,1])for(let i=0;i<len;i++){const w=i/len,j=Math.round((2+q*.44)*Math.sin(w*Math.PI*2.3+q*.6)*Math.sin(w*Math.PI));if(cor)p(15+i,j,i%5<2?'#ff8785':'#f9324f');else{p(15+i,j,'#511533');p(15+i,j+1,'#511533')}}
+  faixa(0,14,0,0,'#181329');faixa(2,15,-1,1,'#181329');faixa(12,15,-2,2,'#281931');
+  for(let k=1;k<17;k++){if(k<13)p(k,0,'#fff9e3');if(k>4&&k<12)p(k,1,'#99a8e4');if(k>11&&k<16){p(k,-1,'#d5e6fe');p(k,1,'#a8bef1')}}p(16,0,'#edf3ff')
+ }
+};
 const marca=(nome,x,y,s,o)=>toca(nome,x,y,{flip:s<0,...o});
 const mob={
- usa(m){const f=fera(m);return [f.tiro,f.raio&&nomeRaio(f),f.carga&&'ca-'+f.carga,f.bate,f.perto,f.area!=='salva'&&f.area,f.peso&&'mb-poeira',...(m.cfg.boss?CHEFES[chefe(m)]?.usa||[]:[])].filter(Boolean)},
+ usa(m){const f=fera(m);return [!VOA[f.tiro]&&f.tiro,f.raio&&nomeRaio(f),f.carga&&'ca-'+f.carga,f.bate,f.perto,f.area!=='salva'&&f.area,f.peso&&'mb-poeira',...(m.cfg.boss?CHEFES[chefe(m)]?.usa||[]:[])].filter(Boolean)},
  // b: o golpe em curso (arts.js). vento: segundos até sair. voo: segundos no ar; 0 no golpe de perto.
  comeca(m,b,vento,voo){
   const f=fera(m),de=worldTime,s=lado(m),q=b.quem||p,lq=lugarDe(q),fim=de+vento+voo,firme=()=>!m.dead&&!(m.stun>worldTime),vivo=()=>firme()&&m.bite===b,ate=()=>firme()&&(m.bite===b||worldTime>=fim-.03);
@@ -88,10 +100,10 @@ const mob={
    emit(f.tiro||nomeRaio(f),m.x,m.y,{delay:sai-de,life:t+(f.raio?.09:0),se:f.raio?ate:vivo,desenha(c,e,now){
     a??=boca(m,f,s);const k=mira(),d=unitario(a,k),z={x:k.x+d.y*j*18,y:(b.big?k.y-10:k.y)-d.x*j*18};
     if(f.raio)return raioDe(nomeRaio(f),c,now,e.start,boca(m,f,s),z,b.melee);
-    const u=Math.min(1,(now-e.start)/t),A=EFEITOS[f.tiro.split('%')[0]];
+    const u=Math.min(1,(now-e.start)/t),A=EFEITOS[f.tiro.split('%')[0]],solto=VOA[f.tiro];
     // Nada aparece atrás da boca: o rastro não cobre quem atirou.
     c.beginPath();c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(z.y-a.y,z.x-a.x));c.rect(0,-90,900,180);c.restore();c.clip();
-    window.RPOlympFX.sprite(c,f.tiro,Math.floor((now-e.start)*50)%A.n,a.x+(z.x-a.x)*u,a.y+(z.y-a.y)*u,giraXY(z.x-a.x,z.y-a.y))}})
+    solto?solto(c,a,z,u,now-e.start):window.RPOlympFX.sprite(c,f.tiro,Math.floor((now-e.start)*50)%A.n,a.x+(z.x-a.x)*u,a.y+(z.y-a.y)*u,giraXY(z.x-a.x,z.y-a.y))}})
   }
  },
  // Hora do dano. acertou: quem levou a mira (b.quem, este herói ou o de outro jogador) foi atingido.
