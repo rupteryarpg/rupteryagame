@@ -37,8 +37,8 @@ const HuntRules=(()=>{
  const rate=(m,n)=>Math.min(1,n*(m.pvpBonus?1.5:1))
  // Mapa normal: uma cópia só do jogador ou da party. Mapa PvP: o mesmo mapa, com todos juntos (servidor/mapas-copias.sql).
  let mode=false,defend=false
- // Com a party já caçando, a janela abre no mapa em que ela está.
- const daParty=()=>window.RPWorld?.grupo?.().find(m=>m.online&&m.y>=2048&&m.y<43008)
+ // Com a party já caçando, a janela abre no mapa em que ela está. Entre um pedaço e o outro ficam os andares 21 a 32, das dungeons.
+ const daParty=()=>window.RPWorld?.grupo?.().find(m=>m.online&&m.y>=2048&&(m.y<43008||m.y>=67584))
  function guide(z,fresh){
    if(fresh){const m=daParty();mode=m?!!m.pvp:pvp();defend=!!p.guardHunt}
    if(!eligible())mode=false

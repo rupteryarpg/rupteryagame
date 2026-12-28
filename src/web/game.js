@@ -580,6 +580,23 @@ function abrirBencao(){
 // @include lateral-arte-cais.js
 // @include lateral-arte-fundicao.js
 // @include lateral-arte-pomar.js
+// @include lateral-arte-salinas.js
+// @include lateral-arte-mosteiro.js
+// @include lateral-arte-caravana.js
+// @include lateral-arte-geleira.js
+// @include lateral-arte-piche.js
+// @include lateral-arte-teatro.js
+// @include lateral-arte-jardimossos.js
+// @include lateral-arte-estacao.js
+// @include lateral-arte-barragem.js
+// @include lateral-arte-enxame.js
+// @include lateral-arte-mangueolhos.js
+// @include lateral-arte-arquivo.js
+// @include lateral-arte-recife.js
+// @include lateral-arte-invertida.js
+// @include lateral-arte-poco.js
+// @include lateral-arte-ossario.js
+// @include lateral-arte-bazar.js
 // @include lateral-arte-muralhas.js
 // @include lateral-arte-cume.js
 // @include lateral-arte-ocaso.js
@@ -1449,7 +1466,7 @@ function installCombat(){
 
 let modal,previousPause=false,focusZone=1,lastFocus;
 // Caio, o mestre de caça da casa, leva às caçadas, da mais fraca para a mais forte.
-const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,9,10,13,3,15,5,16,7,6,8]}];
+const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,9,10,13,33,3,34,35,36,37,38,39,40,41,42,43,15,5,44,45,46,47,48,49,16,7,6,8]}];
 const PRIMEIRA_HUNT=guides[0].floors[0];
 // Última caçada de cada personagem (neste navegador). A Casa de Caça abre nela, e em casa o botão IR PARA CASA vira VOLTAR.
 const guardaHunt='rp-ultima-caca-v1';
@@ -1639,8 +1656,8 @@ function freeSpot(z,x,y){
 }
 function montaMundo(){
  special.length=0;doors.clear();for(const k of Object.keys(byKey))delete byKey[k];
- for(const m of [...MUNDO,...RPDungeon.andares]){
-  const id=special.length,base=id*64,Z=Lateral.zonas[m.key];
+ for(const m of [...MUNDO.filter(m=>!m.andar),...RPDungeon.andares,...MUNDO.filter(m=>m.andar)]){
+  const id=special.length,base=id*64,Z=Lateral.zonas[m.key];if(m.andar&&m.andar!==id)throw Error('Andar trocado: '+m.key);
   const z={...m,id,base,solid:Z?Lateral.solido(m.key):'1'.repeat(3072),links:(Z?.passagens||[]).flatMap(q=>Array.from({length:Lateral.linhas},(_,i)=>[q.x,q.y0+i,q.zona||m.key,...q.para])),
    safe:[],spawns:[],kinds:[],footsteps:Array(3072).fill(PASSO[Z?.passo??4])};
   const chegada=Z&&freeSpot(z,...Z.chegada);z.point=[chegada?.[0]??32,base+(chegada?.[1]??24)];if(chegada)z.safe.push(chegada);
@@ -1928,6 +1945,8 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-dinos.js
 // @include sprites-dungeons.js
 // @include sprites-hunts.js
+// @include sprites-hunts-60.js
+ Object.assign(huntsKit,hunts60Kit);
  for(const id in huntsKit){huntsKit[id].sozinho=true;delete wake[id];delete idle[id];moves[id]=[MOB_TYPES[id].golpe]}
 // @include sprites-pesadelos.js
  for(const id in dungeonsKit){delete wake[id];delete idle[id];if(!MOB_TYPES[id].boss)moves[id]=MOB_TYPES[id].skills.map(s=>s.name)}
