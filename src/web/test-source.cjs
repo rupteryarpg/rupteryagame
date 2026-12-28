@@ -8,12 +8,16 @@ const json = f => JSON.parse(read(f))
 // O mundo: a ordem de mundo.json é a dos andares no servidor. Cada mapa tem a sua zona em lateral.js, com vagas em chão livre e índices só dele.
 const ids = new Set()
 const mundo = json('mundo.json')
-assert.equal(mundo.length, json('dungeon.json').area, 'As dungeons começam logo depois do último andar de mundo.json')
+// Um mapa sem `andar` fica no andar da sua linha, antes das dungeons; com `andar`, depois delas, em sequência (montaMundo, em game.js).
+const { area: dgDe, vagas: dgSao } = json('dungeon.json'), baixo = mundo.filter(m => !m.andar), cima = mundo.filter(m => m.andar)
+assert.equal(baixo.length, dgDe, 'As dungeons começam logo depois do último andar sem `andar` de mundo.json')
+assert.deepEqual(cima.map(m => m.andar), cima.map((_, n) => dgDe + dgSao + n), 'Os andares depois das dungeons têm de ser em sequência')
+const porAndar = [...baixo.entries(), ...cima.map(m => [m.andar, m])]
 assert.equal(new Set(mundo.map(m => m.key)).size, mundo.length, 'Andar repetido')
 const noNavegador = { LateralCenas: { carrega() {} }, document: {}, window: {}, console }
 require('node:vm').runInNewContext(read('lateral.js') + ';this.Lateral=Lateral', noNavegador)
 const { zonas, solido, linhas } = noNavegador.Lateral
-for (const [andar, m] of mundo.entries()) {
+for (const [andar, m] of porAndar) {
   if (m.key === 'vago' + andar) { assert(!zonas[m.key], 'Andar vago com mapa: ' + m.key); continue }
   const z = zonas[m.key], chao = solido(m.key)
   assert(z && m.name && m.floor, 'Andar sem mapa: ' + m.key)
@@ -32,10 +36,10 @@ for (const [andar, m] of mundo.entries()) {
     assert(!ids.has(z.vaga0 + n), 'Índice de vaga repetido ' + (z.vaga0 + n)); ids.add(z.vaga0 + n)
   }
 }
-// Mapa normal ou PvP vale só na chegada: o servidor (mapas-copias.sql, inferno-e-praga.sql e hunts-novas.sql → chegada_hunt) conhece a chegada de cada caçada de mundo.json, e nenhuma a mais.
+// Mapa normal ou PvP vale só na chegada: o servidor (mapas-copias.sql, inferno-e-praga.sql, hunts-novas.sql e hunts-60-a-100.sql → chegada_hunt) conhece a chegada de cada caçada de mundo.json, e nenhuma a mais.
 {
-  const sql = read('servidor/mapas-copias.sql'), no = [...sql.match(/function rp_pixel_private\.chegada_hunt[\s\S]+?\(values ([^;]+?)\) h\(x,y\)/)[1].matchAll(/\((\d+),(\d+)\)/g)].map(m => m[1] + ',' + m[2]).concat(read('servidor/inferno-e-praga.sql').match(/'\(112,12624\),((?:\(\d+,\d+\),)+)'\)/)[1].match(/\d+,\d+/g), read('servidor/hunts-novas.sql').match(/'((?:\(\d+,\d+\),)+)\(112,14672\),\(112,16720\),'\)/)[1].match(/\d+,\d+/g)).sort()
-  const mapa = [...mundo.entries()].filter(([a, m]) => a && zonas[m.key]).map(([a, m]) => zonas[m.key].chegada.map((v, i) => ((i ? a * 64 : 0) + v) * 32 + 16).join()).sort()
+  const sql = read('servidor/mapas-copias.sql'), no = [...sql.match(/function rp_pixel_private\.chegada_hunt[\s\S]+?\(values ([^;]+?)\) h\(x,y\)/)[1].matchAll(/\((\d+),(\d+)\)/g)].map(m => m[1] + ',' + m[2]).concat(read('servidor/inferno-e-praga.sql').match(/'\(112,12624\),((?:\(\d+,\d+\),)+)'\)/)[1].match(/\d+,\d+/g), read('servidor/hunts-novas.sql').match(/'((?:\(\d+,\d+\),)+)\(112,14672\),\(112,16720\),'\)/)[1].match(/\d+,\d+/g), read('servidor/hunts-60-a-100.sql').match(/'\(112,14672\),\(112,16720\),((?:\(\d+,\d+\),)+)'\)/)[1].match(/\d+,\d+/g)).sort()
+  const mapa = porAndar.filter(([a, m]) => a && zonas[m.key]).map(([a, m]) => zonas[m.key].chegada.map((v, i) => ((i ? a * 64 : 0) + v) * 32 + 16).join()).sort()
   assert.deepEqual(no, mapa, 'chegada_hunt (mapas-copias.sql) não bate com as chegadas de lateral.js')
 }
 // A cidade: a chegada, a casa e as passagens têm de ser casas que o servidor aceita no andar 0 (world_command), ou o herói é puxado de volta.
