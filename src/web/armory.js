@@ -170,7 +170,7 @@ function upgrade(s,key,gold){
 const problems={mudou:'A mochila mudou. Confira os itens.',trancado:'Item trancado. Abra o cadeado para vender, jogar fora ou anunciar.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte para a cidade.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
  premium:'Requer Premium ativo.',tire_o_escudo:'Remova o escudo antes de usar as duas mãos.',duas_maos:'A arma ocupa as duas mãos.',nao_equipavel:'Não equipável.',nada_serve:'Nenhum item compatível para os espaços livres.',
  forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
-Object.assign(problems,{pet_nivel:'Seu herói ainda não tem nível para este pet.',pet_missao:'Pet de quest não pode ser vendido.',pet_repetido:'Você já tem este pet.',sem_pet:'Este pet não está com você.'});
+Object.assign(problems,{pet_nivel:'Seu herói ainda não tem nível para este pet.',pet_missao:'Pet de quest não pode ser vendido.',pet_repetido:'Você já tem este pet.',sem_pet:'Este pet não está com você.',sem_pontos:'Faltam pontos do Caderno.',runa_cheia:'Todas as vagas de runa estão em uso.'});
 const problem=code=>problems[code]||'Não foi possível concluir.';
 Object.assign(problems,{tem_joias:'Remova as jóias no Ferreiro antes de vender ou jogar fora.',sem_joia:'Essa jóia não está na mochila.',sem_encaixe:'Esta peça não tem encaixe livre.',
  joia_errada:'Essa jóia não encaixa neste tipo de peça.',sem_encaixes:'Esta peça não tem encaixes.',joia_invalida:'Jóia inválida.',
@@ -1237,7 +1237,7 @@ function refresh(force=false){
  const showing=[...windows.values()].some(w=>!w.external&&shown(w));
  if(!showing)return;
  if(!gameReady()){closeAll();return}
- const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment),JSON.stringify(window.rpFicha),JSON.stringify(p.joias),JSON.stringify(p.locks),JSON.stringify(p.pets)].join('|');
+ const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment),JSON.stringify(window.rpFicha),JSON.stringify(p.joias),JSON.stringify(p.locks),JSON.stringify(p.pets),JSON.stringify(p.runas)].join('|');
  if(!force&&last===key){vitals();return}last=key;tip.hidden=true;
  get('level').textContent='Nv. '+p.level;
  get('hero').textContent=p.c.name+' · Nv. '+p.level;
@@ -1280,7 +1280,8 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include fontes.js
 // @include wiki.js
 // @include caderno-cenas.js
+// @include runas.js
 // @include caderno.js
 // @include carta.js
-return {saque:SAQUE,forca:RPForca,fontes:RPFontes,wiki:RPWiki,caderno:RPCaderno,oficios:RPOficios,vender:RPVender,loja:RPLoja,rarities,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {saque:SAQUE,forca:RPForca,fontes:RPFontes,wiki:RPWiki,caderno:RPCaderno,runas:RPRunas,oficios:RPOficios,vender:RPVender,loja:RPLoja,rarities,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

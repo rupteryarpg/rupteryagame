@@ -5,6 +5,8 @@ do $migracao$
 declare src text; k int; pares text[][]; f text:='rp_pixel_private.jogo_command(text,jsonb)';
 begin
   src:=pg_get_functiondef(f::regprocedure);
+  -- O golpe das runas usa o peso do nível que sai daqui: elas voltam primeiro.
+  if position('runa_golpe' in src)>0 then raise exception 'rode desfazer-runas.sql antes'; end if;
   if position('hunts-party' in src)>0 then
     pares:=array[
       [$a$return jsonb_build_object('state',conta.data,'calibragem',(select s.valor from rp_pixel_private.cat_config s where s.chave='calibragem') /* hunts-party */,'rev',conta.rev,'ficha',f,'premios'$a$,$b$return jsonb_build_object('state',conta.data,'rev',conta.rev,'ficha',f,'premios'$b$],

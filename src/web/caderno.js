@@ -5,7 +5,7 @@
 // Não é outro catálogo: item, chance de equipamento e o resto continuam na wiki, a um toque daqui.
 const RPCaderno=window.RPCaderno=(()=>{
  const C=/* @json caderno.json */null,GRAU=['','Grau I','Grau II','Grau III','Dominado'];
- const ABAS=[['caca','Caçadas','atk'],['dungeon','Dungeons','capacity'],['ruptura','Rupturas','estrela'],['chefe','Chefes','elite']];
+ const ABAS=[['caca','Caçadas','atk'],['dungeon','Dungeons','capacity'],['ruptura','Rupturas','estrela'],['chefe','Chefes','elite'],['runas','Runas','']];
  let pags={},vale=false,d,aba='caca',mob=null,ultimo=null,relogio=0,livro=null;
  const mt=()=>rupteryaRPG.monsterTypes,nome=id=>(MOB_TYPES[id]?.name||mt()[id]?.name||id).replace(/^★\s*/,''),nv=id=>mt()[id]?.level||MOB_TYPES[id]?.level||1;
  // ---------- contas ----------
@@ -24,7 +24,7 @@ const RPCaderno=window.RPCaderno=(()=>{
   return livro=L
  }
  const todos=()=>[...new Set(Object.values(secoes()).flatMap(l=>l.flatMap(s=>s.ids)))];
- const abaDe=id=>ABAS.map(a=>a[0]).find(k=>secoes()[k].some(s=>s.ids.includes(id)))||null,secao=id=>{for(const [k] of ABAS){const s=secoes()[k].find(s=>s.ids.includes(id));if(s)return s}return null};
+ const abaDe=id=>Object.keys(secoes()).find(k=>secoes()[k].some(s=>s.ids.includes(id)))||null,secao=id=>{for(const l of Object.values(secoes())){const s=l.find(s=>s.ids.includes(id));if(s)return s}return null};
  const lugarDoMob=id=>{const n=Salas.chefes.indexOf(id);return n>=0?'s_'+n:secao(id)?.lugar};
  // ---------- desenho ----------
  const soltas=new Map(); // folha parada dos chefes grandes, que o jogo só baixa quando precisa
@@ -58,7 +58,7 @@ const RPCaderno=window.RPCaderno=(()=>{
  function monta(){
   d=document.createElement('dialog');d.id='rp-caderno';d.className='gd-win';d.setAttribute('aria-label','Caderno de Caça');document.body.append(d);
   const cab=el('header'),abas=el('nav','cd-abas'),x=button('×',()=>d.close());x.dataset.fechar='';x.setAttribute('aria-label','Fechar');
-  for(const [k,rot,ic] of ABAS){const b=button('',()=>{aba=k;mob=null;d.classList.remove('cd-vendo');desenha(true)});b.dataset.aba=k;b.append(icAtrib(ic),el('span','',rot));abas.append(b)}
+  for(const [k,rot,ic] of ABAS){const b=button('',()=>{aba=k;mob=null;d.classList.remove('cd-vendo');desenha(true)});b.dataset.aba=k;b.append(ic?icAtrib(ic):el('i','ru-ponto'),el('span','',rot));abas.append(b)}
   cab.append(el('h2','','Caderno de Caça'),abas,el('p','cd-conta'),x);
   const corpo=el('div','cd-livro'),pag=el('aside','cd-pagina');pag.setAttribute('aria-live','polite');corpo.append(el('section','cd-lista'),el('i','cd-lombada'),pag);d.append(cab,corpo);
   d.addEventListener('close',()=>{clearInterval(relogio);relogio=0});d.addEventListener('pointerdown',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
@@ -67,13 +67,14 @@ const RPCaderno=window.RPCaderno=(()=>{
  function abrir(id){
   if(typeof ready==='undefined'||!ready||!p)return;if(!d)monta();
   const L=secoes(),z=typeof Frontier!=='undefined'&&Frontier.huntAt?.(p),aqui=L.caca.find(s=>s.z.id===z?.id)||L.caca.reduce((a,b)=>Math.abs(parseInt(b.nivel)-p.level)<Math.abs(parseInt(a.nivel)-p.level)?b:a);
-  mob=id&&abaDe(id)?id:ultimo&&abaDe(ultimo)?ultimo:aqui.ids.find(k=>abates(k))||aqui.ids[0];aba=abaDe(mob);
-  tip.hidden=true;if(!d.open)d.showModal();d.classList.toggle('cd-vendo',!!id);desenha(true);const S=d.querySelector('.cd-lista'),c=S.querySelector('.cd-carta[aria-pressed=true]');if(c)S.scrollTop+=c.getBoundingClientRect().top-S.getBoundingClientRect().top-S.clientHeight*.4
+  mob=id&&abaDe(id)?id:ultimo&&abaDe(ultimo)?ultimo:aqui.ids.find(k=>abates(k))||aqui.ids[0];aba=id==='runas'?'runas':abaDe(mob);
+  tip.hidden=true;if(!d.open)d.showModal();d.classList.toggle('cd-vendo',!!id&&id!=='runas');desenha(true);const S=d.querySelector('.cd-lista'),c=S.querySelector('.cd-carta[aria-pressed=true]');if(c&&aba!=='runas')S.scrollTop+=c.getBoundingClientRect().top-S.getBoundingClientRect().top-S.clientHeight*.4
  }
  function desenha(zera){
   const T=todos();d.dataset.aba=aba;for(const b of d.querySelectorAll('[data-aba]'))b.setAttribute('aria-pressed',String(b.dataset.aba===aba));
-  d.querySelector('.cd-conta').replaceChildren(el('span','',T.filter(abates).length+'/'+T.length+' páginas'),selo(4),el('span','',String(T.filter(id=>grau(id)===4).length)));
-  const S=d.querySelector('.cd-lista'),y=zera?0:S.scrollTop;S.replaceChildren();const L=secoes()[aba];if(!mob)mob=L.flatMap(s=>s.ids).find(abates)||L[0].ids[0];
+  d.querySelector('.cd-conta').replaceChildren(el('span','cd-abertas',T.filter(abates).length+'/'+T.length+' páginas'),selo(4),el('span','',String(T.filter(id=>grau(id)===4).length)),RPRunas.pts(RPRunas.saldo()));
+  d.querySelector('[data-aba=runas]').classList.toggle('ru-da',RPRunas.compra());
+  const S=d.querySelector('.cd-lista'),y=zera?0:S.scrollTop;S.replaceChildren();if(aba==='runas'){RPRunas.lista(S,runas);S.scrollTop=y;return pagina()}const L=secoes()[aba];if(!mob)mob=L.flatMap(s=>s.ids).find(abates)||L[0].ids[0];
   for(const s of L){
    const g=el('section','cd-lugar'),h=el('h3'),fim=s.ids.filter(id=>grau(id)===4).length;if(s.lugar)h.append(vinheta(s.lugar));h.append(el('b','',s.nome));if(s.nivel)h.append(el('small','','Nv. '+s.nivel));
    const q=el('span','cd-feitos');q.append(selo(fim===s.ids.length?4:0),fim+'/'+s.ids.length);h.append(q);const box=el('div','cd-cartas');
@@ -83,6 +84,8 @@ const RPCaderno=window.RPCaderno=(()=>{
    g.append(h,box);S.append(g)}
   S.scrollTop=y;pagina()
  }
+ // A aba das runas (runas.js) se redesenha por aqui; `vendo` leva para a página dela no celular.
+ const runas=vendo=>{if(!d?.open)return;if(vendo)d.classList.add('cd-vendo');desenha()};
  // ---------- a página ----------
  const fis=k=>['slash','pierce','blunt'].includes(k)?'physical':k,uns=l=>l.map(fis).filter((k,n,a)=>a.indexOf(k)===n);
  const chip=(ic,txt,cor)=>{const s=el('span','cd-chip');s.style.setProperty('--c',cor||'#f2ead8');s.append(icAtrib(ic),txt);return s};
@@ -106,11 +109,12 @@ const RPCaderno=window.RPCaderno=(()=>{
   const D=degraus(id),{g,n,de,ate}=passo(id),t=el('div','cd-trilha'),q=el('div','cd-selos');
   D.forEach((x,k)=>{if(k){const v=barra(n,D[k-1],x);v.classList.add('cd-fio');q.append(v)}const s=el('span','cd-grau'+(g>k?' cd-tem':''));s.title=GRAU[k+1]+' · '+fmt(x)+(x>1?' abates':' abate')+(C.bonus[k]?' · +'+C.bonus[k]+'% de dano':'');s.append(selo(g>k?k+1:0,'cd-selo'),el('small','',fmt(x)));q.append(s)});
   const l=el('p','cd-conta2'),b=bonusDe(g);if(!g){t.append(q);return t}l.append(el('b','',ate?fmt(n)+' / '+fmt(ate)+' abates':fmt(n)+(n===1?' abate':' abates')));
-  const falas=[];if(b)falas.push(el('span','cd-bonus','+'+b+'% de dano'));if(ate&&C.bonus[g])falas.push(el('small','',GRAU[g+1]+': +'+C.bonus[g]+'%'));l.append(...falas);t.append(q,l);return t
+  const falas=[];if(b)falas.push(el('span','cd-bonus','+'+b+'% de dano'));if(ate){const q=el('small','cd-vale',GRAU[g+1]+':'+(C.bonus[g]?' +'+C.bonus[g]+'%':''));q.append(RPRunas.pts(RPRunas.doGrau(id,g+1)));falas.push(q)}l.append(...falas);t.append(q,l);return t
  }
  function pagina(){
-  const F=d.querySelector('.cd-pagina'),id=mob,g=grau(id),L=RPFontes.lugares(id),s=secao(id),t=mt()[id]||{};F.replaceChildren();F.scrollTop=0;F.classList.toggle('cd-dominada',g===4);
-  const volta=button('‹',()=>d.classList.remove('cd-vendo'),'cd-volta');volta.setAttribute('aria-label','Voltar');
+  const F=d.querySelector('.cd-pagina'),volta=button('‹',()=>d.classList.remove('cd-vendo'),'cd-volta');F.replaceChildren();F.scrollTop=0;volta.setAttribute('aria-label','Voltar');
+  if(aba==='runas'){F.classList.remove('cd-dominada');clearInterval(relogio);return RPRunas.pagina(F,volta,runas,abrir)}
+  const id=mob,g=grau(id),L=RPFontes.lugares(id),s=secao(id),t=mt()[id]||{};F.classList.toggle('cd-dominada',g===4);
   const topo=el('h3','cd-nome');topo.append(el('b','',g?nome(id):'???'));if(L.some(o=>o.t==='hunt'))topo.append(el('small','','Nv. '+nv(id)));
   F.append(volta,topo,palco(id,g>0),trilha(id));
   const onde=()=>{const o=el('div','cd-onde'),l=Object.values(secoes()).flat().filter(x=>x.ids.includes(id));for(const x of l){const r=el('span','cd-la'),sala=!x.lugar;r.append(vinheta(x.lugar||lugarDoMob(id)),el('b','',sala?Salas.arena(id):x.nome),el('small','',sala?'Sala de chefe':'Nv. '+x.nivel));o.append(r)}return o};
@@ -141,7 +145,7 @@ const RPCaderno=window.RPCaderno=(()=>{
  const aviso=el('div');aviso.id='cd-aviso';aviso.hidden=true;aviso.setAttribute('role','status');let fila=[],some=0;
  function proximo(){
   const x=fila.shift();if(!x){some=0;aviso.hidden=true;return}const [id,g]=x,t=el('span'),b=C.bonus[g-1];if(!aviso.isConnected)document.querySelector('.arena-panel')?.append(aviso);
-  t.append(el('b','',nome(id)),el('small','',g===1?'Página nova no caderno':GRAU[g]+(b?' · +'+b+'% de dano':'')));
+  const m=el('small','',g===1?'Página nova no caderno':GRAU[g]+(b?' · +'+b+'% de dano':''));m.append(RPRunas.pts(RPRunas.doGrau(id,g)));t.append(el('b','',nome(id)),m);
   aviso.replaceChildren(foto(id),t,selo(g,'cd-selo'));aviso.classList.toggle('cd-dominada',g===4);aviso.hidden=false;aviso.classList.remove('entra');void aviso.offsetWidth;aviso.classList.add('entra');some=setTimeout(proximo,g===4?5200:3400)
  }
  function receber(c){
@@ -149,9 +153,9 @@ const RPCaderno=window.RPCaderno=(()=>{
   if(c.tudo){pags={...c.tudo};ultimo=null}
   if(c.n){Object.assign(pags,c.n);for(const id in c.n)ultimo=id}
   for(const [id,g] of Object.entries(c.g||{})){
-   log('Caderno de Caça · '+nome(id)+' · '+GRAU[g]+(C.bonus[g-1]?' · +'+C.bonus[g-1]+'% de dano':''),'good');
+   const v=RPRunas.doGrau(id,g);log('Caderno de Caça · '+nome(id)+' · '+GRAU[g]+(C.bonus[g-1]?' · +'+C.bonus[g-1]+'% de dano':'')+' · +'+v+(v===1?' ponto':' pontos'),'good');
    if(!abaDe(id))continue;fila=fila.filter(x=>x[0]!==id);fila.push([id,g]);if(!some)proximo()}
   if(d?.open&&(c.tudo||c.n)){const y=d.querySelector('.cd-pagina').scrollTop;desenha();d.querySelector('.cd-pagina').scrollTop=y}
  }
- return {G:C,abrir,receber,bonus,grau,abates,tipo,degraus,secoes,todos,faixa,cenario:id=>!!CADERNO_CENAS.lugares[lugarDoMob(id)],aberto:()=>!!d?.open,vale:()=>vale}
+ return {G:C,abrir,receber,bonus,grau,abates,tipo,nome,foto,nivel:nv,paginas:()=>pags,temPagina:id=>!!abaDe(id),degraus,secoes,todos,faixa,cenario:id=>!!CADERNO_CENAS.lugares[lugarDoMob(id)],aberto:()=>!!d?.open,vale:()=>vale}
 })();
