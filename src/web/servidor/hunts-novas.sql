@@ -13,15 +13,15 @@ begin
   if exists(select from rp_pixel_private.olimpo_spawns where i between 16300 and 16535 and hy/64 not in(9,10,13)) or exists(select from rp_pixel_private.olimpo_spawns where i<100000 and i not between 16300 and 16535 and hy/64 in(9,10,13)) then
     raise exception 'hunts-novas: as vagas 16300 a 16535 ou os andares já têm outro uso'; end if;
   insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,def,mdef,resist,eco) values
-    ('cs_cao',55,627,114,false,1129,1411,55,43,'{"dark":40,"holy":-50,"fire":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
-    ('cs_guarda',62,774,128,false,1549,1936,61,47,'{"ice":40,"holy":-50,"nature":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
-    ('cs_viuva',58,693,120,false,1122,1403,57,45,'{"dark":40,"holy":-50,"magic":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
-    ('fs_besteiro',58,693,120,false,1122,1403,57,45,'{"slash":40,"pierce":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
-    ('fs_golem',62,774,128,false,1549,1936,61,47,'{"pierce":40,"blunt":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
-    ('fs_mastim',55,627,114,false,1129,1411,55,43,'{"blunt":40,"slash":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
-    ('pd_flor',63,751,130,false,1216,1520,62,48,'{"poison":40,"fire":-50,"pierce":-50,"nature":100}',false),
-    ('pd_pera',60,682,124,false,1228,1535,59,46,'{"nature":40,"fire":-50,"slash":-50,"poison":100}',false),
-    ('pd_tronco',67,835,138,false,1670,2088,65,51,'{"pierce":40,"fire":-50,"blunt":-50}',false)
+    ('cs_cao',55,627,114,false,1129,1411,88,17,'{"dark":40,"holy":-50,"fire":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
+    ('cs_guarda',62,774,128,false,1549,1936,98,19,'{"ice":40,"holy":-50,"nature":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
+    ('cs_viuva',58,693,120,false,1122,1403,91,18,'{"dark":40,"holy":-50,"magic":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
+    ('fs_besteiro',58,693,120,false,1122,1403,23,72,'{"slash":40,"pierce":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
+    ('fs_golem',62,774,128,false,1549,1936,24,75,'{"pierce":40,"blunt":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
+    ('fs_mastim',55,627,114,false,1129,1411,22,69,'{"blunt":40,"slash":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
+    ('pd_flor',63,751,130,false,1216,1520,25,77,'{"poison":40,"fire":-50,"pierce":-50,"nature":100}',false),
+    ('pd_pera',60,682,124,false,1228,1535,24,74,'{"nature":40,"fire":-50,"slash":-50,"poison":100}',false),
+    ('pd_tronco',67,835,138,false,1670,2088,104,20,'{"pierce":40,"fire":-50,"blunt":-50}',false)
     on conflict(id) do update set nivel=excluded.nivel,xp=excluded.xp,ouro=excluded.ouro,chefe=excluded.chefe,unidades=excluded.unidades,vida=excluded.vida,def=excluded.def,mdef=excluded.mdef,resist=excluded.resist,eco=excluded.eco;
   delete from rp_pixel_private.cat_espolio where criatura in('cs_cao','cs_viuva','cs_guarda','fs_mastim','fs_besteiro','fs_golem','pd_pera','pd_flor','pd_tronco');
   insert into rp_pixel_private.cat_espolio(criatura,item,chance) values
