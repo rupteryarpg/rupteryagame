@@ -22,6 +22,14 @@ export const TINTAS={gelo:'ice',raio:'electric',agua:'cyber',ambar:'gold',verde:
 const talho=(cores,x={})=>({fx:'melee/sword-slash',cores,o:{radius:26},pivo:[24,-24],ate:.5,...x}),garra=(cores,x={})=>({fx:'melee/claw-swipe',cores,pivo:[38,-24],ate:.7,...x})
 export const LISTA={
  ...marcas,...cargas,...tiros,
+ // ── Runas do Caderno (runas.js): o estouro no corpo do monstro quando a runa bate. Curtos, para não esconder a luta.
+ 'ru-fogo':{fx:'explosions/small-explosion',o:{size:.42},semente:9,pivo:[0,-12],passos:[[.5,2],[.85,4]]},
+ 'ru-gelo':{fx:'ice/ice-shatter',de:.56,passos:[[.95,2],[1.3,4]]},
+ 'ru-sagrada':{fx:'holy/smite',semente:5,pico:.54,de:.46,passos:[[.95,2],[1.25,4]]},
+ 'ru-sombra':{fx:'shadow/grasping-hands',cores:VAZIO,semente:3,de:.26,passos:[[.75,2],[1.25,4]]},
+ 'ru-veneno':{fx:'nature/acid-splash',semente:4,de:.24,passos:[[.7,2],[1.15,4]]},
+ 'ru-terra':{fx:'nature/earth-spike',o:{height:40,glow:['#26400c','#5e8f1c','#a4d23a','#d8f27a','#f6ffd0']},de:.24,passos:[[.8,2],[1.2,4]]},
+ 'ru-impacto':{fx:'impacts/blunt-hit',semente:7,pivo:[0,-22]},
  // ── Pyromancer
  'pyro-bola':{fx:'fire/fireball',r:3},
  'pyro-bolao':{fx:'fire/fireball',r:3,o:{radius:8},margem:8},

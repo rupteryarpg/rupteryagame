@@ -406,7 +406,24 @@
   "esgotos": "bosque",
   "cais": "mare",
   "fundicao": "ruinas",
-  "pomar": "bosque"
+  "pomar": "bosque",
+  "salinas": "mare",
+  "mosteiro": "ruinas",
+  "caravana": "bosque",
+  "geleira": "mare",
+  "piche": "ruinas",
+  "teatro": "ruinas",
+  "jardimossos": "descida",
+  "estacao": "descida",
+  "barragem": "mare",
+  "enxame": "ceus",
+  "mangueolhos": "bosque",
+  "arquivo": "ruinas",
+  "recife": "mare",
+  "invertida": "ceus",
+  "poco": "descida",
+  "ossario": "bosque",
+  "bazar": "ruinas"
  },
  "universal": [
   "prisma"

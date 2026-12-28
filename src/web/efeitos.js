@@ -106,6 +106,8 @@ const PASSIVA={gryphon:m=>toca('gr-plumas',m.x,m.y-20,{flip:m.flip}),rider:m=>to
  'set-campeao-de-eldravya':o=>preso('aco-redoma',o,1.6),'set-trovao-de-skaldheim':o=>preso('luz-redoma%azulada',o,1.2),'set-mestre-ferreiro-de-thrundar':o=>toca('aco-escudo',0,0,{follow:o,flip:o.flip}),
  'set-arquimago-de-arka':o=>preso('luz-redoma%sombra',o,1.2),'set-anjo-hazael':o=>preso('luz-redoma',o,1.2),'set-senhor-das-cinzas':o=>toca('pyro-estouro',0,-18,{follow:o}),
  'set-jarl-de-skaldheim':o=>toca('pocao-vida',0,0,{follow:o}),'set-dragao-de-ryukuzan':o=>toca('pocao-vida',0,0,{follow:o}),'set-forja-viva-de-thrundar':o=>toca('pocao-vida',0,0,{follow:o}),'set-luar-de-sylvaren':o=>toca('pocao-vida',0,0,{follow:o})};
+// Runa do Caderno (runas.js): o estouro no pé do monstro, na cor do dano dela.
+const runa=(k,m)=>{const n='ru-'+k;if(!m||!EFEITOS[n])return;try{toca(n,m.x,m.y+4,{flip:m.x<p.x})}catch(e){if(typeof RPRelato!=='undefined')RPRelato.erro(e,'runa '+k)}};
 // Desenho que falha não pode levar junto o golpe nem a habilidade: vira relato e o jogo segue.
 const passiva=(k,o)=>{if(!o||typeof PASSIVA[k]!=='function')return;try{PASSIVA[k](o)}catch(e){if(typeof RPRelato!=='undefined')RPRelato.erro(e,'passiva '+k)}};
 // ───────────── Anão ─────────────
@@ -237,7 +239,7 @@ function prepara(){
  // Também as classes de quem está perto: sem isso a primeira magia do aliado saía cortada, com a folha ainda sendo montada.
  RPCoresCombate.prepara(p.id);for(const id of window.RPWorld?.classesPerto?.()||[])RPCoresCombate.prepara(id);
  if(p.id==='dwarf'||window.RPWorld?.classesPerto?.()?.includes('dwarf'))dwarf.prepara();
- Folhas.pede([...abre(USA[p.id]||[]),...(window.RPWorld?.classesPerto?.()||[]).flatMap(c=>abre(USA[c]||[])),...perto,...abre(['alerta','atordoado','chegada','pocao','nivel'])])
+ Folhas.pede([...abre(USA[p.id]||[]),...(window.RPWorld?.classesPerto?.()||[]).flatMap(c=>abre(USA[c]||[])),...perto,...abre(['alerta','atordoado','chegada','pocao','nivel']),...(window.RPRunas?.usa()||[]).map(k=>'ru-'+k).filter(n=>EFEITOS[n])])
 }
 // Chegou outro jogador: os efeitos da classe dele ficam prontos antes da primeira magia, senão o começo dela não aparecia aqui.
 const chegaAliado=id=>{RPCoresCombate.prepara(id);if(id==='dwarf')dwarf.prepara();return Folhas.pede(abre(USA[id]||[]))};
@@ -252,5 +254,5 @@ function desenhoDe(nome){
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,passiva,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
+return {...KIT,passiva,runa,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
 })();

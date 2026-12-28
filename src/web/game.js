@@ -183,7 +183,7 @@ function rpClaim(m,r){
  if(m.cfg.elite)float(m.x,m.y-63,'+'+r.ouro+' ouro','#ffe398');
  float(m.x,m.y-47,'+'+r.xp+' XP',r.xp>r.raw?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+r.xp+' XP · +'+r.ouro+' ouro','good');
  if(target===m){target=null;auto=false;path=[]}
- window.RPPassivas?.abateu(m)
+ window.RPPassivas?.abateu(m);window.RPRunas?.abateu(m)
 }
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
@@ -580,6 +580,23 @@ function abrirBencao(){
 // @include lateral-arte-cais.js
 // @include lateral-arte-fundicao.js
 // @include lateral-arte-pomar.js
+// @include lateral-arte-salinas.js
+// @include lateral-arte-mosteiro.js
+// @include lateral-arte-caravana.js
+// @include lateral-arte-geleira.js
+// @include lateral-arte-piche.js
+// @include lateral-arte-teatro.js
+// @include lateral-arte-jardimossos.js
+// @include lateral-arte-estacao.js
+// @include lateral-arte-barragem.js
+// @include lateral-arte-enxame.js
+// @include lateral-arte-mangueolhos.js
+// @include lateral-arte-arquivo.js
+// @include lateral-arte-recife.js
+// @include lateral-arte-invertida.js
+// @include lateral-arte-poco.js
+// @include lateral-arte-ossario.js
+// @include lateral-arte-bazar.js
 // @include lateral-arte-muralhas.js
 // @include lateral-arte-cume.js
 // @include lateral-arte-ocaso.js
@@ -977,6 +994,8 @@ for(const [id,m] of Object.entries(HUNTS.monstros)){
  Object.assign(c,{basico:true,golpe:m.golpe,range:m.alcance,speed:m.vel,cadencia:m.cadencia,mantem:m.mantem,hp:Math.round((vidaBase(m.nivel)+80)*m.vida)-80,xp:Math.round(c.xp*m.xp),dmg:Math.round(c.dmg*m.dano)});
  VARIANTES[id]=m.som;ESPOLIO_DE[id]=' ';HUNT_FICHA[id]={ataque:m.ataque,resist,family:HUNTS.hunts[m.hunt].familia};
 }
+// Imunidade de um grupo inteiro (Cais: físico; Fundição: magia): o servidor diz se vale 100 ou menos (calibragem.json → imunidade), sem publicar o site.
+window.RP_IMUNIDADE=v=>{if(!Number.isFinite(v))v=HUNTS.regra.imunidade;for(const [id,m] of Object.entries(HUNTS.monstros)){const r=window.rupteryaRPG?.monsterTypes?.[id]?.resist;if(r)for(const g of m.imune)for(const t of TIPOS[g]||[])r[t]=v}};
 // [/selo hunts-novas]
 // Os três assassinos das rupturas de pesadelo (rupturas.json), desenhados pelo dono: arte em sprites-pesadelos.js, golpes em golpes-pesadelos.js, cenas em
 // efeitos-pesadelos.js. O nível daqui é só o da ficha: na ruptura cada herói enfrenta o chefe no próprio nível. Só existem na ruptura, sem peça própria.
@@ -1447,7 +1466,7 @@ function installCombat(){
 
 let modal,previousPause=false,focusZone=1,lastFocus;
 // Caio, o mestre de caça da casa, leva às caçadas, da mais fraca para a mais forte.
-const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,9,10,13,3,15,5,16,7,6,8]}];
+const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,9,10,13,33,3,34,35,36,37,38,39,40,41,42,43,15,5,44,45,46,47,48,49,16,7,6,8]}];
 const PRIMEIRA_HUNT=guides[0].floors[0];
 // Última caçada de cada personagem (neste navegador). A Casa de Caça abre nela, e em casa o botão IR PARA CASA vira VOLTAR.
 const guardaHunt='rp-ultima-caca-v1';
@@ -1637,8 +1656,8 @@ function freeSpot(z,x,y){
 }
 function montaMundo(){
  special.length=0;doors.clear();for(const k of Object.keys(byKey))delete byKey[k];
- for(const m of [...MUNDO,...RPDungeon.andares]){
-  const id=special.length,base=id*64,Z=Lateral.zonas[m.key];
+ for(const m of [...MUNDO.filter(m=>!m.andar),...RPDungeon.andares,...MUNDO.filter(m=>m.andar)]){
+  const id=special.length,base=id*64,Z=Lateral.zonas[m.key];if(m.andar&&m.andar!==id)throw Error('Andar trocado: '+m.key);
   const z={...m,id,base,solid:Z?Lateral.solido(m.key):'1'.repeat(3072),links:(Z?.passagens||[]).flatMap(q=>Array.from({length:Lateral.linhas},(_,i)=>[q.x,q.y0+i,q.zona||m.key,...q.para])),
    safe:[],spawns:[],kinds:[],footsteps:Array(3072).fill(PASSO[Z?.passo??4])};
   const chegada=Z&&freeSpot(z,...Z.chegada);z.point=[chegada?.[0]??32,base+(chegada?.[1]??24)];if(chegada)z.safe.push(chegada);
@@ -1926,6 +1945,8 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-dinos.js
 // @include sprites-dungeons.js
 // @include sprites-hunts.js
+// @include sprites-hunts-60.js
+ Object.assign(huntsKit,hunts60Kit);
  for(const id in huntsKit){huntsKit[id].sozinho=true;delete wake[id];delete idle[id];moves[id]=[MOB_TYPES[id].golpe]}
 // @include sprites-pesadelos.js
  for(const id in dungeonsKit){delete wake[id];delete idle[id];if(!MOB_TYPES[id].boss)moves[id]=MOB_TYPES[id].skills.map(s=>s.name)}

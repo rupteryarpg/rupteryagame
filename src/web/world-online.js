@@ -700,8 +700,9 @@ const oldRender=render;render=function(){
  ctx.restore()
 };
 // The browser predicts a nonlethal hit. The server resolves simultaneous kills and rewards.
-function registerHit(m,n,force){
- if(!online||m.dead||m.passive||!Number.isFinite(n)||n<=0||pending.length>90)return;
+// `mudo`: golpe que não fere (imune), mandado só para a runa (runas.js) ter a vez dela.
+function registerHit(m,n,force,mudo){
+ if(!online||m.dead||m.passive||!Number.isFinite(n)||n<=0&&!mudo||pending.length>90)return;
  if(m.cfg.room){Salas.hit(m,n,force);return}
  force=Math.round(force*1e4)/1e4;
  if(m.cfg.echo){
@@ -710,7 +711,7 @@ function registerHit(m,n,force){
   const it=pending.find(v=>v[0]===m.index&&v[1]===(m.wGeneration||0));
   if(it)it[2]+=force;else pending.push([m.index,m.wGeneration||0,force])
  }
- apressa();
+ apressa();if(mudo)return;
  m.hp=Math.max(1,m.hp-n);window.RPSom?.combat?.impact(m,true);m.aggro=true;
  float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);
  if(!m.pendingHit&&!m.bite&&!m.wind)action(m,'hurt',.24)
@@ -740,6 +741,7 @@ function progress(r){
   if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c');
   {const s=p?.rpg,q=.5+(s?.critdano||0)/100;if(s?.passivas?.demon)RPPassivas.critico(n*(1+q)/q,s)} // o servidor manda só o que o crítico somou
  }
+ for(const [i,k,n,g] of r.runas||[]){const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);if(m&&(g==null||g===(m.wGeneration||0)))window.RPRunas?.bate(m,k,n)}
  for(const [i,n,g] of r.sangrias||[]){
   const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);
   if(m&&(g==null||g===m.wGeneration))RPEncantos.sangria(m,n)

@@ -312,7 +312,8 @@ function regiao(){
         else if (c.id === "lance" && d >= 3 && d <= 4) k = "e";
         else if (c.type === "ranged" && p.hp<p.maxhp*.55 && d <= 1 && m.aggro) k = "e";
       }
-      if (!k && pronta("q") && p.mp - CUSTO.q >= reservaR) {
+      // A Runa do Trovão custa 5% da vida, dura 30 s e não soma: o Viking só renova quando ela está acabando.
+      if (!k && pronta("q") && p.mp - CUSTO.q >= reservaR && !(c.id === "viking" && p.vkRune?.until > worldTime + 1)) {
         if (c.type === "aoe") {
           if (d <= 2) k = "q";
         } else if (d <= (c.type === "ranged" ? 7 : alcance)) k = "q";
