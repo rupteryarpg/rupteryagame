@@ -36,6 +36,17 @@ const ANDARES_NOVOS=[
  [F.lugar,'elsif area<21 then','elsif area not between 21 and 32 then',1],
  [F.segue,'a.y>=2048 and a.y<43008 and','a.y>=2048 and (a.y<43008 or a.y>=67584) and',1],
  [F.trava,'when a between 1 and 20 and c>0','when (a between 1 and 20 or a>32) and c>0',1]]
+// As vagas em forma curta: por hunt, os três monstros, qual deles está em cada vaga e a linha da faixa em que ela fica. Para se a hunt fugir do desenho
+// (18 vagas por faixa, de 3 em 3 casas a partir da 8; faixas nas linhas 8 e 32; uma vida por monstro; volta em 30 s).
+function curto(vagas,ANDARES,P){
+ const linhas=ANDARES.map(({k,a})=>{const v=vagas.filter(x=>Math.floor(x[3]/64)===a),de=v[0][0],m=[...new Set(v.map(x=>x[1]))],vida=m.map(id=>v.find(x=>x[1]===id)[4])
+  if(v.length!==36||m.length!==3)throw Error(k+': 36 vagas e 3 monstros')
+  const y=v.map(([i,,x,y,h,c],n)=>{const d=y-a*64-(n<18?8:32);if(i!==de+n||x!==8+3*(n%18)||d<0||d>4||c!==30||h!==vida[m.indexOf(v[n][1])])throw Error(k+': vaga fora do desenho '+i);return d}).join('')
+  return `    (${de},${a},array[${m.map(x=>`'${x}'`).join(',')}],array[${vida}],'${v.map(x=>m.indexOf(x[1])+1).join('')}','${y}')`})
+ return `  insert into ${P}olimpo_spawns(i,kind,hx,hy,maxhp,cooldown)
+  select v.de+g.o,v.trio[substr(v.qual,g.o+1,1)::int],8+3*(g.o%18),v.andar*64+case when g.o<18 then 8 else 32 end+substr(v.linha,g.o+1,1)::int,v.vida[substr(v.qual,g.o+1,1)::int],30 from (values
+${linhas.join(',\n')}) v(de,andar,trio,vida,qual,linha), generate_series(0,35) g(o)`
+}
 // O limite do mundo na tabela de jogadores: só o número muda, o resto da regra fica como está.
 const limite=(a,b)=>`  select pg_get_constraintdef(oid) into src from pg_constraint where conrelid='${P}players'::regclass and conname='players_y_check';
   if position('${a}' in src)>0 then execute 'alter table ${P}players drop constraint players_y_check, add constraint players_y_check '||replace(src,'${a}','${b}');
@@ -83,8 +94,8 @@ ${alto?'':`  delete from ${P}cat_espolio where criatura in(${lista(MONSTROS)});\
 ${linhas('cat_espolio',MONSTROS)}${alto?'\n    on conflict(criatura,item) do update set chance=excluded.chance':''};
 ${alto?`  insert into ${P}cat_areas(id,chave,nivel,caca,xp,ouro) values ${linhasArea}\n    on conflict(id) do update set chave=excluded.chave,nivel=excluded.nivel,caca=excluded.caca,xp=excluded.xp,ouro=excluded.ouro;`
 :`  update ${P}cat_areas a set chave=v.chave,nivel=v.nivel,caca=v.caca,xp=v.xp,ouro=v.ouro from (values ${linhasArea}) v(id,chave,nivel,caca,xp,ouro) where a.id=v.id;`}
-  insert into ${P}olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values
-    ${vagas.map(([i,k,x,y,h,c],n)=>`(${i},'${k}',${x},${y},${h},${c})`+(n===vagas.length-1?'':n%6===5?',\n    ':',')).join('')}
+${alto?curto(vagas,ANDARES,P):`  insert into ${P}olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values
+    ${vagas.map(([i,k,x,y,h,c],n)=>`(${i},'${k}',${x},${y},${h},${c})`+(n===vagas.length-1?'':n%6===5?',\n    ':',')).join('')}`}
     on conflict(i) do update set kind=excluded.kind,hx=excluded.hx,hy=excluded.hy,maxhp=excluded.maxhp,cooldown=excluded.cooldown,hp=case when olimpo_spawns.kind=excluded.kind then olimpo_spawns.hp end;
   update ${P}cat_config set valor=jsonb_set(jsonb_set(valor,'{areas}',(valor->'areas')||'${JSON.stringify(areas)}'),'{regioes}',(valor->'regioes')||'${JSON.stringify(regioes)}') where chave='joias';
 
