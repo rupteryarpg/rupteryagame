@@ -1003,7 +1003,7 @@ window.RP_IMUNIDADE=v=>{if(!Number.isFinite(v))v=HUNTS.regra.imunidade;for(const
 // Cada linha: id, nome, dano, velocidade, do que é feito o golpe, do que se defende, golpes. acelera: quanto a marcha cresce até a vida acabar.
 const PESADELOS={};
 for(const [id,name,kind,speed,ataque,resist,skills,mais] of [
- ['q_carrasco','O Algoz do Lago','slash',62,{slash:100},{ice:30,dark:15,fire:-20,holy:-15},[['Passos Implacáveis','marcha'],['Sentença','execucao'],['Água morta','presenca'],['Passos Implacáveis','marchaferida']],{acelera:.9}],
+ ['q_carrasco','O Algoz do Lago','blunt',62,{blunt:100},{ice:30,dark:15,fire:-20,holy:-15},[['Passos Implacáveis','marcha'],['Sentença','execucao'],['Água morta','presenca'],['Passos Implacáveis','marchaferida']],{acelera:.9}],
  ['q_tecelao','O Pesadelo','dark',72,{slash:50,dark:50},{dark:35,poison:10,holy:-25,fire:-10},[['Três Tesouradas','garras'],['Sono Profundo','sono'],['Pesadelo Compartilhado','pesadelo']],{}],
  ['q_acougueiro','O Açougueiro','slash',70,{slash:75,fire:25},{fire:25,blunt:10,ice:-20,pierce:-10},[['Motor Ligado','motor'],['Serra Descontrolada','serra'],['Caçada em zigue-zague','zigue'],['Caçada em zigue-zague','zigue2']],{}]
 ]){
@@ -1021,7 +1021,7 @@ for(const m of new Set(Object.values(MOB_TYPES)))if(m.hp&&!m.passive&&!m.boss)m.
 // servidor/saque-e-dungeon.sql. A ficha no nível novo entra em monsterTypes como 'id@nível', com os elementos do original.
 function noNivel(id,n){
  const T=window.rupteryaRPG.monsterTypes,a=MOB_TYPES[id],ficha=id+'@'+(n=Math.max(20,n)),d=k=>Math.floor((k*n+5)/10);
- T[ficha]??={...T[id],level:n,def:5+d(9),mdef:4+d(7)};
+ T[ficha]??={...T[id],level:n,...RPDefesas.doMonstro(id,5+d(9),4+d(7),MOB_TYPES[id]?.boss)};
  return {...a,ficha,level:n,hp:484+22*(n-20),dmg:Math.round(7+2.15*n),gold:4+2*n,xp:22+11*n,title:a.name+' · '+n}
 }
 
@@ -1446,6 +1446,7 @@ function installCombat(){
  for(const [id,q] of Object.entries(HUNT_FICHA)){Object.assign(window.rupteryaRPG.monsterTypes[id],q);Armory.espolio[id]=HUNTS.monstros[id].espolio} // hunts.json
  for(const [id,q] of Object.entries(PESADELOS))Object.assign(window.rupteryaRPG.monsterTypes[id],q);
  for(const [id,resist] of Object.entries(DINOS)){const t=window.rupteryaRPG.monsterTypes[id];t.resist=resist;t.ataque={[MOB_TYPES[id].kind]:100}}
+ RPDefesas.monstros(window.rupteryaRPG.monsterTypes,MOB_TYPES); // armadura física ou mágica de cada monstro (defesas.json), por último: todas as fichas já existem
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
   if(Frontier.sheltered(p))return;if(!m?.cfg?.front)return damage(m,n);
@@ -1547,6 +1548,7 @@ function openGuide(i){
   // tipos de dano na cor de cada um (físico branco, mágico roxo, fogo laranja…)
   {const C=window.RPCombate,tk=k=>C?C.tinta(L[k]||k,k):document.createTextNode(L[k]||k),lista=(ks,sep)=>ks.flatMap((k,i)=>i?[sep,tk(k)]:[tk(k)]),grupos=[];
    const bateK=Object.keys(t?.ataque||{[t?.kind||'physical']:100}).map(k=>['slash','pierce','blunt'].includes(k)?'physical':k).filter((k,i,a)=>a.indexOf(k)===i),fracoK=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>k),imuneK=RPAfinidade.resumo(t?.resist).imune,passa=RPAfinidade.passa(m.id)*RPCalibragem.especie(m.id);
+   if(t?.armadura){const s=document.createElement('b');s.style.color=C.cor(t.armadura==='f'?'physical':'magic');s.textContent=RPDefesas.NOME[t.armadura];s.title=RPDefesas.DICA[t.armadura];grupos.push([s])}
    grupos.push(['Bate: ',...lista(bateK,' + ')]);if(fracoK.length)grupos.push(['Fraco: ',...lista(fracoK,', ')]);if(imuneK.length)grupos.push(['Imune: ',...imuneK.flatMap(([k,n],i)=>[...(i?[', ']:[]),C?C.tinta(n,k):n])]);
    if(!m.boss&&Math.abs(passa-1)>.04){const s=document.createElement('b');s.style.color=RPAfinidade.cor(passa);s.textContent=RPAfinidade.pc(passa);grupos.push(['Seu golpe: ',s])}
    {const e=RPMales.info(m.id);if(e){const s=document.createElement('span');s.style.color=e.cor;s.textContent=e.nome+(e.comum?'':' (só elites)');grupos.push(['Causa: ',s])}}
@@ -1572,7 +1574,7 @@ function install(){
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};$('ol-caderno').onclick=()=>{hideGuide();RPCaderno.abrir()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível, jóia nem material da Forja, pelo preço de venda. Trancado fica.
- const MATERIAIS=['ferro-ritual','aco-estelar','selo-arcano','nucleo-de-ruptura','selo-comum','selo-incomum','selo-raro','selo-lendario'];
+ const MATERIAIS=['ferro-ritual','aco-estelar','pedra-da-guarda','selo-arcano','nucleo-de-ruptura','selo-comum','selo-incomum','selo-raro','selo-lendario'];
  const espolioNaMochila=()=>rupteryaRPG.bag().map(id=>Armory.book.get(id)).filter(i=>i&&!i.slot&&i.group!=='Consumíveis'&&!MATERIAIS.includes(i.id)&&!i.joia&&!i.pet&&!window.RPCadeado?.trancado(i));
  const pintaVenda=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);$('ol-sell').textContent=l.length?'Vender espólio · +'+v.toLocaleString('pt-BR'):'Sem espólio';$('ol-sell').disabled=!l.length};
  // A bênção é com o Sacerdote, que anda pela casa (abrirBencao).

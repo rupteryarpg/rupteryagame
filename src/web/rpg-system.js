@@ -41,6 +41,7 @@ Object.assign(data.mobs,{
   Armory.book.set(item.id,item)
  }
  data.items.push(...Armory.entries,...Armory.improved);
+ for(const i of data.items)if(i.slot&&i.stats)i.stats=window.RPDefesas.unica(i.stats); // uma defesa só, também nas peças do começo
  const byId=Object.fromEntries(data.items.map(i=>[i.id,i])), slots={"Colar":"neck","Capacete":"helmet","Mochila":"bag","Arma principal":"weapon","Peitoral":"chest","Arma secundária / escudo":"offhand","Anel":"ring","Calça":"legs","Munição / acessório":"extra","Botas":"boots"};
  const starts={monk:"iron_sword",pyro:"apprentice_staff",clerig:"apprentice_staff",dwarf:"iron_hammer",viking:"iron_hammer",mage:"apprentice_staff",glad:"iron_sword",cent:"iron_sword",arch:"short_bow",hammer:"iron_hammer",lance:"iron_spear",pal:"iron_sword",sam:"iron_katana"};
  const label={...Armory.slots,weapon:"Arma",helmet:"Capacete",chest:"Peitoral",legs:"Calça",boots:"Botas",offhand:"Secundária",neck:"Colar",ring:"Anel",bag:"Mochila",extra:"Acessório"};
@@ -57,7 +58,7 @@ Object.assign(data.mobs,{
  const hint=document.getElementById("rp-inv-hint");
  function message(msg){if(hint){hint.textContent=msg;hint.hidden=false;}if(p&&!p.dead)notify(msg);}
  function icon(item){if(item.kit)return Armory.icon(item);const el=document.createElement("i");el.className="rp-item-icon";el.setAttribute("aria-hidden","true");el.style.backgroundPosition=(item.index%8/7*100)+"% "+(Math.floor(item.index/8)/3*100)+"%";return el;}
- const keys={atk:"Dano",def:"Defesa física",mdef:"Defesa mágica",hp:"Vida",mp:"Mana",haste:"Vel. ataque",move:"Vel. movimento",capacity:"Espaços",cura:"Cura"};
+ const keys={atk:"Poder",def:"Defesa física",mdef:"Defesa mágica",hp:"Vida",mp:"Mana",haste:"Vel. ataque",move:"Vel. movimento",capacity:"Espaços",cura:"Cura"};
  function itemDescription(item){let a=[item.name,(item.slot?"Nv. "+item.level+" · "+(label[item.slot]||item.slot):item.group||"Material")+" · "+item.rarity];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}const cs=label[item.slot]&&item.allowed?classes.filter(c=>item.allowed.includes(c.id)):[];if(cs.length&&cs.length<classes.length)a.push("Classe: "+cs.map(c=>c.name).join(", "));if(item.joia)a.push(RPJoias.descricao(item));const jo=RPJoias.texto(item);if(jo)a.push("Jóias "+jo);return a.join(" · ");}
  let encantos={};setInterval(()=>{if(Object.keys(encantos).length)recalc()},60000);
  // A simulação usa as mesmas regras sem vestir itens, curar ou gastar recursos.
@@ -103,6 +104,7 @@ Object.assign(data.mobs,{
    if(!ensure()||!saved)return false;
    if('encantos' in saved||'gold' in saved)encantos=saved.encantos&&typeof saved.encantos==='object'?saved.encantos:{};
    // Jóias das peças (decididas no servidor): {marca: {s: encaixes, p: [jóias]}}.
+   if('presets' in saved||'gold' in saved)p.presets=Array.isArray(saved.presets)?saved.presets:[];
    if('joias' in saved||'gold' in saved)p.joias=saved.joias&&typeof saved.joias==='object'?saved.joias:{};
    // Cadeados (servidor): {marca ou '#id': true}. Item trancado não vende, não é jogado fora nem anunciado.
    if('locks' in saved||'gold' in saved)p.locks=saved.locks&&typeof saved.locks==='object'?saved.locks:{};
@@ -161,7 +163,7 @@ Object.assign(data.mobs,{
    const vale=id=>RPTrancada.vale(Armory.book.get(id)),guardou=(r.depot||[]).filter(vale),noDepot=(r.depot||[]).filter(id=>!vale(id));
    if(guardou.length){for(const id of guardou){const i=Armory.book.get(id);float(at.x,at.y-72,'★ '+i.name,Armory.rarities[i.rank]?.color||'#ffd765')}avisa('trancada','Mochila cheia · na bolsa trancada: '+nomes(guardou),0);RPTrancada.chegou()}
    if(noDepot.length)avisa('depot','Mochila cheia · no depot: '+nomes(noDepot),45);
-   const troca=r.troca>0?r.perdidos.filter(id=>{const i=Armory.book.get(id);return i&&!i.joia&&!/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|selo-.+)$/.test(id)&&(r.modo==='eco'||!i.slot)}):[],some=r.perdidos.filter(id=>!troca.includes(id));
+   const troca=r.troca>0?r.perdidos.filter(id=>{const i=Armory.book.get(id);return i&&!i.joia&&!/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|pedra-da-guarda|selo-.+)$/.test(id)&&(r.modo==='eco'||!i.slot)}):[],some=r.perdidos.filter(id=>!troca.includes(id));
    if(troca.length)avisa('troca','Mochila cheia · '+nomes(troca)+' virou '+Number(r.troca).toLocaleString('pt-BR')+' ouro',r.modo==='eco'?0:60);
    const semBolsa=some.filter(vale),semDepot=some.filter(id=>!vale(id));
    if(semBolsa.length)avisa('perdeBolsa','Mochila e bolsa trancada cheias · perdido: '+nomes(semBolsa),0);
@@ -171,7 +173,7 @@ Object.assign(data.mobs,{
  // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.
  function sync(c,force){
    if(!ensure())return;
-   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,c.pets,c.runas,p.id]);
+   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,c.pets,c.runas,c.presets,p.id]);
    if(!force&&kit===lastKit&&lastOwner===p){updateUI();return}
    lastKit=kit;restore(c);updateUI()
  }
@@ -268,7 +270,7 @@ Object.assign(data.mobs,{
   const st=document.getElementById("rp-rpg-stats");
   const C=window.RPCombate,pp=C.papel(p.id);
   // Cada valor ligado a um tipo de dano vem na cor dele: físico branco, mágico roxo, fogo laranja, sagrado dourado, veneno verde.
-  const vals=[["Papel",pp.nome],["Passiva",pp.passiva],["Dano base",s.atk],["Tipo de dano",[C.nome(s.kind)+" ("+C.canal(s.kind).toLowerCase()+")",s.kind]],["Ataques / s",((celeste()?1.25:1)/s.rate).toFixed(2)],["Movimento",(s.speed/32).toFixed(2)+" SQM/s"],["Def. física",[s.def,"physical"]],["Def. mágica",[s.mdef,"magic"]],["Vida máxima",s.hp],["Mana máxima",s.mp],...(critAtual()?[["Crítico",critAtual()+"%"]]:[]),...(s.cura?[["Cura","+"+s.cura+" por poção e cura"]]:[])];
+  const vals=[["Papel",pp.nome],["Passiva",pp.passiva],["Poder físico",[RPDefesas.magico(p.id)?0:s.atk,"physical"]],["Poder mágico",[RPDefesas.magico(p.id)?s.atk:s.chi||0,"magic"]],...(s.chi?[["Cajado Celeste",[celeste()?"batendo com os dois poderes":"o R solta o poder mágico","magic"]]]:[]),["Tipo de dano",[C.nome(s.kind)+" ("+C.canal(s.kind).toLowerCase()+")",s.kind]],["Ataques / s",((celeste()?1.25:1)/s.rate).toFixed(2)],["Movimento",(s.speed/32).toFixed(2)+" SQM/s"],["Def. física",[s.def,"physical"]],["Def. mágica",[s.mdef,"magic"]],["Vida máxima",s.hp],["Mana máxima",s.mp],...(critAtual()?[["Crítico",critAtual()+"%"]]:[]),...(s.cura?[["Cura","+"+s.cura+" por poção e cura"]]:[])];
   if(st){st.replaceChildren();for(const [name,value] of vals){const a=document.createElement("span"),b=document.createElement("b");a.textContent=name;if(Array.isArray(value))b.append(C.tinta(String(value[0]),value[1]));else b.textContent=value;st.append(a,b);}}
   const types=document.getElementById("rp-rpg-types");if(types){types.replaceChildren();const text=(...partes)=>{const d=document.createElement("div");for(const x of partes)d.append(typeof x==="string"?x:x);types.append(d);};
    const t=(v,k)=>C.tinta(v,k),um=porCento;
@@ -279,6 +281,7 @@ Object.assign(data.mobs,{
    for(const k of window.RPEncantos.NOVOS)if(s[k])text(window.RPEncantos.texto({k,v:s[k]}));
    if(targetStats){text("Alvo: "+target.cfg.name+" · Nv. "+targetStats.level+" · "+targetStats.family);
     const mix=targetStats.ataque||{[targetStats.kind]:100},ataque=Object.entries(mix);text("Bate com ",...ataque.flatMap(([k,v],i)=>[...(i?[" + "]:[]),t(v+"% "+C.nome(k).toLowerCase(),k)]));
+    if(targetStats.armadura){const b=document.createElement("b");b.style.color=C.cor(targetStats.armadura==="f"?"physical":"magic");b.textContent=RPDefesas.NOME[targetStats.armadura];text(b)}
     text("Defesa ",t(String(targetStats.def),"physical")," física · ",t(String(targetStats.mdef),"magic")," mágica");
     const A=window.RPAfinidade,r=A.resumo(targetStats.resist),passa=A.passa(target)*window.RPCalibragem.contra(target),junta=(L,fn)=>L.flatMap(([k,n,v],i)=>[...(i?[", "]:[]),t(fn(n,v),k)]);
     if(r.fraco.length)text("Fraco a ",...junta(r.fraco,(n,v)=>n+" "+(-v)+"%"));
@@ -338,6 +341,7 @@ Object.assign(data.mobs,{
  damageMob=function(m,n){if(!m||m.dead||m.passive||!ensure()||!Number.isFinite(n)||n<=0)return;
   lastCombat=worldTime;n*=s.star.power;const parts={[s.kind]:n*(window.RPCombate.fisico(s.kind)?1:1+(s.magico||0)/100)};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;RPJoias.golpe(parts,s);
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
+  if(s.chi&&celeste())parts.magic=(parts.magic||0)+s.chi*n/Math.max(1,s.atk);
   golpeForca=n/s.star.power/Math.max(1,s.atk);
   const chance=critAtual(),local=!window.RPWorld?.live(),critico=local&&chance>0&&Math.random()*100<chance,vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*window.RPPassivas.golpe(m,s)*window.RPCalibragem.contra(m)*(1+(window.RPCaderno?.bonus(m.cfg?.ficha||m.id)||0)/100)*(critico?1.5+(s.critdano||0)/100:1);
   const alvo=data.mobs[m.cfg?.ficha||m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen,s.penetra);
@@ -399,6 +403,7 @@ Object.assign(data.mobs,{
  // Arcanista, Pyromancer e Clériga batem com o elemento da classe, qualquer que seja o cajado. As outras classes batem com o tipo físico da arma.
  if(pp.elemento)out.kind=pp.elemento;else if(!window.RPCombate.fisico(out.kind))out.kind=c[2];
  out.passivas=window.RPPassivas.conta(Object.values(equipment));out.cheio=window.RPPassivas.completo(Object.values(equipment));out.passiva=window.RPPassivas.media(out.passivas,out.cheio);
+ out.chi=base.id==='monk'?RPDefesas.chi(level):0; // poder mágico do Monge: só entra no golpe com o R aceso
  out.papel=pp.id;out.crit=Math.min(100,out.crit+(pp.crit||0));out.pen=(pp.pen||0)+window.RPPassivas.fura(out.passivas,out.cheio);out.reducao=pp.reducao||0;out.curaPct=pp.curaPct||0;
  out.haste=Math.min(40,out.haste);out.move=Math.min(30,out.move);
  out.rate=Math.max(.45,base.rate/(1+out.haste/100));out.speed=base.speed*(1+out.move/100);

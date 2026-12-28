@@ -46,8 +46,8 @@ caso('golpe sem uso não causa dano; com uso causa o valor da ficha',async()=>{
  const u=await entrar(),c=alvo('w_rat');await ir(u,c);const g=await novo(c[0])
  await u.pacote({hits:[[c[0],g,50]]});assert.equal((await mob(c[0])).hp,null)
  await u.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
- // 22 de ataque, corte, defesa 6 da Ratazana, sem fraqueza a corte: 22*100/106=20,8 de 188 de vida → 16 ou 17 das 150 unidades (70 + 80)
- const hp=(await mob(c[0])).hp;assert(hp>=133&&hp<=134,'vida '+hp)
+ // 22 de ataque, corte, defesa física 2 da Ratazana (armadura mágica), sem fraqueza a corte: 22*100/102=21,6 de 188 de vida → 17 ou 18 das 150 unidades (70 + 80)
+ const hp=(await mob(c[0])).hp;assert(hp>=132&&hp<=133,'vida '+hp)
 })
 caso('magias liberam por nível: Q no 1, E no 5, R no 15 e F no 20',async()=>{
  for(const [nivel,tecla,recusa] of [[1,'q',false],[4,'e',true],[5,'e',false],[14,'r',true],[15,'r',false],[19,'f',true],[20,'f',false]]){

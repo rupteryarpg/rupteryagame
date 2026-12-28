@@ -21,6 +21,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   // 2. Party de níveis diferentes, pela mesma porta: a mesma dungeon.
   for(const [k,q] of abas.entries())await nivel(q,k,CL[k],NIVEIS[k])
   const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const c of j.contas.slice(0,CL.length))await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,c.id]);for(const q of abas)await ate(q,()=>RPWorld.party())
+  for(const q of abas)await q.evaluate(()=>{RPWorld.lugares=()=>null}) // aqui cada um entra na sua vez: ninguém é levado pelo líder (segue-lider.js)
   const ver=q=>q.evaluate(()=>monsters.map(m=>({i:m.index%100,id:m.id,n:m.cfg.level,hp:m.maxhp,f:m.hp/m.maxhp,dmg:m.cfg.dmg,elite:m.cfg.elite||0,boss:!!m.cfg.boss,golpe:m.cfg.golpe,comum:Ecos.balance({...Frontier.noNivel(m.id,m.cfg.level),zone:m.cfg.zone}).dmg,def:rupteryaRPG.monsterTypes[m.cfg.ficha].def,mdef:rupteryaRPG.monsterTypes[m.cfg.ficha].mdef})).sort((x,y)=>x.i-y.i))
   const nivelDe=(topo,i)=>Math.round(topo*G.niveis[i===75?4:Math.floor(i/25)]/100),topoAte=k=>Math.max(...NIVEIS.slice(0,k+1)),subidas=[];let vaga
   for(const [k,q] of abas.entries()){

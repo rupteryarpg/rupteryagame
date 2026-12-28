@@ -46,6 +46,6 @@ const CHEGADAS=[...G.CHEGADAS.matchAll(/\((\d+),(\d+)\)/g)].map(m=>[+m[1],+m[2]]
  await poe(500,CHEGADAS[0][1]);await b.db.exec(volta);const antiga=await foto();assert(muda(antiga,nova).length>120);await b.db.exec(volta);assert.deepEqual(muda(antiga,await foto()),[],'desfazer de novo não muda')
  assert.deepEqual(await um(`select x,y from ${P}players where user_id=$1`,[u.id]),{x:1040,y:784},'quem estava lá volta para a praça')
  assert.equal((await um(`select count(*)::int n from ${P}olimpo_spawns where hy/64 in(${AND})`)).n,0);assert.equal((await um(`select count(*)::int n from ${P}cat_criaturas where id=any($1)`,[IDS])).n,0)
- await b.db.exec(sql);assert.deepEqual(muda(nova,await foto()),[],'aplicar outra vez')
+ await b.db.exec(sql);await b.db.exec(ler('defesas.sql'))/* roda por último e põe a armadura de cada um */;assert.deepEqual(muda(nova,await foto()),[],'aplicar outra vez')
  console.log(ARQ+': '+PASSAGENS.length+' passagens, '+CHEGADAS.length+' chegadas, '+IDS.length+' monstros, afinidade, volta e reaplicação certas');await b.fechar()
 })().catch(e=>{console.error(String(e.stack||e).slice(0,1500));process.exit(1)})

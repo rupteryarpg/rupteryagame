@@ -109,3 +109,10 @@ html body #rp-wiki button.wk-mais{min-height:32px;padding:1px 12px 4px;font-size
 #rp-wiki .wk-male-ch>span{display:grid;justify-items:center;gap:1px;padding:4px 2px 5px;background:#12131d;border:1px solid #4a3a2a}
 #rp-wiki .wk-male-ch small{font:400 16px/16px Jersey,system-ui;color:#b9ab9c}#rp-wiki .wk-male-ch b{font:400 20px/20px Jersey,system-ui;color:var(--c)}
 #rp-wiki .wk-bau{margin-top:10px}#rp-wiki .wk-bau>small{font:400 17px/1 Jersey,system-ui;color:#b9ab9c}#rp-wiki .wk-bau .wk-male-ch{grid-template-columns:repeat(4,minmax(0,96px));margin-top:6px}
+
+/* Armadura física ou mágica: o filtro no alto da lista e o escudo no canto de cada monstro (defesas.js). */
+#rp-wiki .wk-armadura{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+html body #rp-wiki .wk-armadura button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:3px 10px;font-size:17px;line-height:1}
+html body #rp-wiki .wk-armadura button[aria-pressed=true]{color:#fff1c6;border-color:#dbb163;background:#5a4425}
+html body #rp-wiki button.wk-bicho{position:relative}
+#rp-wiki .wk-couro{position:absolute;top:3px;right:3px}

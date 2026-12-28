@@ -17,7 +17,7 @@ const tela=w.xpDoNivel,antiga=n=>{const b=50*n*n-150*n+200;return n>=55&&n<=100?
  const casa=contas[NIVEIS.indexOf(60)];await b.sql(`insert into ${P}casas(user_id,descanso) values($1,'monk') on conflict(user_id) do update set descanso='monk'`,[casa.id]);await b.sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,glad,xp}','90000'),lease=$2 where user_id=$1`,[casa.id,casa.lease])
  const herois=async()=>(await b.sql(`select w.user_id,w.data->'characters' c,w.rev from ${P}world_accounts w order by 1`))
  const f0=await funcoes(),c0=await cal(),antes=await herois();await b.db.exec(sql);const depois=await herois(),f1=await funcoes()
- assert.deepEqual(await cal(),C,'os números do SQL são os de calibragem.json');w.RPCalibragem.receber(C)
+ const semNivel=({nivel,...r})=>r /* `nivel` é de defesas.sql, que entra depois */;assert.deepEqual(semNivel(await cal()),semNivel(C),'os números do SQL são os de calibragem.json');w.RPCalibragem.receber(C)
  let mexidas=0;for(const [i,a] of antes.entries()){const d=depois[i],n=a.c.glad.level;for(const c of Object.keys(a.c)){assert.equal(d.c[c].level,n,'ninguém muda de nível');assert.equal(d.c[c].gold,a.c[c].gold)
    assert.equal(d.c[c].xp,n<55?a.c[c].xp:a.c[c].xp*X.vezes,'a barra fica no lugar: '+n+' '+c);assert(d.c[c].xp<tela(n))}if(d.rev!==a.rev)mexidas++}
  assert.equal(mexidas,NIVEIS.filter(n=>n>=55).length,'só mexe em quem passou do 55')

@@ -338,6 +338,7 @@ html body #kt #kt-catalog nav{align-items:stretch}
 html body #kt #kt-catalog button[aria-pressed=true]{
  --moldura:var(--of-ativa);--mp:var(--of-p-ativa);--letra:#fff0bc;outline:2px solid #efb85d
 }
+html body #kt #kt-presets .rp-pre-on .rp-pre-b{--letra:#fff0bc;color:#fff0bc;outline:2px solid #efb85d;outline-offset:-3px;background:#4a3a22}
 html body #kt #rp-animacoes{font:400 20px/1.1 var(--of-tipo);min-height:34px;width:100%}
 html body #kt #kt-catalog #kt-filters :is(input,select),html body #kt #rp-animacoes{
  border:1px solid #786655!important;background:#101118!important;color:#e1e4da!important;box-shadow:inset 2px 2px #080910;border-radius:0
@@ -935,3 +936,13 @@ html body #kt-encanto .al-fundo{position:absolute;inset:0;z-index:11}
  html body #kt-encanto .al-sorte{padding:5px 4px} html body #kt-encanto .al-rots{padding-right:3px} html body #kt-encanto .al-rots small{font-size:14px} html body #kt-encanto .of-rar .al-nome{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html body #kt-encanto .al-runa.al-parou,html body #kt-encanto .of-palco.al-espera button.al-peca.of-vazio{animation:none}}
 html body #kt-encanto button.of-eco{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+
+/* Pedra da Guarda na bigorna: a segunda defesa da peça (oficios.js → guarda). */
+html body #kt-encanto .of-guarda{display:flex;align-items:center;gap:10px;padding:5px 10px;border:1px solid #6b5630;background:#1d1814;max-width:100%}
+html body #kt-encanto .of-guarda .kt-art{flex:none}
+html body #kt-encanto .of-guarda-t{display:grid;gap:1px;text-align:left;font:400 19px/1 var(--of-tipo)}
+html body #kt-encanto .of-guarda-t b{font-weight:400;color:#f3e6c4}
+html body #kt-encanto .of-guarda-t small{font-size:16px;color:#c9b891}
+html body #kt-encanto .of-guarda .of-custo{font-size:20px}
+html body #kt-encanto .of-guarda .of-acao{min-width:0;padding:4px 14px}
+@media(max-width:480px){html body #kt-encanto .of-guarda{flex-wrap:wrap;justify-content:center}}

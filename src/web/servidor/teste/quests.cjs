@@ -18,7 +18,8 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
  try{
   // ── o banco, o gerador e o jogo dizem a mesma coisa
   assert.deepEqual((await sql(`select valor from ${P}cat_config where chave='quests'`))[0].valor,regras(),'quests.json e quests.sql diferentes: rode node servidor/gerar-quests.cjs')
-  assert(fs.readFileSync(path.join(__dirname,'../quests.sql'),'utf8').includes(criaturas()),'criaturas de quests.sql e catalogo.sql diferentes: rode node servidor/gerar-quests.cjs')
+  const semDef=t=>t.replace(/^( *\('\w+',\d+,\d+,\d+,(?:true|false),\d+,\d+),\d+,\d+,/gm,'$1,') // a defesa de cada bicho é de defesas.sql, que entra depois (servidor/teste/defesas.cjs)
+  assert(semDef(fs.readFileSync(path.join(__dirname,'../quests.sql'),'utf8')).includes(semDef(criaturas())),'criaturas de quests.sql e catalogo.sql diferentes: rode node servidor/gerar-quests.cjs')
   const ids=G.lista.map(q=>q.id);assert.equal(new Set(ids).size,ids.length);assert.deepEqual(G.lista.map(q=>q.nivel),G.lista.map(q=>q.nivel).slice().sort((a,b)=>a-b),'a lista vai do menor ao maior nível');assert(G.lista[0].nivel===1&&G.lista.at(-1).nivel===200)
   await j.entrar(p,'glad','Rupttor')
   const faltam=await p.evaluate(()=>{const r=[];for(const q of RPQuests.G.lista){if(!Frontier.special[q.regiao]?.spawns.length)r.push(q.id+' região');for(const s of q.passos)for(const [k] of s.alvos||[])if(!Frontier.special[q.regiao].spawns.some(v=>v[1]===k))r.push(q.id+' '+k+' não nasce em '+Frontier.special[q.regiao].name)}return r});assert.deepEqual(faltam,[])

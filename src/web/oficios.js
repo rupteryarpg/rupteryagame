@@ -15,8 +15,8 @@ const RPOficios=window.RPOficios=(()=>{
 
  // Atributos da peça como o servidor conta (atributos_peca): tira as linhas do catálogo, põe as da peça e o elemento infundido.
  function peca(i){
-  const j=da(i);if(!i?.stats||!j||(!j.a&&!j.el&&!j.en))return i;
-  let st=i.stats;
+  const j=da(i);if(!i?.stats||!j||(!j.a&&!j.el&&!j.en&&!j.d&&!j.g))return i;
+  let st=RPDefesas.daPeca(i.stats,j);
   if(j.a&&i.afixos&&!i.echo){const f=i.afixosFracao||1,neg={};
    for(const [k,v] of Object.entries(i.afixos))neg[k]=typeof v==='number'?-v:Object.fromEntries(Object.entries(v).map(([e,n])=>[e,-n]));
    st=RPAfixos.somar(RPAfixos.somar(st,neg,f),j.a,f)}
@@ -40,7 +40,7 @@ const RPOficios=window.RPOficios=(()=>{
   camada=el('div','of-brilho'+(falhou?' of-falha':''));camada.style.setProperty('--of-cor',cor);camada.setAttribute('role','status');
   const tela=document.createElement('canvas');tela.className='of-faiscas';
   const caixa=el('div','of-caixa');
-  caixa.append(el('small','of-tipo',{forja:'Forja',joia:'Jóia encaixada',encanto:'Encantamento',falha:'A forja falhou'}[tipo]||''),el('strong','of-titulo',o.titulo||''));
+  caixa.append(el('small','of-tipo',{forja:'Forja',joia:'Jóia encaixada',guarda:'Pedra gravada',encanto:'Encantamento',falha:'A forja falhou'}[tipo]||''),el('strong','of-titulo',o.titulo||''));
   if(o.linha)caixa.append(el('span','of-linha',o.linha));
   for(const [t,c] of o.linhas||[]){const l=el('span','of-linha',t);l.style.color=c;caixa.append(l)}
   const pw=el('div','of-poder');caixa.append(pw);
@@ -120,7 +120,7 @@ const RPOficios=window.RPOficios=(()=>{
   const s=raw();if(!s)return [];const out=[];
   for(const k of positions){const i=book.get(s.equipment?.[k]);if(i?.slot&&i.slot!=='bag'&&!i.joia)out.push({i,onde:{slot:k},corpo:true})}
   (s.bag||[]).forEach((id,n)=>{const i=book.get(id);if(i?.slot&&i.slot!=='bag'&&!i.joia&&!i.pieces)out.push({i,onde:{posicao:n},corpo:false})});
-  return tipo==='forja'?out.filter(x=>x.i.forge||x.i.tier===FORJA.graus):tipo==='encanto'?out.filter(x=>RPEncantos.pode(x.i)):out
+  return tipo==='forja'?out.filter(x=>x.i.forge||x.i.tier===FORJA.graus||RPDefesas.defende(x.i)):tipo==='encanto'?out.filter(x=>RPEncantos.pode(x.i)):out
  }
  const chave=x=>x.i.starTag||JSON.stringify(x.onde);
  // A peça escolhida, achada de novo a cada desenho: a posição na mochila muda quando os materiais saem.
@@ -203,8 +203,9 @@ const RPOficios=window.RPOficios=(()=>{
   // Os encaixes dos materiais ficam no chão mesmo sem peça, apagados, para mostrar o que a bigorna pede.
   const tem=[material(palco,B.mats[0],book.get('ferro-ritual'),conta('ferro-ritual'),f?.ferro||0),
    mat?material(palco,B.mats[3],book.get(mat),conta(mat),1):true];
+  if(i)guarda(d,x,j,st);
   if(!f){
-   info.append(el('div','of-vazia',i?'Forja máxima: +'+FORJA.graus:'Arraste uma peça para a bigorna'));
+   info.append(el('div','of-vazia',i?i.tier===FORJA.graus?'Forja máxima: +'+FORJA.graus:'Esta peça não vai para a forja':'Arraste uma peça para a bigorna'));
    const b=button('Forjar',()=>{},'of-acao');b.disabled=true;acoes.append(b);return
   }
   const e=j.e||0,chance=e>=100?1:f.chance,prox=book.get(stars.tagged(f.id,i.starTag));
@@ -226,6 +227,20 @@ const RPOficios=window.RPOficios=(()=>{
   },'of-acao');
   b.disabled=!!falta;if(falta){b.title=falta;st.textContent=falta}else st.textContent='';
   acoes.append(custo,b)
+ }
+ // Pedra da Guarda: a defesa que falta na peça, mais fraca do que a de uma que já caiu com as duas (defesas.js; operação `guarda` no servidor).
+ function guarda(d,x,j,st){
+  const i=x.i;if(!RPDefesas.defende(i)||j.d==='a'||j.g||!online())return;
+  const C=RPDefesas.C.pedra,pedra=book.get(C.id),tem=conta(C.id),custo=RPDefesas.custo(i),depois=RPDefesas.daPeca(i.stats,{...j,g:1}),agora=RPDefesas.daPeca(i.stats,j),k=(depois.def||0)>(agora.def||0)?'def':'mdef';
+  const c=el('div','of-guarda'),art=el('span','kt-art'),t=el('div','of-guarda-t');art.append(icon(pedra));
+  t.append(el('b','','+'+fmt((depois[k]||0)-(agora[k]||0))+' '+(k==='def'?'def. física':'def. mágica')),el('small','',pedra.name+' '+fmt(tem)+'/1'));
+  const preco=el('span','of-custo'+(p.gold>=custo?'':' of-falta'));preco.append(icAtrib('ouro'),fmt(custo));
+  const falta=!tem?problem('sem_pedra'):bloqueio(custo),b=button('Gravar',async()=>{
+   const res=await pedir('guarda',{...(x.onde.slot?{slot:x.onde.slot}:{posicao:x.onde.posicao}),item:i.starBase||i.id,...(i.starTag?{marca:i.starTag}:{})},b,st);if(!res)return;
+   const dt=res.a.detalhe||{};if(dt.marca)banca={...banca,chave:dt.marca};
+   martelada(d,true,()=>{efeito('guarda',{som:'joia',cor:k==='def'?'#a9cdf2':'#c3a4ff',titulo:i.name,linha:(k==='def'?'Defesa física':'Defesa mágica')+' gravada!',antes:x.corpo?res.antes:0});st.textContent='';desenha('forja')})
+  },'of-acao');b.disabled=!!falta;b.title=falta||'Grava na peça a defesa que falta';
+  c.append(art,t,preco,b);d.querySelector('.of-escolhas').append(c)
  }
  // ─── efeitos do palco: biblioteca pixelfx (RPOlympFX), no mesmo pixel do palco ───
  function toca(tela,lista,fim,LW=AW,LH=AH){

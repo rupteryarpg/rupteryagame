@@ -62,6 +62,10 @@ for(const item of entries)if(item.kit&&VIDA_PECA[item.slot]){const orig=item.ech
 RPAfixos.aplicar(entries);
 // @include forca-itens.js
 RPForca.aplicar(entries);
+// Uma defesa só por peça, física ou mágica (defesas.js). Depois da força, antes da forja.
+// @include defesas-arte.js
+// @include defesas.js
+RPDefesas.entradas(entries);RPDefesas.aplicar(entries);
 // Passiva dos itens de chefe, que cresce com as peças do mesmo chefe (passivas.js).
 // @include passivas.js
 // Nível máximo 200: o nível pedido pelos itens vai até 75. Até o 20 nada muda; acima, 20 + (nível − 20) × 55 ÷ 150
@@ -154,7 +158,7 @@ for(const i of entries){
  for(let j=1;j<=FORJA.graus;j++){
   const ganho=g=>Math.max(step*g,Math.round(i.stats[k]*.04*g)),id=i.id+'~'+j,stats={...i.stats,[k]:i.stats[k]+ganho(j)};
   const t={...i,id,forge:null,baseId:i.id,tier:j,name:i.name+' +'+j,stats,values:{...i.values,[field]:stats[k]}};
-  prev.forge={id,cost:FORJA.custo(i.level,i.rank,j),ferro:FORJA.ferro(j),chance:FORJA.chance(j),gain:'+'+(ganho(j)-ganho(j-1))+' '+({atk:'ataque',def:'defesa',mdef:'def. mágica',hp:'PV',mp:'mana',crit:'% crítico'})[k]};
+  prev.forge={id,cost:FORJA.custo(i.level,i.rank,j),ferro:FORJA.ferro(j),chance:FORJA.chance(j),gain:'+'+(ganho(j)-ganho(j-1))+' '+({atk:'de poder',def:'def. física',mdef:'def. mágica',hp:'PV',mp:'mana',crit:'% crítico'})[k]};
   improved.push(t);book.set(id,t);prev=t
  }
 }
@@ -172,6 +176,7 @@ const problems={mudou:'A mochila mudou. Confira os itens.',trancado:'Item tranca
  forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
 Object.assign(problems,{pet_nivel:'Seu herói ainda não tem nível para este pet.',pet_missao:'Pet de quest não pode ser vendido.',pet_repetido:'Você já tem este pet.',sem_pet:'Este pet não está com você.',sem_pontos:'Faltam pontos do Caderno.',runa_cheia:'Todas as vagas de runa estão em uso.'});
 const problem=code=>problems[code]||'Não foi possível concluir.';
+Object.assign(problems,{sem_pedra:'Falta uma Pedra da Guarda na mochila.',ja_tem_guarda:'Esta peça já tem as duas defesas.',sem_defesa:'Só peça de defesa recebe a Pedra da Guarda.',presets_cheios:'Você já tem 6 presets. Apague um.',preset_vazio:'Vista alguma peça antes de salvar.',em_combate:problems.em_combate||'Espere 2 segundos sem lutar.'});
 Object.assign(problems,{tem_joias:'Remova as jóias no Ferreiro antes de vender ou jogar fora.',sem_joia:'Essa jóia não está na mochila.',sem_encaixe:'Esta peça não tem encaixe livre.',
  joia_errada:'Essa jóia não encaixa neste tipo de peça.',sem_encaixes:'Esta peça não tem encaixes.',joia_invalida:'Jóia inválida.',
  poucas_joias:'Faltam jóias iguais para a fusão.',joia_maxima:'A Perfeita é o maior tamanho.',
@@ -781,6 +786,7 @@ function icon(i){
  if(pintado){out.classList.add('rp-pintado');out.style.backgroundPosition=-pintado[0]+'px '+-pintado[1]+'px';return out}
  if(i.glyph)return itemVivo(ecoIcon(out,i),i.glyph==='trofeu'?anims.trofeu:null);
  if(i.joia)return RPJoias.icone(out,i);
+ if(i.arte){out.style.backgroundImage='url('+i.arte+')';out.style.backgroundPosition='0 0';out.style.backgroundSize='32px 32px';return out}
  if(i.pet)return window.RPPets?.icone(out,i.pet)||out;
  if(i.echoOf)out.style.filter=stars.awake(i)?'saturate(1.35) brightness(1.2) drop-shadow(0 0 2px #ffcc64)':'grayscale(1) brightness(1.45) contrast(1.06) drop-shadow(0 0 1px #dceeffad)';
  const [x,y]=sheet[i.baseId||i.id];
@@ -810,8 +816,8 @@ function statsLabel(i){
  if(i.pet)return RPPetsDados.texto(i.pet);
  i=stars.effective(i);
  if(i.group==='Consumíveis')return (i.values.heal?RPPocao.texto(i.id):i.values.refill?'Recupera '+i.values.refill+' de mana':'Protege contra veneno por 12 s')+((i.level||1)>1?' · Nível '+i.level:'');
- if(i.kit)return Object.entries(i.values).map(([k,v])=>(v<0?'−':'+')+Math.abs(v)+(k==='crit'?'%':'')+' '+({attack:'ataque',protection:'defesa',health:'PV',mana:'mana',resist:'def. mágica',crit:'crítico',capacity:'espaços',elemental:i.element?.toLowerCase()}[k]||attrs[k])).concat(Object.entries(i.stats?.elements||{}).map(([k,v])=>'+'+v+'% do golpe como '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(Object.entries(i.stats?.resist||{}).map(([k,v])=>(v>0?'+':'−')+Math.abs(v)+'% proteção a '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(i.afixos?['Afixos: '+RPAfixos.linhas(i.afixos).map(x=>x[0]).join(', ')+(i.afixosFracao?' (¼ no Eco)':'')]:[]).join(' · ')||i.subtype;
- const names={atk:'ataque',def:'defesa',mdef:'def. mágica',hp:'PV',mp:'mana',capacity:'espaços',haste:'% vel. de ataque',move:'% movimento'};
+ if(i.kit)return Object.entries(i.values).map(([k,v])=>(v<0?'−':'+')+Math.abs(v)+(k==='crit'?'%':'')+' '+({attack:RPDefesas.nomePoder(i).toLowerCase(),protection:'def. física',health:'PV',mana:'mana',resist:'def. mágica',crit:'crítico',capacity:'espaços',elemental:i.element?.toLowerCase()}[k]||attrs[k])).concat(Object.entries(i.stats?.elements||{}).map(([k,v])=>'+'+v+'% do golpe como '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(Object.entries(i.stats?.resist||{}).map(([k,v])=>(v>0?'+':'−')+Math.abs(v)+'% proteção a '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(i.afixos?['Afixos: '+RPAfixos.linhas(i.afixos).map(x=>x[0]).join(', ')+(i.afixosFracao?' (¼ no Eco)':'')]:[]).join(' · ')||i.subtype;
+ const names={atk:RPDefesas.nomePoder(i).toLowerCase(),def:'def. física',mdef:'def. mágica',hp:'PV',mp:'mana',capacity:'espaços',haste:'% vel. de ataque',move:'% movimento'};
  return Object.entries(i.stats).map(([k,v])=>names[k]?'+'+v+' '+names[k]:k==='kind'?'':Object.entries(v).map(([a,val])=>'+'+val+'% '+a).join(' ')).filter(Boolean).join(' · ')
 }
 
@@ -831,6 +837,7 @@ function setup(){
     <div class="rw-vitals"><div><span id="kt-nick"></span><small id="kt-level"></small></div><div id="kt-life"></div><div id="kt-mana"></div></div>
    </section>
   </div>
+  <div id="kt-presets" class="rp-presets" hidden></div>
   <div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div>
   <div class="rw-strip"><span id="kt-gold"></span></div>
   <div class="rw-buttons"><button id="kt-quick">Vestir o melhor</button><button id="kt-forge">Forja</button><button id="kt-sell">Vender</button></div>`;
@@ -993,11 +1000,14 @@ async function act0(op,key,destination=main){
 
 const offName=id=>['mage','pyro','clerig'].includes(id)?'Grimório':id==='viking'?'Segundo machado':'Escudo';
 const slotName=(k,i)=>k==='offhand'?(i?.subtype||offName(p.id)):k==='ring'?'Anel 1':k==='ring2'?'Anel 2':label[k];
-const statNames={atk:'Ataque',def:'Defesa',mdef:'Def. mágica',hp:'Vida',mp:'Mana',crit:'Crítico',haste:'Vel. de ataque',move:'Movimento',capacity:'Espaços',cura:'Cura'};
+// O nome do poder na ficha do herói é o dele: físico ou mágico (defesas.js).
+const nomeAtrib=k=>k==='atk'?RPDefesas.poderDe(p.id):statNames[k];
+const statNames={atk:'Poder de ataque',def:'Def. física',mdef:'Def. mágica',hp:'Vida',mp:'Mana',crit:'Crítico',haste:'Vel. de ataque',move:'Movimento',capacity:'Espaços',cura:'Cura'};
 let picked=null;
 function pick(v){picked=v;const s=raw();if(s)drawDetail(s)}
 // @include poder.js
 // @include ficha.js
+// @include presets.js
 const curto=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',')+'M':fmt(n);
 // Boneco de outro jogador (dois cliques nele): o mesmo desenho do equipamento, com nível e poder. Só para ver.
 function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
@@ -1066,6 +1076,7 @@ function drawPaper(s){
  }
  if(shown(attributes))atributos(s)
  get('main').textContent='Bolsas';
+ RPPresets.desenha();
  const can=quickPick(s);get('quick').disabled=!can||pending;
  get('quick').title=can?'Veste da mochila o que dá mais Poder e a bolsa maior, também no lugar do que você usa':'Você já está com o melhor que há na mochila';
  drawInline(s);drawDetail(s)

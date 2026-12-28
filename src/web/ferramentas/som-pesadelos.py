@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sons dos três mundos de pesadelo das rupturas (lago, tear e serra): vozes dos chefes, golpes, mecânicas, gritos espaçados e o fundo de cada mapa.
 Uso: SOM_BRUTO=/pasta/das/gravações python3 som-pesadelos.py [pasta de prova] [--grava] [filtro]
-As 41 gravações saíram do ElevenLabs em 28/12/2026 (descrições originais, sem nome de filme nem de personagem). Guardadas em rupterya/som-e-mecanicas-pesadelos/gravacoes."""
+As 35 gravações saíram do ElevenLabs em 28/12/2026 (descrições originais, sem nome de filme nem de personagem). Guardadas em rupterya/som-e-mecanicas-pesadelos/gravacoes."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from oficina_som import *
@@ -25,52 +25,46 @@ def berro(s=0,seg=1.6):
             f=fonte.copy();f[:X]*=w;f[-X:]*=w[::-1];q=f[:len(y)-i];y[i:i+len(q)]+=g*q;i+=passo-X
     return fita(satura(grave(c(y),120,4),1.6),s) if s else satura(grave(c(y),120,4),1.6)
 V=lambda n,a,b,fi=3,fo=80,s=0,s2=None:c(fita(p(n,a,b,fi,fo),s,s2)) if s or s2 is not None else c(p(n,a,b,fi,fo))
-def tesourao(s):
-    """A tesoura grande: a raspada da abertura vem baixa na gravação e sobe aqui; as lâminas batem a 0,34 s."""
-    v=2**(-s/12);x=forma(p('tesoura-abre',1.035-.34/v,1.6,40,350),[(0,12),(.27/v,12),(.325/v,0),(1,0)]);return c(fita(x,s))
 pancada=lambda s=0,dur=.5:c(lp(forma(fita(p('combate/rocha-2'),-9+s),[(0,0),(dur,-22)]),260))
 longe=lambda x,corte,t60=2.6,m=.55:sala(lp(hp(x,180),corte),t60,m,corte,55)
 # nome: (som, volume percebido, teto)
 S={
- # ── Algoz do Lago: bota encharcada na tábua, taco de madeira, peito cheio de água. No ataque comum a madeira estala a 0,088 s, a folga que audio.js dá
+ # ── Algoz do Lago: bota encharcada na tábua, facão pesado, peito cheio de água
  'bestiario/q_carrasco/alerta':(lambda:mix(1.25,(c(sala(hp(le('lago-gemido')[int(.16*SR):],40),.7,.25,1800)),0,0),(V('agua-morta',.02,.7,20,300,-4),.05,-14)),-21,-6),
- 'bestiario/q_carrasco/ataque-1':(lambda:mix(.8,(V('taco-bate',.137,.95,12,260),0,0),(pancada(1,.35),.083,-8)),-19.4,-5),
- 'bestiario/q_carrasco/ataque-2':(lambda:mix(.8,(V('taco-bate',.145,.95,12,260,-2),0,0),(pancada(-1,.35),.083,-8)),-19.4,-5),
- # o corpo bate a 0,97 s e o taco quica na tábua logo depois
- 'bestiario/q_carrasco/queda':(lambda:mix(2.7,(V('lago-gemido',.18,1.45,6,300,-4,-9),0,-1),(pancada(-2),.95,-3),(V('lago-cai',0,2.0,2,700,-2),.97,0),(V('taco-chao',.045,.6,2,200,5),1.03,-9),(V('taco-chao',.045,.4,2,160,8),1.17,-15)),-18.3,-5),
+ 'bestiario/q_carrasco/ataque-1':(lambda:mix(.8,(V('lamina-curta',.27,.95,20,200,-2),0,0),(V('passo-doca',.15,.6,2,200),.13,-8)),-19.4,-5),
+ 'bestiario/q_carrasco/ataque-2':(lambda:mix(.8,(V('lamina-curta',.27,.95,20,200,-4),0,0),(V('lamina',1.42,1.95,20,160,-2),.0,-6)),-19.4,-5),
+ 'bestiario/q_carrasco/queda':(lambda:mix(2.7,(V('lago-gemido',.18,1.45,6,300,-4,-9),0,-1),(pancada(-2),1.0,-3),(V('lago-cai',0,2.0,2,700,-2),1.03,0)),-18.3,-5),
  'bestiario/q_carrasco/movimento-1':(lambda:mix(.42,(V('passo-doca',.15,.55,3,200),0,0)),-23.2,-7),
  'bestiario/q_carrasco/movimento-2':(lambda:mix(.42,(V('passos-lago',.53,.93,3,200),0,0)),-23.2,-7),
  'pesadelos/lago-passo-1':(lambda:mix(.95,(V('passo-doca',.15,1.0,2,320,-3),0,0),(pancada(),0,-5),(V('agua-morta',.38,.95,4,350,3),.02,-13)),-17.5,-4),
  'pesadelos/lago-passo-2':(lambda:mix(.95,(V('passos-lago',.53,1.25,2,320,-2),0,0),(pancada(2),0,-6),(V('lago-cai',.02,.6,4,400,2),.02,-14)),-17.5,-4),
- # arrasta o taco na tábua, corta o ar e desce no chão a 1,60 s
- 'pesadelos/lago-taco':(lambda:mix(2.7,(V('taco-arrasta',.1,1.42,60,200,-1),0,-13),(V('taco-bate',.06,1.0,20,250,-3),1.432,-5),(V('taco-chao',0,1.7,3,500,-1),1.542,0),(pancada(-1,.6),1.595,-4)),-17.5,-4),
+ # começa no arrasto do facão; o corte cai a 1,60 s
+ 'pesadelos/lago-facao':(lambda:mix(2.35,(forma(c(p('lamina',0,2.3,30,300)),[(0,4),(1.42,4),(1.5,0),(2.3,0)]),0,0),(V('lamina-curta',.33,.95,5,250,-5),1.54,-4),(pancada(),1.59,-6)),-18,-4),
  # a água sobe e estoura a 0,41 s
  'pesadelos/lago-agua':(lambda:mix(1.6,(V('agua-morta',0,1.55,10,500),0,0),(V('lago-gemido',.3,.85,20,200,-6),.05,-13)),-19,-5),
  'pesadelos/timao-1':(lambda:mix(1.0,(V('timao',1.18,2.12,20,150),0,0)),-21,-6),
  'pesadelos/timao-2':(lambda:mix(1.0,(V('timao',1.72,2.62,20,150,-1.5),0,0)),-21,-6),
  'pesadelos/comporta':(lambda:mix(2.3,(V('comporta',.12,2.2,5,600),0,0),(V('lago-cai',0,1.6,30,600,-5),.12,-8),(pancada(-3,.8),.2,-2)),-17.5,-4),
- # ── Pesadelo: tesoura grande, linha que arrebenta, ar que some. As lâminas fecham a 0,088 s no ataque comum
+ # ── Pesadelo: pano grosso que rasga, ar que some, vidro
  'bestiario/q_tecelao/alerta':(lambda:mix(1.15,(c(sala(hp(le('sombra-rosna')[int(.12*SR):int(1.2*SR)],60),.9,.25,2600)),0,0)),-21,-6),
- 'bestiario/q_tecelao/ataque-1':(lambda:mix(.75,(V('tesoura-abre',.945,1.55,10,250),0,0),(V('rasgo',.44,.9,10,220,3),.09,-15)),-19.4,-5),
- 'bestiario/q_tecelao/ataque-2':(lambda:mix(.75,(V('tesoura-abre',.955,1.55,10,250,-2),0,0),(V('rasgo',.44,.9,10,220),.09,-15)),-19.4,-5),
- # a tesoura fecha sozinha a 0,94 s, ele tomba a 1,35 e vira cinza dali em diante
- 'bestiario/q_tecelao/queda':(lambda:mix(2.95,(V('sombra-cai',.34,2.6,4,600,-1,-4),0,0),(V('tesoura-abre',.98,1.55,8,300,-2),.88,-3),(pancada(0,.4),1.33,-5),(c(lp(V('sombra-queima',.15,1.35,250,600),5200)),1.65,-11)),-18.3,-5),
- 'bestiario/q_tecelao/movimento-1':(lambda:mix(.34,(c(lp(borda(fita(p('passos/pedra-01'),-4),3,90),1500)),0,0),(c(hp(V('tesoura-abre',.1,.4,60,160),2500)),.02,-19)),-25.5,-9),
- 'bestiario/q_tecelao/movimento-2':(lambda:mix(.34,(c(lp(borda(fita(p('passos/pedra-03'),-4),3,90),1500)),0,0),(c(hp(V('tesoura-abre',.4,.7,60,160,-1),2500)),.02,-19)),-25.5,-9),
- # a tesoura do sonho abre raspando e fecha a 0,34 s do começo
- 'pesadelos/tear-corta-1':(lambda:mix(1.25,(tesourao(-3),0,0),(pancada(3,.3),.335,-7),(V('rasgo',.44,1.2,8,350),.34,-13)),-18,-4),
- 'pesadelos/tear-corta-2':(lambda:mix(1.25,(tesourao(-5),0,0),(pancada(1,.3),.335,-7),(V('rasgo',.44,1.2,8,350,-3),.34,-13)),-18,-4),
- # puxa o ar por 0,9 s, a tesoura corta as linhas a 1,05 s e o sono cai num baque
- 'pesadelos/tear-sono':(lambda:mix(2.4,(borda(c(hp(V('copias',.1,1.05,40,200,-5),120))[::-1],500,5),.0,-6),(V('sono',.17,1.9,4,700),.99,0),(V('fios-corta',.98,1.34,4,120),.962,-3),(V('tesoura-abre',.98,1.5,4,250),1.0,-7),(V('sombra-rosna',.5,1.1,60,300,-9),.95,-13)),-18.5,-5),
- 'pesadelos/tear-copias':(lambda:mix(1.7,(V('copias',.08,1.7,10,600),0,0),(V('tesoura-abre',.05,.86,60,200,3),.12,-9)),-18,-4.5),
+ 'bestiario/q_tecelao/ataque-1':(lambda:mix(.75,(V('rasgo',.36,1.05,30,220,2),0,0)),-19.4,-5),
+ 'bestiario/q_tecelao/ataque-2':(lambda:mix(.75,(V('rasgo',.36,1.05,30,220,-1),0,0)),-19.4,-5),
+ 'bestiario/q_tecelao/queda':(lambda:mix(2.7,(V('sombra-cai',.34,2.6,4,600,-1,-4),0,0),(V('rasgo',.36,1.2,10,300,-4),1.7,-8)),-18.3,-5),
+ 'bestiario/q_tecelao/movimento-1':(lambda:mix(.34,(c(lp(V('rasgo',.95,1.35,60,180,-5),1600)),0,0),(c(lp(borda(fita(p('passos/pedra-01'),-5),6,60),700)),.02,-4)),-25.5,-9),
+ 'bestiario/q_tecelao/movimento-2':(lambda:mix(.34,(c(lp(V('rasgo',.85,1.25,60,180,-7),1600)),0,0),(c(lp(borda(fita(p('passos/pedra-03'),-5),6,60),700)),.02,-4)),-25.5,-9),
+ # rasga a 0,16 s do começo
+ 'pesadelos/tear-rasgo-1':(lambda:mix(1.1,(V('rasgo',.36,1.3,20,380),0,0),(V('combate/garra-2',0,None,2,120,-4),.12,-9)),-18,-4),
+ 'pesadelos/tear-rasgo-2':(lambda:mix(1.1,(V('rasgo',.36,1.3,20,380,-3),0,0),(V('combate/garra-3',0,None,2,120,-6),.13,-9)),-18,-4),
+ # puxa o ar por 0,9 s e fecha num baque
+ 'pesadelos/tear-sono':(lambda:mix(2.4,(borda(c(hp(V('copias',.1,1.05,40,200,-5),120))[::-1],500,5),.0,-6),(V('sono',.17,1.9,4,700),.95,0),(V('sombra-rosna',.5,1.1,60,300,-9),.95,-13)),-18.5,-5),
+ 'pesadelos/tear-copias':(lambda:mix(1.7,(V('copias',.08,1.7,10,600),0,0),(V('rasgo',.36,1.1,20,300,4),.1,-9)),-18,-4.5),
  'pesadelos/tonel':(lambda:mix(2.9,(V('carga-cai',1.02,1.5,2,200,5),0,-6),(V('tonel',0,2.8,1,800),.03,0),(c(p('combate/fogo-2')),.2,-4),(c(lp(forma(V('tonel',.6,2.9,200,900,-3),[(0,0),(2.3,-8)]),2600)),.3,-9)),-17,-4),
  'pesadelos/tear-queima':(lambda:mix(1.7,(V('sombra-queima',0,1.6,5,450),0,0)),-18.5,-5),
  # ── Açougueiro: a serra de verdade
  'bestiario/q_acougueiro/alerta':(lambda:mix(1.35,(c(sala(grave(hp(le('bruto-urro'),50),160,4),.6,.22,2400)),0,0)),-20.5,-6),
  'bestiario/q_acougueiro/ataque-1':(lambda:mix(.8,(V('serra-passa',.1,.85,10,260),0,0),(V('serra-corte',.2,.6,10,200),.2,-5)),-19.4,-5),
  'bestiario/q_acougueiro/ataque-2':(lambda:mix(.8,(V('serra-passa',.1,.85,10,260,-2),0,0),(V('serra-corte',.85,1.3,10,200,-1),.2,-5)),-19.4,-5),
- # solta a serra: ela quica a 0,51 s e a 0,81 s, junto com o corpo, e o motor morre no chão
- 'bestiario/q_acougueiro/queda':(lambda:mix(2.7,(V('serra-engasga',.3,1.3,4,200,0,-5),0,-2),(c(fita(p('bruto-urro',.05,1.35,8,350),-2,-8)),.05,0),(V('carga-cai',1.03,1.6,2,250,2),.5,-7),(pancada(-2,.8),.79,-1),(V('carga-cai',1.03,1.7,2,300),.81,-6),(V('serra-engasga',.3,1.5,60,600,-5,-14),.95,-9),(V('ganchos',2.1,2.9,4,300),1.7,-14)),-18.3,-5),
+ 'bestiario/q_acougueiro/queda':(lambda:mix(2.7,(V('serra-engasga',.3,1.3,4,200,0,-5),0,-2),(c(fita(p('bruto-urro',.05,1.35,8,350),-2,-8)),.1,0),(pancada(-2,.8),1.15,-1),(V('carga-cai',1.03,1.7,2,300),1.17,-5),(V('ganchos',2.1,2.9,4,300),1.7,-12)),-18.3,-5),
  'bestiario/q_acougueiro/movimento-1':(lambda:mix(.34,(c(lp(borda(fita(p('passos/pedra-02'),-7),2,90),1400)),0,0),(V('ganchos',2.12,2.4,4,120,2),.03,-20)),-23.5,-7),
  'bestiario/q_acougueiro/movimento-2':(lambda:mix(.34,(c(lp(borda(fita(p('passos/pedra-04'),-8),2,90),1400)),0,0)),-23.5,-7),
  # um puxão da corda: o motor tosse e morre

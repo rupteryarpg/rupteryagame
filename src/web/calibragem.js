@@ -4,19 +4,17 @@
 // Usam: elites.js (vida e golpe do monstro na tela), rpg-system.js (dano do herói), a Casa de Caça (game.js), o farm automático (hunt.js) e a ficha do alvo.
 const RPCalibragem=window.RPCalibragem=(()=>{
  let C=null,n=1,dito='';
- const vale=m=>{const c=m?.cfg;return !!c&&!m.passive&&!c.boss&&!c.echo&&!c.room&&!c.dev&&c.zone>0&&c.zone<21};
+ const vale=m=>{const c=m?.cfg;return !!c&&!m.passive&&!c.boss&&!c.echo&&!c.room&&!c.dev&&c.zone>0&&(c.zone<21||c.zone>32)}; // caçada: 1 a 20 e, do 33 em diante, as hunts do 60 ao 100; de 21 a 32 são dungeon e ruptura
  const nivelDe=m=>window.rupteryaRPG?.monsterTypes?.[m?.cfg?.ficha||m?.id||m]?.level??m?.cfg?.level??0;
+ const reta=(L,x)=>{let a=null;for(const b of L){if(a&&x<=b[0])return (a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))/100;a=b}return a[1]/100};
+ const alem=(v,heroi,monstro)=>monstro-heroi-Math.max(v.folga+Math.max(0,Math.floor(((v.novato||0)-heroi)/2)),Math.floor(heroi*v.folgaPct/100)); // níveis acima do herói, já sem a folga
  // Quanto o golpe do herói vale num monstro acima dele: 1 = inteiro. A mesma conta de nivel_golpe.
- function golpe(heroi,monstro){
-  const v=C?.nivel;if(!v?.ligado)return 1;const x=monstro-heroi-Math.max(v.folga,Math.floor(heroi*v.folgaPct/100));if(x<=0)return 1;let a=null;
-  for(const b of v.curva){if(a&&x<=b[0])return (a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))/100;a=b}
-  return a[1]/100
- }
- // Quanto o golpe de um monstro bem abaixo do herói ainda pesa: 1 = inteiro. Só no jogo de cada um, como toda a vida contra monstro.
+ function golpe(heroi,monstro){const v=C?.nivel;if(!v?.ligado)return 1;const x=alem(v,heroi,monstro);return x<=0?1:reta(v.curva,x)}
+ // Quanto o golpe do monstro pesa no herói: 1 = inteiro; acima do herói, mais (`acima`); bem abaixo dele, menos (`abaixo`). Só no jogo de cada um, como toda a vida contra monstro.
  function pesa(heroi,monstro){
-  const v=C?.nivel;if(!v?.ligado||!v.abaixo)return 1;const x=heroi-monstro-v.folgaAbaixo;if(x<=0)return 1;let a=null;
-  for(const b of v.abaixo){if(a&&x<=b[0])return (a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))/100;a=b}
-  return a[1]/100
+  const v=C?.nivel;if(!v?.ligado)return 1;
+  if(monstro>heroi){const x=alem(v,heroi,monstro);return x<=0||!v.acima?1:reta(v.acima,x)}
+  const x=heroi-monstro-v.folgaAbaixo;return x<=0||!v.abaixo?1:reta(v.abaixo,x)
  }
  const apanha=m=>p&&vale(m)?pesa(p.level,nivelDe(m)):1;
  const contra=m=>p&&vale(m)?golpe(p.level,nivelDe(m)):1; // no monstro que está na tela
@@ -43,6 +41,7 @@ const RPCalibragem=window.RPCalibragem=(()=>{
   const leve=p&&l.length?Math.max(...[...new Set(z.kinds)].filter(id=>MOB_TYPES[id]&&!MOB_TYPES[id].passive&&!MOB_TYPES[id].boss).map(id=>pesa(p.level,nivelDe(id)))):1;
   if(leve<.95)linha('Monstros muito abaixo do seu nível: o golpe do mais forte daqui vale '+pc(leve)+'.');
   if(pior<.95)linha('Monstros muito acima do seu nível: seu golpe vale '+pc(pior)+' no mais forte daqui.');
+  {const forte=p&&l.length?Math.max(...[...new Set(z.kinds)].filter(id=>MOB_TYPES[id]&&!MOB_TYPES[id].passive&&!MOB_TYPES[id].boss).map(id=>pesa(p.level,nivelDe(id)))):1;if(forte>1.05)linha('O golpe do mais forte daqui pesa '+pc(forte)+' em você. Não junte muitos.')}
   if(C?.party?.ligado&&q>1&&(f.vida>1||f.dano>1))linha((q===2?'Caçando em dupla':'Caçando em trio')+': monstros com '+mais(f.vida)+' de vida e '+mais(f.dano)+' de dano.'+(f.xp>1?' Cada um ganha '+mais(f.xp)+' de XP e o ouro inteiro.':f.inteiro?' Cada um recebe a XP e o ouro inteiros.':''));
   if(C?.party?.ligado&&q===1&&forca(3).xp>1)linha('Em party cada um ganha mais XP: '+mais(forca(2).xp)+' em dupla e '+mais(forca(3).xp)+' em trio.');
   el.hidden=!el.childElementCount

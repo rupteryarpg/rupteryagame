@@ -21,7 +21,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
      coalesce((select id from rp_pixel_private.cat_areas where chave=$2),1),$4,1,false,$3,$5)) q cross join lateral jsonb_array_elements_text(q.premio->'itens') x(v) group by 1`,[id,area,modo,grau,nivel,JSON.stringify(queda?{queda}:{})])
    const saiu=Object.fromEntries(r.map(x=>[x.item,x.n])),grupo={}
    for(const [i,[k,q,rank]] of Object.entries(prev)){const g=k==='equip'?'equip '+rank:i;grupo[g]??=[0,0];grupo[g][0]+=q*N;grupo[g][1]+=saiu[i]||0;if(k==='equip'&&q*N>14)assert(saiu[i]>0,id+': nunca caiu '+i)}
-   for(const i in saiu)if(!prev[i])assert(/^(joia|pet)-|^(ferro-ritual|nucleo-de-ruptura|selo-lendario|aco-estelar|selo-comum|selo-incomum|selo-raro|selo-arcano)$/.test(i),id+': caiu e a wiki não diz: '+i)
+   for(const i in saiu)if(!prev[i])assert(/^(joia|pet)-|^(ferro-ritual|nucleo-de-ruptura|pedra-da-guarda|selo-lendario|aco-estelar|selo-comum|selo-incomum|selo-raro|selo-arcano)$/.test(i),id+': caiu e a wiki não diz: '+i)
    for(const [g,[quer,veio]] of Object.entries(grupo))assert(Math.abs(veio-quer)<=4.2*Math.sqrt(quer+1),id+' · '+g+': esperado '+quer.toFixed(1)+', veio '+veio)
    console.log(id,'Nv.',hl,grau?'grau '+grau:'','OK ·',Object.entries(grupo).map(([g,[a,b]])=>g+' '+a.toFixed(0)+'/'+b).join(' · '))
   }
