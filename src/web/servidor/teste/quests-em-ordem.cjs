@@ -3,7 +3,7 @@
 // repetido, resposta perdida e bolsa cheia; quem terminou antes recebe só o que faltou; e os scripts de volta.
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{criar,ULTIMOS}=require('./banco.cjs'),Q=require('../../quests.json'),G=require('../../premios.json'),P='rp_pixel_private.',arq=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
-const xpDoNivel=n=>{const b=50*n*n-150*n+200;return n>=55&&n<=100?Math.floor((b*(945+4*(n-55))+450)/900):n>100&&n<112?606500:b}
+const xpDoNivel=n=>{const b=50*n*n-150*n+200;return (n>=55?require('../../calibragem.json').xp.vezes:1)*(n>=55&&n<=100?Math.floor((b*(945+4*(n-55))+450)/900):n>100&&n<112?606500:b)}
 ;(async()=>{const b=await criar({trancar:true}),sql=(q,v)=>b.sql(q,v),caso=t=>console.log('ok · '+t);let contas=0
  const muda=(u,o)=>sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text],(data->'characters'->$2)||$3::jsonb),rev=rev+1 where user_id=$1`,[u.id,u.h,JSON.stringify(o)])
  const novo=async(h,o={level:60,bag:[]})=>{const u=await b.usuario();u.h=h;u.nick='Ordem '+(100+ ++contas);await u.jogo('join',{class_id:h,nick:u.nick});await muda(u,o);await u.jogo('join',{class_id:h,nick:u.nick});u.q=(acao,quest)=>u.jogo('quest',{acao,quest});u.sync=(e={})=>u.jogo('sync',{class_id:h,x:1040,y:784,dir:3,...e});await u.sync();return u}

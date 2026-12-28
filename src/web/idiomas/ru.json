@@ -4935,5 +4935,13 @@
 "Ver essa quest":"Открыть это задание",
 "Os itens desta quest você já recebeu. Falta receber isto.":"Предметы за это задание вы уже получили. Осталось забрать это.",
 "Você subiu para o nível {0}.":"Вы достигли уровня {0}.",
-"Prêmio: {0} de XP e {1} ouro":"Награда: {0} опыта и {1} золота"
+"Prêmio: {0} de XP e {1} ouro":"Награда: {0} опыта и {1} золота",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano. Cada um ganha {2} de XP e o ouro inteiro.":"Охота вдвоём: у монстров {0} здоровья и {1} урона. Каждый получает {2} опыта и всё золото.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano. Cada um ganha {2} de XP e o ouro inteiro.":"Охота втроём: у монстров {0} здоровья и {1} урона. Каждый получает {2} опыта и всё золото.",
+"Em party cada um ganha mais XP: {0} em dupla e {1} em trio.":"В группе каждый получает больше опыта: {0} вдвоём и {1} втроём.",
+"Terminar, abrindo o baú do chefe: {0} de XP ({1}% do seu nível)":"Пройти до конца и открыть сундук босса: {0} опыта ({1}% твоего уровня)",
+"Vencer dá {0} de XP ({1}% do seu nível).":"Победа даёт {0} опыта ({1}% твоего уровня).",
+"Vencer o Eco dá {0} de XP ({1}% do seu nível).":"Победа над Эхом даёт {0} опыта ({1}% твоего уровня).",
+"Quem ajuda a derrubar o chefe ganha o prêmio de chefe, com {0} de XP ({1}% do seu nível)":"Каждый, кто помог победить босса, получает награду босса и {0} опыта ({1}% твоего уровня)",
+"Você volta para a cidade. Acima do nível #, morrer tira #% do XP do nível; do # em diante, #%. Com a bênção do Sacerdote, não tira nada.":"Вы вернётесь в город. Выше уровня # смерть отнимает #% опыта уровня; с # уровня только #%. С благословением Жреца не отнимает ничего."
 }

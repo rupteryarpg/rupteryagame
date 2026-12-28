@@ -4935,5 +4935,13 @@
 "Ver essa quest":"See that quest",
 "Os itens desta quest você já recebeu. Falta receber isto.":"You already got this quest's items. This is what's left to collect.",
 "Você subiu para o nível {0}.":"You reached level {0}.",
-"Prêmio: {0} de XP e {1} ouro":"Reward: {0} XP and {1} gold"
+"Prêmio: {0} de XP e {1} ouro":"Reward: {0} XP and {1} gold",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano. Cada um ganha {2} de XP e o ouro inteiro.":"Hunting as a duo: monsters have {0} health and {1} damage. Each of you gets {2} XP and the full gold.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano. Cada um ganha {2} de XP e o ouro inteiro.":"Hunting as a trio: monsters have {0} health and {1} damage. Each of you gets {2} XP and the full gold.",
+"Em party cada um ganha mais XP: {0} em dupla e {1} em trio.":"In a party, each player earns more XP: {0} as a duo and {1} as a trio.",
+"Terminar, abrindo o baú do chefe: {0} de XP ({1}% do seu nível)":"Finish it by opening the boss's chest: {0} XP ({1}% of your level)",
+"Vencer dá {0} de XP ({1}% do seu nível).":"Winning gives {0} XP ({1}% of your level).",
+"Vencer o Eco dá {0} de XP ({1}% do seu nível).":"Beating the Echo gives {0} XP ({1}% of your level).",
+"Quem ajuda a derrubar o chefe ganha o prêmio de chefe, com {0} de XP ({1}% do seu nível)":"Everyone who helps bring down the boss gets a boss reward, with {0} XP ({1}% of your level)",
+"Você volta para a cidade. Acima do nível #, morrer tira #% do XP do nível; do # em diante, #%. Com a bênção do Sacerdote, não tira nada.":"You return to the city. Above level #, dying costs #% of the level's XP; from # on, #%. With the Priest's blessing, it costs nothing."
 }

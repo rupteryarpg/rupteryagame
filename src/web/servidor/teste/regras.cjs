@@ -130,7 +130,7 @@ caso('party na hunt: cada um que caça junto recebe inteiro, no próprio persona
  await junta(u,v)
  let {r}=await abater(u,c);assert.equal(r.premios[0].juntos,undefined);assert.equal(r.premios[0].xp,111);assert.equal((await v.sync()).premios.length,0) // hunts-party.sql
  await v.pacote({usos:[['a',0]]});r=(await abater(u,c)).r;assert.equal(r.premios[0].partes,1);assert.equal(r.premios[0].juntos,2);assert(r.premios[0].xp>=100,'inteiro, já com o nível novo de quem matou')
- const s=await v.sync();assert.equal(s.premios[0].xp,111);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
+ const s=await v.sync();assert.equal(s.premios[0].xp,139,'111 e mais 25% da dupla (xp-do-55.sql)');assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
 caso('chefes liberados (menu DEV): fora do horário e sem as 24 horas, só para a conta do dono; a party entra junto; sem prêmio',async()=>{
  await abrirSalas(false,{horarios:[]})
@@ -541,7 +541,7 @@ caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
  r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<VIDA_SALA&&r.hp>VIDA_SALA-1200,'vida '+r.hp);const hp=r.hp
  r=await luta(2,{usos:[['q',0]],golpe:99});assert.equal(r.hp,hp,'sequência repetida')
  await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
- r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,1862);assert.equal(r.heroi.kills,1)
+ r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,150*(22+11*60),'150 monstros do nível 60 (xp-do-55.sql)');assert.equal(r.heroi.kills,1)
  r=await luta(4,{});assert.equal(r.premios.length,0);await u.jogo('sala',{op:'leave',run:e.run});assert.equal((await u.jogo('sala',{op:'enter',boss:'w_gryphon'})).error,'cooldown')
 })
 caso('luta junta: golpe de monstro só vale de quem o controla e chega uma vez a quem está perto',async()=>{

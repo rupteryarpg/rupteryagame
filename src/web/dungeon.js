@@ -129,12 +129,12 @@ const RPDungeon=window.RPDungeon=(()=>{
  function nomesDoBau(b,fim){
   const conta=new Map();for(const id of [...b.itens||[]].sort((x,y)=>rankBau(y)-rankBau(x)))conta.set(id,(conta.get(id)||0)+1)
   const l=[...conta].map(([id,n])=>(n>1?n+' × ':'')+(Armory.book.get(id)?.name||RPJoias.nome(id))),cabe=innerWidth<480?1:3,n=l.length-cabe
-  fim=[b.ouro.toLocaleString('pt-BR')+' de ouro',...fim];return {aviso:[...l.slice(0,cabe),...n>0?['mais '+n+(n>1?' itens':' item')]:[],...fim].join(', '),tudo:[...l,...fim].join(', ')}
+  fim=[...(b.xp>0?[b.xp.toLocaleString('pt-BR')+' de XP']:[]),b.ouro.toLocaleString('pt-BR')+' de ouro',...fim];return {aviso:[...l.slice(0,cabe),...n>0?['mais '+n+(n>1?' itens':' item')]:[],...fim].join(', '),tudo:[...l,...fim].join(', ')}
  }
  // Cada nome sobe do baú, do mais comum ao mais raro, com tempo para o aviso das peças raras. Tudo o que entrou na mochila sobe: `recebe` já faz subir pet,
  // jóia e espólio raro (received, em rpg-system.js); peça e material sobem daqui, o que veio repetido numa linha só.
  async function sobemItens(b,recebe){
-  const l=lugarBau(),conta=new Map();float(l.x,l.y-34,'+'+b.ouro+' ouro','#ffe398');window.RPSom?.fx?.('ouro',.9)
+  const l=lugarBau(),conta=new Map();if(b.xp>0)float(l.x,l.y-50,'+'+b.xp.toLocaleString('pt-BR')+' XP','#90fdd6');float(l.x,l.y-34,'+'+b.ouro+' ouro','#ffe398');window.RPSom?.fx?.('ouro',.9)
   for(const id of [...b.itens||[]].sort((x,y)=>rankBau(x)-rankBau(y)))conta.set(id,(conta.get(id)||0)+1)
   for(const [id,n] of conta){
    const i=Armory.book.get(id);await espera(i?.slot&&i.rank>=4?1250:i?.rank>=3?650:300);recebe(Array(n).fill(id))
@@ -262,7 +262,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   const rar=rarDe(entrada),topo=el('header','');d.style.setProperty('--rar',CORRAR[rar]);topo.append(el('small','',RAR[rar]+(entrada.teste?' de teste':'')),el('h2','',M.nome),el('span','',window.RPWorld?.party?.()?'No nível do mais alto da party':'No seu nível: '+(entrada.teste?Math.max(p.level,G.nivelMin):p.level)));d.append(topo)
   const lista=el('ol','');for(let n=0;n<4;n++){const li=el('li','');li.style.setProperty('--g',COR[n===3?4:rar]);const quem=n===3?[M.premier]:[...new Set(M.especies[n])];li.append(el('i',''),el('b','',n===3?(rar===4?'Fundo · Chefe Premier':'Fundo · Chefe'):'Andar '+(n+1)+' · '+(rar===4?'Premier':'Elite '+GRAU[rar])),el('span','',quem.map(nome).join(', ')));lista.append(li)}
   d.append(lista)
-  const loot=el('ul','dg-loot');for(const t of entrada.teste?['Não dá prêmio, XP nem ouro, e não conta para quest','Em dois, os monstros batem '+DOIS.dano+'% mais; em três, '+TRES.dano+'%','Quem está na sua party vê a entrada e vai junto','Os monstros não renascem. A descida abre com o andar limpo','Dá para repetir: abra outra pelo menu Dev']:['Saque e XP ×1,5, com o dobro da chance de peça rara','Em dois: '+DOIS.dano+'% mais dano dos monstros, '+DOIS.xp+'% mais XP e '+DOIS.ouro+'% mais ouro','Em três: '+TRES.dano+'% mais dano dos monstros, '+TRES.xp+'% mais XP e '+TRES.ouro+'% mais ouro',oBau(rar),'Lendário e Mítico: só do chefe e do baú dele','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
+  const loot=el('ul','dg-loot');for(const t of entrada.teste?['Não dá prêmio, XP nem ouro, e não conta para quest','Em dois, os monstros batem '+DOIS.dano+'% mais; em três, '+TRES.dano+'%','Quem está na sua party vê a entrada e vai junto','Os monstros não renascem. A descida abre com o andar limpo','Dá para repetir: abra outra pelo menu Dev']:['Saque e XP ×1,5, com o dobro da chance de peça rara','Em dois: '+DOIS.dano+'% mais dano dos monstros, '+DOIS.xp+'% mais XP e '+DOIS.ouro+'% mais ouro','Em três: '+TRES.dano+'% mais dano dos monstros, '+TRES.xp+'% mais XP e '+TRES.ouro+'% mais ouro',...(RPCalibragem.promete('dungeon',rar-1)?['Terminar, abrindo o baú do chefe: '+RPCalibragem.promete('dungeon',rar-1)]:[]),oBau(rar),'Lendário e Mítico: só do chefe e do baú dele','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
   const pe=el('footer',''),vai=el('button','dg-vai','Entrar'),nao=el('button','','Agora não'),r=el('small','','');vai.type=nao.type='button';vai.onclick=entrar;nao.onclick=fecha;pe.append(r,nao,vai);d.append(pe)
   d.onclose=()=>{d.remove();if(aberto===d)aberto=null};d.onclick=e=>{if(e.target===d)fecha()};d.conta=r
   document.body.append(d);aberto=d;d.showModal();vai.focus({preventScroll:true});d.scrollTop=0;conta()

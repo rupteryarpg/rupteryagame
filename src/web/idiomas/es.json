@@ -4935,5 +4935,13 @@
 "Ver essa quest":"Ver esa misión",
 "Os itens desta quest você já recebeu. Falta receber isto.":"Ya recibiste los objetos de esta misión. Falta recibir esto.",
 "Você subiu para o nível {0}.":"Subiste al nivel {0}.",
-"Prêmio: {0} de XP e {1} ouro":"Premio: {0} de XP y {1} oro"
+"Prêmio: {0} de XP e {1} ouro":"Premio: {0} de XP y {1} oro",
+"Caçando em dupla: monstros com {0} de vida e {1} de dano. Cada um ganha {2} de XP e o ouro inteiro.":"Cazando en dúo: monstruos con {0} de vida y {1} de daño. Cada uno gana {2} de XP y el oro completo.",
+"Caçando em trio: monstros com {0} de vida e {1} de dano. Cada um ganha {2} de XP e o ouro inteiro.":"Cazando en trío: monstruos con {0} de vida y {1} de daño. Cada uno gana {2} de XP y el oro completo.",
+"Em party cada um ganha mais XP: {0} em dupla e {1} em trio.":"En grupo, cada uno gana más XP: {0} en dúo y {1} en trío.",
+"Terminar, abrindo o baú do chefe: {0} de XP ({1}% do seu nível)":"Terminar, abriendo el cofre del jefe: {0} de XP ({1}% de tu nivel)",
+"Vencer dá {0} de XP ({1}% do seu nível).":"Vencer da {0} de XP ({1}% de tu nivel).",
+"Vencer o Eco dá {0} de XP ({1}% do seu nível).":"Vencer al Eco da {0} de XP ({1}% de tu nivel).",
+"Quem ajuda a derrubar o chefe ganha o prêmio de chefe, com {0} de XP ({1}% do seu nível)":"Quien ayuda a derribar al jefe gana el premio de jefe, con {0} de XP ({1}% de tu nivel)",
+"Você volta para a cidade. Acima do nível #, morrer tira #% do XP do nível; do # em diante, #%. Com a bênção do Sacerdote, não tira nada.":"Vuelves a la ciudad. Por encima del nivel #, morir quita #% de la XP del nivel; desde el #, #%. Con la bendición del Sacerdote, no quita nada."
 }
