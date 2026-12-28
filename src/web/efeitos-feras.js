@@ -3,7 +3,7 @@
 // e o efeito se encaixa nele.
 //  boca: de onde sai, no quadro do disparo (px à frente e acima do pé, virado para a direita, já com a altura de quem voa).
 //  tiro: o que voa (folha da lista, ou um desenho de VOA) · raio: feixe contínuo do olho · carga: tom do brilho que junta antes do golpe forte · bate: marca em quem levou · area: golpe forte marcado no chão
-//  peso: o baque também levanta poeira no pé de quem levou · y: altura da marca, para bicho baixo.
+//  peso: o baque também levanta poeira no pé de quem levou · y: altura da marca, para bicho baixo · ponta: ponta da arma no quadro do contato (px à frente e acima do pé), onde a marca nasce.
 const FOGO={tiro:'mb-bola',carga:'fogo',bate:'bt-fogo',area:'cai-fogo'},SOMBRA={tiro:'tr-sombra',carga:'sombra',bate:'bt-sombra',area:'cai-sombra'},
  ACIDO={tiro:'tr-acido',carga:'acido',bate:'bt-acido',area:'cai-acido'},OLHAR={raio:true,carga:'sombra',bate:'bt-sombra',area:'cai-sombra'},
  FLECHA={tiro:'mb-flecha',bate:'bt-osso',area:'salva'};
@@ -112,7 +112,10 @@ const mob={
   if(b.big&&f.area!=='salva')return;
   if(b.big)return [-1,0,1].forEach(j=>{const d=unitario(m,b.at);marca(f.bate,b.at.x+d.y*j*18,b.at.y-10-d.x*j*18,s)});
   if(!acertou||b.laser)return;
-  marca(b.arte?.colado&&f.perto||f.bate,0,-(f.y||19),s,{follow:q});if(f.peso)toca('mb-poeira',0,3,{follow:q})
+  // Com `ponta`, a marca nasce na arma do quadro do contato; com quem levou em outra linha ou do outro lado, no corpo dele.
+  if(f.ponta&&dx*lado(m)>0&&Math.abs(lugarDe(q).y-m.y)<16)marca(f.bate,m.x+lado(m)*f.ponta[0],m.y-f.ponta[1],lado(m));
+  else marca(b.arte?.colado&&f.perto||f.bate,0,-(f.y||19),s,{follow:q});
+  if(f.peso)toca('mb-poeira',0,3,{follow:q})
  },
  // Habilidades dos chefes e Ecos (efeitos-chefes.js): a carga e o que cai do céu começam no aviso; o resto, na hora do dano.
  // Cada parte do golpe acende a própria área, na hora dela; o verde é onde ficar a salvo.
