@@ -81,7 +81,7 @@ function place(o,gx,gy){Object.assign(o,center(gx,gy));o.step=null;o.moving=fals
 function settle(o){if(o.step)place(o,o.gx,o.gy)}
 function nearestFree(o,wanted){let t=atCell(wanted),best=null,dist=Infinity;if(walkable(t.gx,t.gy)&&!occupied(t.gx,t.gy,o))return center(t.gx,t.gy);const hz=Frontier.huntAt(t);for(let y=hz?.base||0;y<(hz?hz.base+48:ROWS);y++)for(let x=0;x<(hz?64:COLS);x++)if(walkable(x,y)&&!occupied(x,y,o)){let d=(x-t.gx)**2+(y-t.gy)**2;if(d<dist){best=center(x,y);dist=d}}return best}
 function face(o,dx,dy){if(Math.hypot(dx,dy)>1)o.facing=dir8(dx,dy);if(Math.abs(dx)>1)o.flip=dx<0;if(RAW[o.id].four&&Math.hypot(dx,dy)>1)o.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}
-// O passo do chefe que acelera: o Carrasco, conforme a vida dele cai (`acelera`), e o Açougueiro, com a serra ligada (`motorAte`).
+// O passo do chefe que acelera: o Algoz, conforme a vida dele cai (`acelera`), e o Açougueiro, com a serra ligada (`motorAte`).
 const ligeiro=m=>m.cfg.speed*(m.cfg.acelera?1+m.cfg.acelera*(1-clamp(m.hp/m.maxhp,0,1)):1)*(m.motorAte>worldTime?1.6:1);
 function startStep(o,dx,dy,speed){dx=Math.sign(dx);dy=Math.sign(dy);if(o.step||o.dead||!canStep(o,o.gx,o.gy,dx,dy))return false;
  if(o===p)speed=Armory.stars.speed(speed);
@@ -1002,9 +1002,9 @@ window.RP_IMUNIDADE=v=>{if(!Number.isFinite(v))v=HUNTS.regra.imunidade;for(const
 // Cada linha: id, nome, dano, velocidade, do que é feito o golpe, do que se defende, golpes. acelera: quanto a marcha cresce até a vida acabar.
 const PESADELOS={};
 for(const [id,name,kind,speed,ataque,resist,skills,mais] of [
- ['q_carrasco','Carrasco do Lago','slash',62,{slash:100},{ice:30,dark:15,fire:-20,holy:-15},[['Passos Implacáveis','marcha'],['Execução','execucao'],['Presença Silenciosa','presenca'],['Passos Implacáveis','marchaferida']],{acelera:.9}],
- ['q_tecelao','Tecelão de Sonhos','dark',72,{slash:50,dark:50},{dark:35,poison:10,holy:-25,fire:-10},[['Garras do Pesadelo','garras'],['Sono Profundo','sono'],['Pesadelo Compartilhado','pesadelo']],{}],
- ['q_acougueiro','Açougueiro da Ruptura','slash',70,{slash:75,fire:25},{fire:25,blunt:10,ice:-20,pierce:-10},[['Motor Ligado','motor'],['Serra Descontrolada','serra'],['Caçada em zigue-zague','zigue'],['Caçada em zigue-zague','zigue2']],{}]
+ ['q_carrasco','O Algoz do Lago','slash',62,{slash:100},{ice:30,dark:15,fire:-20,holy:-15},[['Passos Implacáveis','marcha'],['Sentença','execucao'],['Água morta','presenca'],['Passos Implacáveis','marchaferida']],{acelera:.9}],
+ ['q_tecelao','O Pesadelo','dark',72,{slash:50,dark:50},{dark:35,poison:10,holy:-25,fire:-10},[['Garras do Pesadelo','garras'],['Sono Profundo','sono'],['Pesadelo Compartilhado','pesadelo']],{}],
+ ['q_acougueiro','O Açougueiro','slash',70,{slash:75,fire:25},{fire:25,blunt:10,ice:-20,pierce:-10},[['Motor Ligado','motor'],['Serra Descontrolada','serra'],['Caçada em zigue-zague','zigue'],['Caçada em zigue-zague','zigue2']],{}]
 ]){
  units[id]={...units.w_eye};register({id,key:'pesadelo',name,level:30,range:2,height:36,kind,boss:true,quest:true,skills:skills.map(([name,type])=>({name,type}))},FRONTIERS[3]);
  units[id].lift=0;Object.assign(MOB_TYPES[id],{speed,magiaX:2,sobe:1,espera:[6,4.5],...mais});VARIANTES[id]='w_eye';ESPOLIO_DE[id]='';PESADELOS[id]={ataque,resist};
