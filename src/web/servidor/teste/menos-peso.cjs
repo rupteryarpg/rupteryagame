@@ -3,7 +3,7 @@
 const assert=require('assert'),fs=require('fs'),path=require('path'),{criar,ULTIMOS}=require('./banco.cjs'),P='rp_pixel_private.',arq=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),caso=t=>console.log('ok ·',t)
 const FUNCOES=`select p.oid::regprocedure::text n,md5(pg_get_functiondef(p.oid)||coalesce(p.proacl::text,'')) m from pg_proc p where p.pronamespace in('rp_pixel_private'::regnamespace,'public'::regnamespace) and p.prokind='f' order by 1`
 ;(async()=>{
- const b=await criar({trancar:true}),{sql}=b,z=await criar({trancar:true,ordem:ULTIMOS.filter(x=>x!=='menos-peso'&&x!=='chat')})
+ const b=await criar({trancar:true}),{sql}=b,z=await criar({trancar:true,ordem:ULTIMOS.filter(x=>x!=='menos-peso'&&x!=='chat'&&x!=='pets-trinta')})
  const u=await b.usuario(),v=await b.usuario();let k=0
  for(const [q,h] of [[u,'glad'],[v,'mage']]){await q.jogo('join',{class_id:h,nick:'Peso '+'AB'[k++]});q.h=h;q.x=1000;q.y=784;q.sync=(e={})=>q.jogo('sync',{class_id:h,x:q.x,y:q.y,dir:3,...e});await q.sync()}
  const poe=async(q,x,y)=>{q.x=x;q.y=y;await sql(`update ${P}players set x=$2,y=$3,updated_at=clock_timestamp() where user_id=$1`,[q.id,x,y])}
@@ -44,7 +44,7 @@ const FUNCOES=`select p.oid::regprocedure::text n,md5(pg_get_functiondef(p.oid)|
   const [{e}]=await sql(`select id e from ${P}cat_itens where slot='weapon' and nivel between 20 and 60 and (classes is null or cardinality(classes)=0 or 'glad'=any(classes)) order by nivel desc limit 1`);await sql(`update ${P}world_accounts set data=jsonb_set(jsonb_set(data,'{characters,glad,equipment,weapon}',to_jsonb($2::text)),'{characters,glad,level}','60') where user_id=$1`,[u.id,e]);await sql(`update ${P}combate set ficha_ate=now()-interval '1 second' where user_id=$1`,[u.id]);await u.sync();const d=await ficha();assert.notEqual(d.f,a.f,'trocou de arma, a ficha acompanha');assert.equal((await sql(`select ficha->>'ate'=ficha_ate::text or (ficha->>'ate')::timestamptz is not distinct from ficha_ate i from ${P}combate where user_id=$1`,[u.id]))[0].i,true);caso('ficha do combate')}
 
  {// a volta deixa tudo palavra por palavra como estava, e aplicar de novo devolve
-  await b.db.exec(arq('desfazer-filtro-de-itens.sql'));await b.db.exec(arq('desfazer-chat.sql'));await b.db.exec(arq('desfazer-defesas.sql'))/* entram por último */;const com=await sql(FUNCOES);await b.db.exec(arq('menos-peso.sql'));assert.deepEqual(await sql(FUNCOES),com,'rodar de novo não muda nada');await b.db.exec(arq('desfazer-menos-peso.sql'));assert.deepEqual(await sql(FUNCOES),await z.sql(FUNCOES),'a volta');await b.db.exec(arq('desfazer-menos-peso.sql'));assert.equal((await u.sync({pt:{}})).pt,undefined);await b.db.exec(arq('menos-peso.sql'));assert.deepEqual(await sql(FUNCOES),com)
+  await b.db.exec(arq('desfazer-pets-trinta.sql'));await b.db.exec(arq('desfazer-filtro-de-itens.sql'));await b.db.exec(arq('desfazer-chat.sql'));await b.db.exec(arq('desfazer-defesas.sql'))/* entram por último */;const com=await sql(FUNCOES);await b.db.exec(arq('menos-peso.sql'));assert.deepEqual(await sql(FUNCOES),com,'rodar de novo não muda nada');await b.db.exec(arq('desfazer-menos-peso.sql'));assert.deepEqual(await sql(FUNCOES),await z.sql(FUNCOES),'a volta');await b.db.exec(arq('desfazer-menos-peso.sql'));assert.equal((await u.sync({pt:{}})).pt,undefined);await b.db.exec(arq('menos-peso.sql'));assert.deepEqual(await sql(FUNCOES),com)
   caso('rodar de novo e a volta')}
  console.log('Menos peso OK');await b.fechar();await z.fechar();process.exit()
 })().catch(e=>{console.error(e);process.exit(1)})

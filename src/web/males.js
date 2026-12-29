@@ -42,7 +42,7 @@ function golpe(m,perdeu){
  if(perdeu>0&&p.dormeAte>worldTime&&worldTime>p.dormeDe)acorda();
  if(!(perdeu>0)||p.dead||!m?.cfg)return;const k=de(especie(m));let ch=k&&chance(m);if(!ch)return;const M=meu();
  if(ativo(k)||M.livre[k]>worldTime||M.prox[k]>worldTime||k==='veneno'&&p.cleanUntil>worldTime)return;
- M.prox[k]=worldTime+C.janela;if(m.laser)ch=Math.min(100,ch*C.laser);
+ M.prox[k]=worldTime+C.janela;if(m.laser)ch=Math.min(100,ch*C.laser);ch*=window.RPPets?.males()??1;
  const sorte=Math.random()*100;if(sorte>=ch)return;
  if(sorte>=ch*(1-resiste(k,m)/100)){float(p.x,p.y-64,'Resistiu',FICHA[k].cor);return}
  aplica(k,m,perdeu)

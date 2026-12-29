@@ -57,17 +57,28 @@ def corpo(T,quad,omb,arco,S):
         for (dx,dy) in ((-6,-5),(-1,-6),(5,-5),(-6,-1),(0,-1),(5,-1)): T.p(cx+dx,cy+dy,k[0]); T.p(cx+dx+1,cy+dy,k[0])
         for x in range(-8,9): T.p(cx+x,cy+1,k[4] if x<4 else k[2]); 
         for x in range(-7,8): T.p(cx+x,cy+2,k[3])
+def manto(T,quad,omb,arco,S,sentado=False):
+    """Pano no lombo, por cima da coxa: cai reto, com barra de ouro em toda a volta."""
+    m=S['manto']; c=m['cor']; q0=m['qs'] if sentado else m['q']; w=S['corpo'][1]; f=lambda q,v:(quad[0]+(omb[0]-quad[0])*q,quad[1]+(omb[1]-quad[1])*q-w*.5-arco*(1-abs(2*min(1,max(0,q))-1))+v)
+    a=round(f(q0,0)[0]); b=a+m['w']
+    for x in range(a,b+1):
+        y=round(f((x+.5-quad[0])/(omb[0]-quad[0]),0)[1]); n=round(m['l'])-(1 if x in(a,b) else 0)
+        for k in range(n+1): T.p(x,y+k,c[4] if x in(a,b) else (c[3] if (x-a)%2 else c[5]) if k==n else c[0] if k==0 else c[2] if x==b-1 or k==n-1 else c[1])
 def desenha(S,quad,omb,pes,cab,ang_or,ang_rabo,pisca=False,sentado=False,arco=0,asa=None,boca=False):
+    # tronco, lombo e face: peças próprias de um bicho (carapaça, carga, tromba); quem não tem fica como sempre foi
     T=Tela(W,H)
     if asa is not None: asas(T,quad,omb,asa,S,True)
-    rabo(T,(quad[0]-S['corpo'][0]*.36,quad[1]-1.4),ang_rabo,S)
+    (S.get('caudafn') or rabo)(T,(quad[0]-S['corpo'][0]*.36,quad[1]-1.4),ang_rabo,S)
     perna(T,(quad[0]+1.4,quad[1]+.8),pes[1],True,True,S); perna(T,(omb[0]+1.2,omb[1]+1),pes[3],False,True,S)
     if S.get('casca'):
         perna(T,(quad[0]+.2,quad[1]+1),pes[0],True,False,S); perna(T,(omb[0]+.2,omb[1]+1.4),pes[2],False,False,S)
+    elif S.get('tronco'): S['tronco'](T,quad,omb,arco,S)
     else: corpo(T,quad,omb,arco,S)
     if not S.get('casca'): perna(T,(quad[0]+.2,quad[1]+1),pes[0],True,False,S); perna(T,(omb[0]+.2,omb[1]+1.4),pes[2],False,False,S)
     c=S['pelo']
     if sentado and not S.get('casca'): T.traco([(quad[0]-.4,quad[1]+.6),(quad[0]+1.8,quad[1]+2.4)],[S['corpo'][0]*.86,4],lambda f,k:c[1] if k<.2 else c[2])
+    if S.get('manto'): manto(T,quad,omb,arco,S,sentado)
+    if S.get('lombo'): S['lombo'](T,quad,omb,arco,S,sentado)
     hx,hy=round(cab[0]),round(cab[1]); px,py=S['pesc']; pw=S.get('pw',(6.2,5)); pc=S.get('pcor',c)
     if S.get('juba'):
         j=S['juba']; jx,jy=hx+j['c'][0],hy+j['c'][1]; v=arco
@@ -90,6 +101,7 @@ def desenha(S,quad,omb,pes,cab,ang_or,ang_rabo,pisca=False,sentado=False,arco=0,
     if pisca:
         for (i,j),cc in S['pisca'].items(): T.p(hx+i,hy+j,cc)
     if S.get('orelha'): orelha(T,(hx+S['orelha']['b'][0],hy+S['orelha']['b'][1]),ang_or+S['orelha'].get('a',0),False,S)
+    if S.get('face'): S['face'](T,hx,hy,ang_or,S)
     if S.get('coleira'):
         t=S.get('colq',.5); cx,cy=omb[0]*(1-t)+(hx+px)*t,omb[1]*(1-t)+(hy+py)*t; a=math.atan2(hy+py-omb[1],hx+px-omb[0])+math.pi/2; ux,uy=math.cos(a),math.sin(a); k=S['coleira']
         T.traco([(cx-ux*2.7,cy-uy*2.7),(cx+ux*2.7,cy+uy*2.7)],[1.7,1.7],lambda f,q:k[0] if f<.45 else k[1])

@@ -1474,7 +1474,7 @@ function installCombat(){
    step(dt);if(!p)return;
    hazards=hazards.filter(a=>!a.m.dead&&a.until>worldTime&&locate(p)?.id===a.m.cfg.zone);
    // Chão que continua ferindo. Dois no mesmo lugar não somam.
-   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;if(h.m.cfg.kind==='poison'&&p.cleanUntil>worldTime)continue;const vida=p.hp;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1),h.m);if(p.hp<vida)p.chao={ate:worldTime+.95,kind:h.m.cfg.kind,dano:Math.ceil(vida-p.hp)}; // males.js mostra
+   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;if(h.m.cfg.kind==='poison'&&p.cleanUntil>worldTime)continue;const vida=p.hp;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1)*(window.RPPets?.chao()??1),h.m);if(p.hp<vida)p.chao={ate:worldTime+.95,kind:h.m.cfg.kind,dano:Math.ceil(vida-p.hp)}; // males.js mostra
    if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
  }
 }
@@ -1705,7 +1705,7 @@ function syncButton(){
 // Entre jogadores continuam 20 s para quem bate e para quem apanha (p.batalhaPvp: world-online.js → apply e command), e o servidor
 // confere (servidor/pvp-batalha.sql). O botão "Hunt" (B) segue a mesma regra. Na cidade: MINHA CASA; em casa: IR PARA A CIDADE.
 const CASA_ESPERA=3,CASA_PVP=20;
-const casaFalta=window.rpEmBatalha=()=>Math.max(0,...[[p?.batalhaEm,CASA_ESPERA],[p?.batalhaPvp,CASA_PVP]].map(([em,s])=>em==null?0:Math.ceil(em+s-worldTime)));
+const casaFalta=window.rpEmBatalha=()=>Math.max(0,...[[p?.batalhaEm,window.RPPets?.volta(CASA_ESPERA)??CASA_ESPERA],[p?.batalhaPvp,CASA_PVP]].map(([em,s])=>em==null?0:Math.ceil(em+s-worldTime)));
 function irParaCidade(){
  if(!ready||paused||!p||p.dead||town(p)||huntAt(p)?.room)return false;
  const s=casaFalta();if(s){notify('Em batalha: espere '+s+' s sem levar golpe para voltar');return false}
@@ -1727,7 +1727,7 @@ setInterval(()=>{
  if(z.id)lembraHunt(z);
  if(volta){const t='VOLTAR · '+volta.name.toUpperCase();if(voltaBtn.textContent!==t){voltaBtn.textContent=t;voltaBtn.title='Voltar para a última caçada: '+volta.name}}
  const s=z.id?casaFalta():0,t=z.id||Lateral.emCasa(z,p)?s?'IR PARA A CIDADE · '+s+' s':'IR PARA A CIDADE':'MINHA CASA';
- if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 3 s depois do último golpe levado, ou 20 s se foi luta com outro jogador':z.id||Lateral.emCasa(z,p)?'Voltar para a cidade':'Entrar na sua casa'}
+ if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera '+(window.RPPets?.volta(CASA_ESPERA)??CASA_ESPERA)+' s depois do último golpe levado, ou 20 s se foi luta com outro jogador':z.id||Lateral.emCasa(z,p)?'Voltar para a cidade':'Entrar na sua casa'}
 },200);
 function enterRoom(z,m){
  special.push(z);pools.set(z.id,m?[m]:[])

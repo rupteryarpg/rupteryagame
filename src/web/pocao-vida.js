@@ -8,7 +8,7 @@ const RPPocao=window.RPPocao=(()=>{
  const PEQUENA=65,FIM=3,conf=()=>{const c=RPCalibragem.config()?.pocao;return c?.ligado&&c.segundos>0?c:null};
  // id: 'pocoes' (a pequena do contador, também a 'pocao-de-vida' antiga da mochila), 'pocao-de-vida-media' ou 'pocao-de-vida-grande'.
  const tam=id=>Math.max(0,POCOES.vida.indexOf(id)),base=id=>tam(id)?Armory.book.get(id).values.heal:PEQUENA;
- const seg=c=>Math.max(1,Math.round(c.segundos)),total=(id,mais=0)=>{const c=conf();return Math.round((base(id)+mais)*(c?c.ganho[tam(id)]??100:100)/100)};
+ const seg=c=>Math.max(1,Math.round(c.segundos)),total=(id,mais=0)=>{const c=conf();return Math.round((base(id)+mais)*(c?c.ganho[tam(id)]??100:100)/100*(window.RPPets?.pocao()??1))};
  const ativa=()=>p?.curaAos||null,resta=()=>ativa()?Math.max(0,p.curaAos.ate-worldTime):0,cura=()=>p.rpg?.cura||0;
  // Por que esta poção não entra agora ('' = entra).
  function espera(id){const a=ativa(),c=conf();return a&&c&&resta()>FIM&&total(id,cura())/seg(c)<=a.seg+1e-9?'A poção ainda está curando.':''}
