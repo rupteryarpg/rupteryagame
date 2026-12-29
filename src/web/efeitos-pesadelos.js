@@ -11,8 +11,9 @@ function rasgos(a,b,cores,{n=3,vao=9,curva=16,t=.42,grosso=3,...o}={}){const dx=
   for(let k=0;k<n;k++){const f=(k-(n-1)/2)*vao;for(let i=0;i<=L;i++){const q=i/L;if(q<de||q>ate)continue;const m=Math.sin(Math.PI*q),x=a.x+dx*q+nx*(f+curva*m),y=a.y+dy*q+ny*(f+curva*m),g=Math.max(1,Math.round(grosso*m*(1-u*.6)));
    for(let j=-g;j<=g;j++){c.fillStyle=cores[Math.min(cores.length-1,Math.abs(j)+(u>.5?1:0))];pt(c,x+nx*j*2,y+ny*j*2)}}}}})}
 // O rastro do taco: uma curva que segue a ponta. 0 rebatida de lado, 1 de baixo para cima, 2 de cima para o chão. Medidas do pacote do dono, em px do sprite.
+// O nome não pode ser `arco`: já é o da folha que voa em arco (efeitos-chefes.js), e as duas moram no mesmo lugar.
 const CURVA=[[[-13,-56],[30,-65],[52,-37]],[[23,-7],[76,-45],[29,-59]],[[27,-69],[73,-35],[28,-2]]];
-function arco(q,s,tipo,cores,{t=[.24,.34,.28][tipo],...o}={}){const A=CURVA[tipo],em=(h,i)=>(1-h)**2*A[0][i]+2*h*(1-h)*A[1][i]+h*h*A[2][i];
+function rastroTaco(q,s,tipo,cores,{t=[.24,.34,.28][tipo],...o}={}){const A=CURVA[tipo],em=(h,i)=>(1-h)**2*A[0][i]+2*h*(1-h)*A[1][i]+h*h*A[2][i];
  emit('arco',q.x,q.y,{life:t,...o,desenha(c,ev,now){const u=(now-ev.start)/t,de=Math.max(0,(u-.3)/.7),ate=Math.min(1,.45+u*2.6);c.globalAlpha=Math.min(1,(1-u)*2.4);
   for(let i=0;i<=104;i++){const k=i/104,h=de+(ate-de)*k,x=em(h,0),y=em(h,1),a=Math.atan2(-36-y,10-x),w=Math.max(0,Math.round(Math.sin(Math.PI*k*.9)*4.7));for(let j=w;j>=0;j--){c.fillStyle=cores[j===0?0:j<3?1:j<4?2:3];c.fillRect(Math.round(q.x+s*(x+Math.cos(a)*j)),Math.round(q.y+y+Math.sin(a)*j),2,2)}
    if(k>.15&&k<.84&&i%17<9){c.fillStyle=cores[1];c.fillRect(Math.round(q.x+s*(x-3*Math.cos(a))),Math.round(q.y+y-3*Math.sin(a)),1,1)}}c.globalAlpha=1}})}
@@ -49,10 +50,10 @@ Object.assign(CHEFES,{
   // Cada pisada racha o chão e espirra a água do lago que ele traz nas botas; no fim, o taco sobe e joga longe.
   marcha:{golpe({f,m,e}){pisada(f,m,e)}},marchaferida:{golpe({f,m,e}){pisada(f,m,e)}},
   execucao:{aviso({m,h,se}){const t=h.fases[0].t;tocaEm('qx-shine',m,'ponta',{delay:t-.55,se});tocaEm('qx-shine',m,'ponta',{delay:t-.3,se})},
-   golpe({m,o,s,casas,e}){const x=o.x+s*28,y=o.y+2;arco({x:o.x,y:o.y+4},s,2,COR_TACO);ondaNoChao({x,y},s,172);e('mi-estouro',x+s*10,y-6,{flip:s<0});for(const d of [30,86,138])e('mi-racha',x+s*d,y+6,{flip:s<0,piso:true,delay:d/520});respingo({x,y:y+4},COR_TACO,16);for(const a of heroisEm(casas))e('mb-pancada',a.rx??a.x,(a.ry??a.y)-18,{delay:.06})}},
+   golpe({m,o,s,casas,e}){const x=o.x+s*28,y=o.y+2;rastroTaco({x:o.x,y:o.y+4},s,2,COR_TACO);ondaNoChao({x,y},s,172);e('mi-estouro',x+s*10,y-6,{flip:s<0});for(const d of [30,86,138])e('mi-racha',x+s*d,y+6,{flip:s<0,piso:true,delay:d/520});respingo({x,y:y+4},COR_TACO,16);for(const a of heroisEm(casas))e('mb-pancada',a.rx??a.x,(a.ry??a.y)-18,{delay:.06})}},
   // Some em névoa de um lado e sai da névoa do outro.
   presenca:{aviso({m,h,se}){h.fases.filter(f=>!f.sobe).forEach((f,i,l)=>{const [de,ate]=h.some[i],q=f.centro,a=i?l[i-1].centro:h.o;nevoa(a.x,a.y+4,NEVOA,{delay:Math.max(0,de-.12),n:12,raio:18,t:1,alto:84,largo:24,se});nevoa(q.x,q.y+4,NEVOA,{delay:ate-.34,n:12,raio:18,t:1,alto:84,largo:24,se})});for(const f of h.fases)tocaEm('qx-shine',m,'ponta',{delay:f.t-.26,se})},
-   golpe({f,m,casas,e}){const q=f.centro,s=f.rumo;arco({x:q.x,y:q.y+4},s,f.sobe?1:0,COR_LAGO);e(f.sobe?'qx-water-dive-splash':'qx-water-splash',q.x+s*52,q.y+6,{flip:s<0});nevoa(q.x+s*50,q.y+6,NEVOA,{n:5,raio:12,t:.8,alto:20,largo:50});respingo({x:q.x+s*50,y:q.y-(f.sobe?34:20)},COR_LAGO,f.sobe?18:12);for(const a of heroisEm(casas))e('mb-pancada',a.rx??a.x,(a.ry??a.y)-18)}}},
+   golpe({f,m,casas,e}){const q=f.centro,s=f.rumo;rastroTaco({x:q.x,y:q.y+4},s,f.sobe?1:0,COR_LAGO);e(f.sobe?'qx-water-dive-splash':'qx-water-splash',q.x+s*52,q.y+6,{flip:s<0});nevoa(q.x+s*50,q.y+6,NEVOA,{n:5,raio:12,t:.8,alto:20,largo:50});respingo({x:q.x+s*50,y:q.y-(f.sobe?34:20)},COR_LAGO,f.sobe?18:12);for(const a of heroisEm(casas))e('mb-pancada',a.rx??a.x,(a.ry??a.y)-18)}}},
  q_tecelao:{usa:['bt-sombra','ca-sombra','mb-arranha-sangue','qx-shadow-burst','qx-dash-dust','po','qx-landing-dust','ch-onda','pyro-arde','pyro-estouro'],
   // Três tesouradas de duas lâminas: de frente, na diagonal e de baixo para cima. O brilho corre no parafuso quando ela fecha.
   garras:{aviso({m,h,se}){h.viaja.forEach(v=>tocaEm('qx-dash-dust',m,null,{delay:v.t,se,dy:4}));for(const f of h.fases)tocaEm('qx-shine',m,'outra',{delay:Math.max(0,f.t-.3),se})},
@@ -74,7 +75,7 @@ Object.assign(CHEFES,{
   zigue:{aviso({m,h,se}){for(const [t,n] of [[.3,4],[.8,4],[1.3,5],[1.75,6]])puxao(m,t,n,se);for(let t=.5;t<2;t+=.3)chispa(m,{delay:t,se})},golpe({f,m,casas,e,s}){corre(f,m,casas,e)}},
   zigue2:{aviso({m,se}){for(let t=0;t<.85;t+=.25)chispa(m,{delay:t,se})},golpe({f,m,casas,e}){corre(f,m,casas,e)}}}
 });
-function pisada(f,m,e){const q=f.centro;e('qx-ripple',q.x,q.y+8,{piso:true});e('mi-racha',q.x,q.y+6,{piso:true,flip:f.passo%2>0});for(const k of lados)e(f.passo%2?'qx-water-splash':'qx-water-dive-splash',q.x+k*30,q.y+8,{flip:k<0,delay:.02,piso:k<0});e('po',q.x,q.y+6,{flip:f.passo%2>0});if(f.ultimo){const s=m.flip?-1:1;arco({x:q.x,y:q.y+4},s,1,COR_TACO);respingo({x:q.x+s*50,y:q.y-34},COR_TACO,14);for(const a of heroisEm(f.casas))e('mb-pancada',a.rx??a.x,(a.ry??a.y)-18)}}
+function pisada(f,m,e){const q=f.centro;e('qx-ripple',q.x,q.y+8,{piso:true});e('mi-racha',q.x,q.y+6,{piso:true,flip:f.passo%2>0});for(const k of lados)e(f.passo%2?'qx-water-splash':'qx-water-dive-splash',q.x+k*30,q.y+8,{flip:k<0,delay:.02,piso:k<0});e('po',q.x,q.y+6,{flip:f.passo%2>0});if(f.ultimo){const s=m.flip?-1:1;rastroTaco({x:q.x,y:q.y+4},s,1,COR_TACO);respingo({x:q.x+s*50,y:q.y-34},COR_TACO,14);for(const a of heroisEm(f.casas))e('mb-pancada',a.rx??a.x,(a.ry??a.y)-18)}}
 function puxao(m,t,n,se){let q=null;emit('puxao',m.x,m.y,{delay:t,life:.05,se,desenha(){if(q)return;q=naMao(m,'escape');nevoa(q.x,q.y,FUMACA,{n,raio:8,t:.9,alto:10,largo:8,sobe:34})}})}
 function corre(f,m,casas,e){const a=f.centro,b=f.fim;risco(a,b,.3);chispa(m,{});e('qx-skid-dust',a.x,a.y+8,{flip:b.x<a.x});e('po',(a.x+b.x)/2,(a.y+b.y)/2+6,{flip:b.x>a.x,delay:.1});for(const q of heroisEm(casas)){e('bt-sangue',q.rx??q.x,(q.ry??q.y)-18);respingo({x:q.rx??q.x,y:q.ry??q.y},SANGUE,16)}}
 // A queda dos três, no tempo da folha de derrota (2,8 s).

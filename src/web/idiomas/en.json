@@ -5079,5 +5079,16 @@
 "Início":"Home",
 "# MB":0,
 "Windows # ou #":"Windows # or #",
+"Você perde":"You lose",
+"Continua com você":"You keep",
+"Nível, XP, abates e pontos":"Level, XP, kills and points",
+"Itens, equipamentos e jóias":"Items, equipment and gems",
+"Quests, Caderno e runas":"Quests, Journal and runes",
+"Poeira Estelar e Ecos":"Stardust and Echoes",
+"Nome e skin":"Name and skin",
+"Ouro da conta":"Account gold",
+"Depot e bolsa trancada":"Depot and locked pouch",
+"Casa e guilda":"Home and guild",
+"Recomeça com o kit inicial":"Starts over with the starter kit",
 "A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #%. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"From level #, each minute of combat has a #% chance of an Echo appearing. With the whole minute in PvP, the chance rises to #%. All have the same chance. An Echo piece can awaken for # h, for # gold, in Equip → Stardust."
 }

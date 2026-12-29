@@ -542,6 +542,7 @@ function abrirBencao(){
  const agora=Date.now()/1000;if(!(SACERDOTE.falando>agora)){SACERDOTE.falando=agora+3600;SACERDOTE.inicio=agora}
  sacerdote.flip=p.x<sacerdote.x;
  let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
+ d.className=''; // o diálogo é o mesmo do Ferreiro: sem isto, ele fica com a moldura e o relógio da última janela aberta (a da venda)
  const custo=20*p.level,fmt=n=>Number(n).toLocaleString('pt-BR');
  d.innerHTML='<header><h2>Sacerdote</h2></header><p></p><div id="kt-enc-l"></div><p id="kt-enc-s" role="status"></p><button id="kt-enc-x">Fechar</button>';
  d.querySelector('p').textContent=p.bencao?'A luz já está com você. A sua próxima morte não vai tirar XP.':'Que a luz te guarde. Por '+fmt(custo)+' de ouro, a sua próxima morte não tira XP. A bênção acaba quando você morre.';

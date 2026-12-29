@@ -3,6 +3,7 @@
 //   nessa área não fica nenhum botão, então o polegar não aperta nada sem querer;
 // - os botões do topo (Hunt, Chefes, Guilda, Som...) ficam num menu ☰ com botões grandes;
 // - painel da direita compacto: ouro e poções numa linha, Mochila / Auto farm / Estilo / Análise em grade 2×2;
+// - as habilidades e as poções respondem com o polegar no joystick (toque.js);
 // - sem as letras de atalho do teclado nos botões, e a explicação da habilidade só ao segurar (ability-ui.js).
 (()=>{
 'use strict';
@@ -18,6 +19,7 @@ body.rp-moba.rp-touch.rp-menu-aberto .topright>*:not(.status):not(kbd){display:f
 body.rp-moba.rp-touch.rp-menu-aberto .topright>.status,body.rp-moba.rp-touch.rp-menu-aberto .topright kbd{display:none!important}
 body.rp-moba.rp-touch.rp-menu-aberto #rp-menu-btn{grid-column:1/-1;order:-1!important;background:#252836}
 body.rp-moba.rp-touch .rp-stick-zona{position:absolute;left:0;bottom:0;width:46%;height:52%;z-index:3;touch-action:none}
+body.rp-moba.rp-touch :is(#skills button,.mobile-pad>button){touch-action:none}
 body.rp-moba.rp-touch .rp-stick{z-index:4;opacity:.55;transition:opacity .15s}
 body.rp-moba.rp-touch .rp-stick.rp-stick-solto{opacity:1;transition:none}
 body.rp-moba.rp-touch #ra-button{display:none!important}

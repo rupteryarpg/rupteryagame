@@ -98,6 +98,7 @@ const RPJoias=window.RPJoias=(()=>{
  function abrir(i,alvo,ctx){
   const d0=da(i);if(!d0)return;
   let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
+  if(!d.open)d.className=''; // aberta pela mochila: não herda a moldura nem o relógio da última janela do Ferreiro (a da venda)
   const fmt=n=>Number(n).toLocaleString('pt-BR'),naVila=ctx.inTown(),online=!!window.RPWorld?.live(),l=lado(i.slot);
   d.innerHTML='<header><h2>Ferreiro · jóias</h2></header><p></p><div id="kt-joi-e"></div><h3 style="margin:10px 0 4px;font-size:13px">Jóias na mochila</h3><div id="kt-joi-l"></div><p id="kt-enc-s" role="status"></p><button id="kt-enc-x">Fechar</button>';
   d.querySelector('p').textContent=i.name+' · '+d0.s+(d0.s===1?' encaixe':' encaixes')+(l==='ataque'?' de arma: a cor vira dano.':': a cor vira resistência.')+' A jóia removida volta inteira para a mochila.'+(naVila?'':' O Ferreiro fica na praça da cidade.');
