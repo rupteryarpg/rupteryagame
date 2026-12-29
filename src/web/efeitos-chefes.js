@@ -286,6 +286,8 @@ function correria({linhas,s,de,ate,n},o){
 const trilha=(casas,s,e)=>{const l=linhasDe(casas),q=[...l[Math.floor(l.length/2)]].sort((a,b)=>(a.x-b.x)*s),n=q.length;q.forEach((c,k)=>k%3||e('po',c.x,c.y+8,{flip:s<0,delay:.42*k/n,piso:k%2>0}));const f=q[n-1];e('mi-racha',f.x-s*18,f.y+6,{flip:s<0,delay:.42});for(const d of [-26,8])e('mi-espinho',f.x-s*10,f.y+d,{flip:s>0,bate:.46})};
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];
 function chefao(m,h,quando,se,f,i){
+ // Com o chefe colado na ponta do mapa, uma das luas da Fera fica sem chão: a cena do aviso não conta com ela (sem isto, o Eclipse quebrava).
+ if(quando==='aviso'&&h.fases.some(v=>v.onda==='luas'&&!v.casas.length))h={...h,fases:h.fases.filter(v=>v.casas.length)};
  const C=CHEFES[chefe(m)]?.[h.skill.type],cor=m.cfg.echo?TINTA[m.id]:undefined;
  C?.[quando]?.({m,h,g:h.g,s:h.s,o:h.o,at:h.at,se,f,i,casas:f?.casas||[],cor,e:(n,x,y,o)=>toca(n,x,y,{cor,...o}),v:(n,a,b,t,o)=>voa(n,a,b,t,{cor,...o})})
 }
