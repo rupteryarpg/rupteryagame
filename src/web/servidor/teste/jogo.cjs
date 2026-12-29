@@ -17,6 +17,7 @@ async function iniciar(opcoes={}){
  const n=await abrir({responder,tela:opcoes.tela,preparar:opcoes.preparar})
  async function entrar(pagina,classe,nome='Aurora'){
   if(!await pagina.isVisible('#gate-access'))await pagina.click('.gate-login')
+  if(await pagina.isVisible('#gate-jogar'))await pagina.click('#gate-jogar')
   await pagina.fill('#rp-email','a@b.co');await pagina.fill('#rp-pass','verificar');await pagina.press('#rp-pass','Enter')
   await pagina.waitForSelector('#rp-lobby',{timeout:15000})
   const i=await pagina.evaluate(c=>classes.findIndex(v=>v.id===c),classe)

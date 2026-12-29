@@ -77,7 +77,7 @@ html body :is(#rp-estilo,#rp-hunt) button:where(:not(.rw-grip)),
 html body #ra-button:where(.ra-home),html body #rp-lobby :is(#rp-lobby-back,#rp-lobby-play,.skin-nav #rp-poses-open),
 html body #kt :is(#kt-catalog,#kt-gear,#kt-bag) button:where([data-tab],.kt-family,.kt-actions button,.rw-buttons button,.rw-acts button,.rw-strip button),
 html body #kt .rw-window :is(.rw-min,.rw-x,.rw-tools button,.rw-scale button),
-html body #gate-access .gate-controls button,
+html body #gate-access :is(.gate-controls button,.gate-tecla),
 html body :is(#sl-room,.gd-win) button,html body #mapOverlay #closeMap {
  --letra:#f2dfb4;--let-sombra:#07060a;--moldura:var(--of-tecla);--mp:var(--of-p-ferro);
  min-height:38px;padding:5px 14px 8px;
@@ -87,7 +87,7 @@ html body :is(#sl-room,.gd-win) button,html body #mapOverlay #closeMap {
  text-shadow:0 2px var(--let-sombra),1px 0 var(--let-sombra),-1px 0 var(--let-sombra)!important;opacity:1;image-rendering:pixelated
 }
 html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,
-html body #rp-lobby .rp-lobby-foot #rp-lobby-play,html body #gate-access .gate-controls #gate-submit,
+html body #rp-lobby .rp-lobby-foot #rp-lobby-play,html body #gate-access :is(.gate-controls #gate-submit,.gate-tecla.ouro),
 html body #kt #kt-gear :is(#kt-primary,#kt-quick),html body #kt-encanto button.rk-compra,html body #sl-room #sl-actions:not(.sl-junto) #sl-solo,html body #sl-room .sl-junto #sl-party,html body .gd-win .gd-ok{
  --moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;
 }
@@ -313,6 +313,10 @@ html body #gate-access .gate-card h2{font:400 31px/1 var(--of-tipo);letter-spaci
 html body #gate-access #rp-login label{font:400 21px/1 var(--of-tipo)}
 html body #gate-access .gate-signup{font:400 18px/1 var(--of-tipo)}
 html body #gate-access #rp-register{font:400 20px/1 var(--of-tipo)}
+html body #gate-access .gate-tecla{min-height:46px}
+html body #gate-access .gate-tecla.ouro{min-height:54px;font-size:27px}
+html body #gate-access .gate-painel h3{font:400 23px/1 var(--of-tipo);letter-spacing:.35px}
+html body #gate-access .gate-atalhos a{font:400 18px/1 var(--of-tipo)}
 html body #gate-access input{font-size:16px;border-radius:0;box-shadow:inset 2px 3px #050715}
 html body #gate-access .gate-controls button:disabled{filter:grayscale(.8);opacity:.7}
 @media(max-height:530px),(max-width:360px){

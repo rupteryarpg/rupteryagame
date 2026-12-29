@@ -112,6 +112,8 @@ module.exports = ({ template, parts, soundBank, read, inclui, idioma }) => {
   fs.writeFileSync('dist/versao.json', JSON.stringify({ id: version }))
   // Relógio de fundo: mantém o jogo andando com a aba escondida (ver Fundo em game.js).
   fs.writeFileSync('dist/tique.js', 'setInterval(function(){postMessage(0)},50)\n')
+  // Os arquivos de baixar (tela inicial): o aplicativo do Android, montado por src/android/monta.sh. O instalador do PC fica no GitHub, em Releases.
+  fs.cpSync('baixar', 'dist/baixar', { recursive: true })
   const mb = n => (n / 1e6).toFixed(2) + ' MB'
   console.log('Site', version, '· casca', Buffer.byteLength(html), 'bytes ·', fs.readdirSync(out).length, 'arquivos ·', Object.entries(stats).map(([k, n]) => k + ' ' + mb(n)).join(', '))
 }

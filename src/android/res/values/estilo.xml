@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="noite">#090f23</color>
+  <color name="ouro">#d9a441</color>
+  <style name="Rupterya" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/noite</item>
+    <item name="android:colorBackground">#14182a</item>
+    <item name="android:colorPrimary">@color/noite</item>
+    <item name="android:colorPrimaryDark">@color/noite</item>
+    <item name="android:colorAccent">@color/ouro</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+  </style>
+</resources>

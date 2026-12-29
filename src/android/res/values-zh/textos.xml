@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="falhou">无法打开游戏</string>
+  <string name="confira">请检查网络连接。每 10 秒会自动重试。</string>
+  <string name="tentar">立即重试</string>
+  <string name="sair_pergunta">要退出 Rupterya 吗？</string>
+  <string name="ficar">留下</string>
+  <string name="sair">退出</string>
+</resources>

@@ -1292,6 +1292,7 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 
 // @include estrelas.js
 // @include toque.js
+// @include voltar.js
 // @include janela.js
 // @include oficios.js
 // @include cadeados.js

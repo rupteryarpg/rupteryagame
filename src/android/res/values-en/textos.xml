@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="falhou">Couldn’t open the game</string>
+  <string name="confira">Check your internet connection. It retries on its own every 10 seconds.</string>
+  <string name="tentar">Try now</string>
+  <string name="sair_pergunta">Leave Rupterya?</string>
+  <string name="ficar">Stay</string>
+  <string name="sair">Leave</string>
+</resources>

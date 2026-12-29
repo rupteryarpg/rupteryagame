@@ -43,7 +43,19 @@
     ctx.drawImage(im,f*a.w,0,a.w,an.h,Math.round(-(a.ax??a.w/2)*z),Math.round(-a.foot*z),Math.round(a.w*z),Math.round(an.h*z))
     ctx.restore()
   }
-  const guide=el('gate-guide')
+  const guide=el('gate-guide'),raiz=document.documentElement,noApp='app' in raiz.dataset
+  // Os painéis da entrada (porta.js escolhe o primeiro): inicio, celular, pc e login. No aplicativo e no programa do PC só existe o login.
+  const TITULO={inicio:'gate-inicio-titulo',celular:'gate-celular-titulo',pc:'gate-pc-titulo',login:'gate-heading'}
+  const porta=()=>raiz.dataset.porta
+  function painel(qual,foca=true){
+    if(noApp)qual='login'
+    raiz.dataset.porta=qual;dialog.setAttribute('aria-labelledby',TITULO[qual]);dialog.scrollTop=0
+    if(foca&&dialog.open)el(TITULO[qual]).focus({preventScroll:true})
+  }
+  function abre(qual){
+    if(!dialog.open){guide.hidden=true;mode(false);dialog.showModal();clearInterval(frame)}
+    painel(qual)
+  }
   const create=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e}
   const roster=el('gate-roster'),art=el('gate-hero-art'),heroes=el('herois')
   let sheetHero=null,frame=0,canSee=false,register=false,passo='',waiting=false,account=false,checking=false,booted=false
@@ -134,13 +146,7 @@
   }
   function enter(note=''){
     if(account){openRoster();return}
-    if(!dialog.open){
-      guide.hidden=true
-      mode(false)
-      dialog.showModal()
-      dialog.scrollTop=0
-      clearInterval(frame)
-    }
+    abre('login')
     if(note)screenMessage(note)
     if(matchMedia('(pointer:fine)').matches)email.focus({preventScroll:true})
   }
@@ -161,20 +167,26 @@
     document.querySelector('.shell').inert=true
     scroller.scrollTop=0
     form.reset()
-    enter(note)
+    if(note||noApp)enter(note);else abre('inicio')
   }
   function navigate(id){
     if(id==='login'){enter();return}
+    if(id==='inicio'){abre('inicio');return}
     const target=el(id)
     if(!target)return
+    if(dialog.open)dialog.close()
     scroller.scrollTo({top:target.offsetTop,behavior:reduced.matches?'instant':'smooth'})
     const first=target.querySelector('button')
     first?.focus({preventScroll:true})
   }
   root.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();navigate(a.hash.slice(1))})
   root.querySelectorAll('[data-enter]').forEach(b=>b.onclick=()=>enter())
-  el('gate-close').onclick=()=>{if(!waiting)dialog.close()}
-  dialog.oncancel=e=>{if(waiting)e.preventDefault()}
+  // Cancelar e Esc voltam para a tela inicial; dela, Esc mostra o guia do jogo.
+  const sai=()=>{if(waiting)return;if(noApp||porta()==='inicio')dialog.close();else{mode(false);painel('inicio')}}
+  el('gate-close').onclick=sai
+  dialog.oncancel=e=>{if(waiting||!noApp&&porta()!=='inicio'){e.preventDefault();sai()}}
+  el('gate-jogar').onclick=()=>enter()
+  dialog.querySelectorAll('[data-porta]').forEach(b=>b.onclick=()=>painel(b.dataset.porta))
   dialog.onclose=()=>{
     pwd.value='';repeat.value='';setVisible(false)
     if(!root.hidden&&!dialog.open){
@@ -191,7 +203,7 @@
   const abreAviso=()=>{if(!aviso.open){aviso.showModal();aviso.scrollTop=0}}
   el('gate-privacy').onclick=abreAviso
   el('gate-aviso-fecha').onclick=()=>aviso.close()
-  window.addEventListener('hashchange',()=>{if(location.hash==='#login'&&!root.hidden&&!dialog.open)enter()})
+  window.addEventListener('hashchange',()=>{const alvo={'#login':'login','#baixar':'inicio','#celular':'celular','#pc':'pc'}[location.hash];if(alvo&&!root.hidden&&!waiting)alvo==='login'?enter():abre(alvo)})
   const nav=[...root.querySelectorAll('nav a')]
   nav[0].classList.add('current')
   scroller.onscroll=()=>{
@@ -231,17 +243,27 @@
   if(chaveSenha)mode(false,'nova')
   else if(volta.has('error'))screenMessage('Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.')
   else if(volta.get('type')==='signup')screenMessage('E-mail confirmado. Faça login.',true)
-  if(matchMedia('(pointer:fine)').matches)(chaveSenha?pwd:email).focus({preventScroll:true})
+  painel(porta()||'inicio')
+  if(porta()==='login'&&matchMedia('(pointer:fine)').matches)(chaveSenha?pwd:email).focus({preventScroll:true})
   if(location.hash==='#privacidade')abreAviso()
   update()
-  window.RPWelcome={home,dismiss,async ready(){
+  // O voltar do aplicativo (voltar.js): do aviso para o login, do guia para o login, de Criar conta para Entrar. No login, false: sair.
+  function voltar(){
+    if(aviso.open){aviso.close();return true}
+    if(!dialog.open){noApp?enter():abre('inicio');return true}
+    if(waiting)return true
+    if(porta()==='login'&&(register||passo)){mode(false);return true}
+    if(!noApp&&porta()!=='inicio'){sai();return true}
+    return false
+  }
+  window.RPWelcome={home,dismiss,voltar,async ready(){
     booted=true;checking=true;update()
     try{setupGuide()}catch(e){console.error(e);el('gate-load').textContent='Não foi possível abrir o guia. Recarregue a página.'}
     if(passo==='nova'){checking=false;update();return} // veio trocar a senha: a sessão guardada aqui não abre o jogo por cima
     try{
       const logged=await window.RPWorld.initial()
       account=!!logged
-      if(account&&dialog.open){if(aviso.open)aviso.onclose=()=>{aviso.onclose=null;openRoster()};else openRoster()}
+      if(account&&dialog.open&&!('divulga' in raiz.dataset)){if(aviso.open)aviso.onclose=()=>{aviso.onclose=null;openRoster()};else openRoster()}
     }catch(error){enter(error.message)}finally{checking=false;update()}
   }}
 })()

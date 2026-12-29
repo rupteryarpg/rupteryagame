@@ -30,5 +30,5 @@ const RPToque=(()=>{
   if(!e.isTrusted||!ultimo||performance.now()-ultimo.t>APRESSADO||Math.hypot(e.clientX-ultimo.x,e.clientY-ultimo.y)>FOLGA+VIZINHO)return;
   e.stopImmediatePropagation();e.preventDefault()
  },true);
- return {perto:e=>e.pointerType!=='mouse'&&!!botao(e),dedo:()=>comDedo}
+ return {FECHA,perto:e=>e.pointerType!=='mouse'&&!!botao(e),dedo:()=>comDedo}
 })();

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="falhou">Не удалось открыть игру</string>
+  <string name="confira">Проверьте подключение к интернету. Повторная попытка каждые 10 секунд.</string>
+  <string name="tentar">Повторить</string>
+  <string name="sair_pergunta">Выйти из Rupterya?</string>
+  <string name="ficar">Остаться</string>
+  <string name="sair">Выйти</string>
+</resources>

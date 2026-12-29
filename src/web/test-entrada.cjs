@@ -61,14 +61,14 @@ const server=http.createServer((q,r)=>{
  const load=async(hash='')=>{await p.goto(url+hash,{timeout:30000});await p.waitForSelector('#gate-submit:enabled',{state:'attached',timeout:16000})}
  const state=()=>p.evaluate(()=>[document.querySelector('#rp-cover').hidden,document.querySelector('#rp-lobby').hidden,RPWorld.hasSession(),RPWorld.live(),document.querySelector('#gate-access').open])
  const logout=async()=>{await wait('body[data-cover]');await wait('#gate-access');assert.deepEqual(await state(),[false,true,false,false,true]);assert(!(await p.evaluate(k=>localStorage.getItem(k),key)))}
- const login=async()=>{await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','verificar');await p.press('#rp-pass','Enter');await wait('#rp-lobby');assert.deepEqual(await state(),[true,false,true,false,false])}
+ const login=async()=>{if(await p.isVisible('#gate-jogar'))await click('#gate-jogar');await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','verificar');await p.press('#rp-pass','Enter');await wait('#rp-lobby');assert.deepEqual(await state(),[true,false,true,false,false])}
  try{
- // Antes do primeiro script, tanto a raiz como o endereço direto devem exibir o login.
- for(const [width,height,hash] of [[390,844,''],[1366,768,'#login']]){
+ // Antes do primeiro script, a raiz já mostra a tela inicial, sem o login por baixo.
+ for(const [width,height,hash] of [[390,844,''],[1366,768,'']]){
   const cold=await b.newPage({locale:'pt-BR',viewport:{width,height},javaScriptEnabled:false})
   try{
    await cold.goto(url+hash,{waitUntil:'domcontentloaded'})
-   assert(await cold.isVisible('#gate-access[open] #rp-login'))
+   assert(await cold.isVisible('#gate-access[open] #gate-inicio')&&await cold.isHidden('#rp-login'))
    assert(await cold.isHidden('#gate-guide'))
    assert.equal(await cold.locator('#gate-world').count(),0)
    assert(await cold.isDisabled('#gate-submit'))
@@ -78,13 +78,32 @@ const server=http.createServer((q,r)=>{
  await load()
  await wait('#gate-access')
  await p.reload({waitUntil:'domcontentloaded'})
- await wait('#gate-submit:enabled')
+ await p.waitForSelector('#gate-submit:enabled',{state:'attached'})
  assert(await p.isHidden('#gate-guide'))
- await click('#gate-close')
- await wait('.gate-login')
- await load('#login')
- await wait('#gate-access')
- console.log('OK login desde o primeiro quadro, recarga e acesso direto')
+ // A tela inicial: jogar leva ao login, Cancelar e Esc voltam; os dois de baixar abrem o próprio painel; os atalhos abrem o guia.
+ const painel=async id=>{await wait(id);assert.deepEqual(await p.locator('.gate-painel:visible').evaluateAll(l=>l.map(e=>'#'+e.id)),[id])}
+ await painel('#gate-inicio')
+ await click('#gate-jogar');await painel('#gate-entrar');await click('#gate-close');await painel('#gate-inicio')
+ await click('#gate-jogar');await p.keyboard.press('Escape');await painel('#gate-inicio')
+ for(const [k,alvo] of [['celular',url+'baixar/rupterya.apk'],['pc','https://github.com/rupteryarpg/rupteryagame/releases/latest/download/Rupterya-Instalador.exe']]){
+  await click('#gate-inicio [data-porta='+k+']');await painel('#gate-'+k)
+  assert.equal(await p.locator('#gate-'+k+' a.ouro').evaluate(a=>a.href),alvo)
+  await click('#gate-'+k+' [data-porta=inicio]');await painel('#gate-inicio')
+ }
+ await click('.gate-atalhos [href="#sobre"]');await wait('.gate-login');assert.equal(await p.isVisible('#gate-access'),false)
+ await click('.gate-brand');await painel('#gate-inicio')
+ for(const [hash,id] of [['#celular','#gate-celular'],['#pc','#gate-pc'],['#baixar','#gate-inicio']]){await p.goto('about:blank');await load(hash);await painel(id)}
+ // No aplicativo do Android e no programa do PC não há o que baixar: abre no login, e o voltar do Android anda de um em um.
+ for(const nave of ['Mozilla/5.0 (Linux; Android 14; wv) Chrome/120 Mobile RupteryaApp/1.0','Mozilla/5.0 (Windows NT 10.0) Chrome/140 Electron/45.8.2']){
+  const c=await b.newContext({locale:'pt-BR',userAgent:nave,viewport:{width:844,height:390}}),q=await c.newPage();await q.goto(url);await q.waitForSelector('#rp-email')
+  assert.equal(await q.isVisible('#gate-inicio'),false);await q.waitForFunction(()=>window.RPApp&&window.RPWelcome)
+  const volta=()=>q.evaluate(()=>RPApp.voltar())
+  assert.equal(await volta(),false,'no login, sai');await q.click('#rp-register');assert.equal(await volta(),true);assert.equal(await q.textContent('#gate-heading'),'Entrar no jogo')
+  await q.click('#gate-privacy');assert.equal(await volta(),true);assert.equal(await q.isVisible('#gate-aviso'),false);assert.equal(await volta(),false);await c.close()
+ }
+ await p.goto('about:blank');await load('#login')
+ await painel('#gate-entrar')
+ console.log('OK tela inicial, baixar, recarga, endereços diretos e aplicativo')
  let fundo=''
  for(const [width,height] of [[390,844],[320,568],[768,1024],[568,320],[844,390],[1366,768],[1920,1080]]){
   await p.setViewportSize({width,height})
@@ -130,7 +149,7 @@ const server=http.createServer((q,r)=>{
   if(cor)assert(cor[0]>35&&cor[0]<130&&cor[1]>40,'A cena da entrada não pintou: '+cor)
  }
  await click('#gate-eye');assert.equal(await p.getAttribute('#rp-pass','type'),'text')
- await click('#gate-close');await p.waitForSelector('#gate-access',{state:'hidden'})
+ await click('#gate-close');await p.keyboard.press('Escape');await p.waitForSelector('#gate-access',{state:'hidden'})
  await p.waitForFunction(()=>location.hash===''&&document.querySelector('#rp-pass').type==='password')
  console.log('OK acesso direto, arte do login, retrato, paisagem e cancelamento')
 
@@ -175,7 +194,7 @@ const server=http.createServer((q,r)=>{
   assert(!/NaN|undefined/.test(await p.textContent('#gate-sheet')))
  }
  assert.equal(await p.locator('#gate-roster button').count(),10)
- await click('.gate-brand');await wait('#gate-access');await click('#gate-close');await wait('.gate-login')
+ await click('.gate-brand');await painel('#gate-inicio');await p.keyboard.press('Escape');await wait('.gate-login')
  assert.equal(sequence.length,0)
  await click('.gate-login')
  await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','incorreta');await click('#gate-submit')
@@ -618,7 +637,7 @@ const server=http.createServer((q,r)=>{
  expired=true
  await p.evaluate(({token,key})=>localStorage.setItem(key,JSON.stringify({...token,expires_at:1})),{token,key})
  await load();await wait('#gate-access');assert.match(await msg(),/terminou/)
- await p.keyboard.press('Escape');await wait('.gate-login')
+ await p.keyboard.press('Escape');await painel('#gate-inicio');await p.keyboard.press('Escape');await wait('.gate-login')
  assert.deepEqual(await state(),[false,true,false,false,false])
  assert(!(await p.evaluate(k=>localStorage.getItem(k),key)))
  assert.deepEqual(errors,[])

@@ -9,8 +9,12 @@ assert(Buffer.byteLength(html) < 120000, 'A casca HTML cresceu demais')
 assert(!/script-src[^;]*unsafe-inline/.test(html), 'O site não deve permitir código embutido')
 assert(!/<[^>]+\son[a-z]+=/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), 'Use addEventListener no lugar de atributos on…')
 assert.equal(JSON.parse(fs.readFileSync('dist/versao.json')).id, /rupterya-versao" content="([^"]+)/.exec(html)[1])
-// Tudo o que está em dist/ vai para o site: nada além da casca, da versão, do relógio e da pasta a/.
-assert.deepEqual(fs.readdirSync('dist').sort(), ['a', 'index.html', 'tique.js', 'versao.json'], 'Arquivo a mais no site publicado')
+// Tudo o que está em dist/ vai para o site: nada além da casca, da versão, do relógio, da pasta a/ e do aplicativo do Android.
+assert.deepEqual(fs.readdirSync('dist').sort(), ['a', 'baixar', 'index.html', 'tique.js', 'versao.json'], 'Arquivo a mais no site publicado')
+assert.deepEqual(fs.readdirSync('dist/baixar'), ['rupterya.apk'], 'Só o aplicativo do Android fica em baixar/')
+const apk = fs.readFileSync('dist/baixar/rupterya.apk')
+assert(apk.subarray(0, 2).toString() === 'PK' && apk.includes('APK Sig Block 42') && apk.length < 2e6, 'O aplicativo precisa ir assinado (src/android/monta.sh)')
+for (const alvo of ['baixar/rupterya.apk', 'https://github.com/rupteryarpg/rupteryagame/releases/latest/download/Rupterya-Instalador.exe']) assert(html.includes('href="' + alvo + '"'), 'Falta o botão de ' + alvo)
 const files = fs.readdirSync('dist/a')
 const known = new Set(files)
 let links = 0
@@ -55,7 +59,8 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,53 MB com a passagem ao pisar nas setas (2 KB; a versão de antes já estava a 1 KB do limite) e folga para os consertos do celular que saem junto.
 // 2,53 MB também com o × das janelas no celular (toque.js, cerca de 3 KB).
 // 2,55 MB com o chat (chat.js, chat.css e os textos nas cinco línguas: cerca de 20 KB).
-assert(start < 2.56e6, 'O código inicial passou de 2,56 MB: '+start)
+// 2,57 MB com a tela inicial (jogar no navegador, baixar para celular e para PC), o voltar do aplicativo e os textos nas cinco línguas (cerca de 9 KB).
+assert(start < 2.58e6, 'O código inicial passou de 2,58 MB: '+start)
 // WebP com menos de 30 bytes não abre no Safari/WebKit: uma imagem vazia dessas deixava a praça inteira sem cenário.
 for (const f of fs.readdirSync('.').filter(f => f.endsWith('.js'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]{4,60})(?![A-Za-z0-9+/=])/g))
   assert(Buffer.from(m[1], 'base64').length >= 30, f + ': WebP de menos de 30 bytes; use PNG')

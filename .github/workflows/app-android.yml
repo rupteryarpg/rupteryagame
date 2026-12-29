@@ -1,0 +1,34 @@
+# Prova do aplicativo do Android num celular de mentira (emulador): instala, abre, gira, tira a internet e aperta voltar. As fotos ficam no artefato.
+# Só roda quando alguém pede (aba Actions) ou quando o aplicativo muda nesta branch. Não assina nada e não usa segredo.
+name: Aplicativo do Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [app/baixar]
+    paths: ['src/android/**', 'src/web/baixar/**', '.github/workflows/app-android.yml']
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          yes | $S/sdkmanager --licenses >/dev/null || true
+          $S/sdkmanager "$I" platform-tools emulator >/dev/null
+          echo no | $S/avdmanager create avd -n prova -k "$I" -d pixel_6 --force
+      - name: Prova
+        run: src/android/prova.sh ${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-${{ matrix.api }}
+          path: fotos

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="falhou">Não consegui abrir o jogo</string>
+  <string name="confira">Confira a sua internet. Tento de novo sozinho a cada 10 segundos.</string>
+  <string name="tentar">Tentar agora</string>
+  <string name="sair_pergunta">Sair do Rupterya?</string>
+  <string name="ficar">Ficar</string>
+  <string name="sair">Sair</string>
+</resources>

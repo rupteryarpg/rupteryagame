@@ -61,6 +61,7 @@ for (const id of ['rp-login', 'rp-email', 'rp-pass', 'rp-register']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'O formulário de entrada precisa de um único ' + id)
 }
 assert(template.includes('<dialog id="gate-access" open') && template.includes('id="gate-guide" hidden'), 'O primeiro quadro deve mostrar a caverna')
+for (const id of ['gate-inicio', 'gate-jogar', 'gate-celular', 'gate-pc', 'gate-entrar']) assert.equal(template.split('id="' + id + '"').length, 2, id)
 assert(!template.includes('id="gate-world"') && !parts[0][2].includes('function makeSky('), 'A abertura anterior voltou ao cliente')
 const guide = read('MAPA-DO-PROJETO.md')
 for (const [, target] of guide.matchAll(/\]\(([^)]+)\)/g)) {

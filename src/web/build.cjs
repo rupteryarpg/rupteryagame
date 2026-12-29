@@ -52,7 +52,10 @@ function folhasVivas(){
 const jersey = fs.readFileSync('jersey-10.ttf').toString('base64')
 const jacquard = fs.readFileSync('jacquard-12.woff2').toString('base64')
 const cirilico = fs.readFileSync('jersey-cirilico.woff2').toString('base64'), chines = fs.readFileSync('unifont-chines.woff2').toString('base64')
-const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '\n' + read('OFL-Jacquard12.txt') + '\n' + read('OFL-letras.txt') + '-->').replace(
+// Ícone da aba e da Tela de Início do iPhone (src/android/icone.py), que abre o jogo em tela cheia, sem a barra do Safari.
+const icones = () => [['icon', 'aba'], ['apple-touch-icon', 'toque']].map(([r, n]) => '<link rel="' + r + '" href="data:image/png;base64,' + fs.readFileSync('arte/app/' + n + '.png').toString('base64') + '">').join('') +
+  '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rupterya"><meta name="apple-mobile-web-app-status-bar-style" content="black">'
+const template = read('index.html').replace('<!-- ICONES -->', icones).replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '\n' + read('OFL-Jacquard12.txt') + '\n' + read('OFL-letras.txt') + '-->').replace(
   /<style data-src="([a-z0-9-]+\.css)"><\/style>/g,
   (_, name) => '<style data-src="' + name + '">\n' + read(name).replace('JERSEY_DATA', () => jersey).replace('JACQUARD_DATA', () => jacquard).replace(/CIRILICO_DATA/g, () => cirilico).replace(/CHINES_DATA/g, () => chines)
     .replace('/* @folhas-vivas */', folhasVivas)
@@ -67,7 +70,7 @@ const custom = new Map([
   [21, () => '\nwindow.RP_BANK=' + soundBank() + ';\n' + inclui('audio.js') + '\n']
 ])
 // Idiomas: o motor (idioma.js) vai sozinho no topo da página; cada dicionário é um arquivo que só baixa quem usa a língua.
-const idioma = arquivo => read('idioma.js').replace('{/*IDIOMAS*/}', () => '{' + ['en', 'es', 'ru', 'zh'].map(l => l + ':' + arquivo(l)).join(',') + '}')
+const idioma = arquivo => read('porta.js') + read('idioma.js').replace('{/*IDIOMAS*/}', () => '{' + ['en', 'es', 'ru', 'zh'].map(l => l + ':' + arquivo(l)).join(',') + '}')
 const parts = []
 for (const [, attributes, id] of template.matchAll(/<script ([^>]+)>__RUPTERYA_BLOCK_(\d+)__<\/script>/g)) {
   const n = Number(id)

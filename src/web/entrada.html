@@ -1,9 +1,49 @@
 <main id="rp-cover" aria-label="Rupterya">
-  <dialog id="gate-access" open aria-labelledby="gate-heading">
+  <dialog id="gate-access" open aria-labelledby="gate-inicio-titulo">
     <div class="gate-cavern">
       <div class="gate-title" role="img" aria-label="Rupterya"></div>
       <div class="gate-card">
-        <h2 id="gate-heading" tabindex="-1" autofocus>Entrar no jogo</h2>
+        <section id="gate-inicio" class="gate-painel" aria-labelledby="gate-inicio-titulo">
+          <h2 id="gate-inicio-titulo" tabindex="-1" autofocus>Como você quer jogar?</h2>
+          <button id="gate-jogar" class="gate-tecla ouro" type="button">Jogar no navegador</button>
+          <div class="gate-baixar">
+            <button class="gate-tecla" type="button" data-porta="celular"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#0b0d18" d="M3 0h10v16H3z"/><path fill="#b9a06a" d="M4 1h8v14H4z"/><path fill="#ffe7ac" d="M4 1h8v1H4zm0 1h1v12H4z"/><path fill="#16305c" d="M5 3h6v9H5z"/><path fill="#3f8fd8" d="M5 3h6v3H5z"/><path fill="#9fe6ff" d="M6 4h2v1H6z"/><path fill="#5c4726" d="M7 13h2v1H7z"/></svg><span>Baixar para celular</span></button>
+            <button class="gate-tecla" type="button" data-porta="pc"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#0b0d18" d="M0 1h16v11h-5v2h2v2H3v-2h2v-2H0z"/><path fill="#b9a06a" d="M1 2h14v9H1zm5 10h4v2H6zm-2 2h8v1H4z"/><path fill="#ffe7ac" d="M1 2h14v1H1zm0 1h1v7H1z"/><path fill="#16305c" d="M2 3h12v7H2z"/><path fill="#3f8fd8" d="M2 3h12v3H2z"/><path fill="#9fe6ff" d="M3 4h3v1H3z"/></svg><span>Baixar para PC</span></button>
+          </div>
+          <p class="gate-mesma">A mesma conta serve em todos.</p>
+          <nav class="gate-atalhos" aria-label="Conheça o jogo"><a href="#herois">Heróis</a><a href="#sobre">Sobre o jogo</a></nav>
+        </section>
+        <section id="gate-celular" class="gate-painel" aria-labelledby="gate-celular-titulo">
+          <h2 id="gate-celular-titulo" tabindex="-1">Rupterya no celular</h2>
+          <div class="gate-guia">
+            <div>
+              <h3>Android</h3>
+              <a class="gate-tecla ouro" href="baixar/rupterya.apk" download>Baixar o aplicativo</a>
+              <ol>
+                <li>Abra o arquivo baixado.</li>
+                <li>Se o celular pedir, permita instalar apps deste navegador.</li>
+                <li>Toque em Instalar.</li>
+              </ol>
+              <h3>iPhone</h3>
+              <p>No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p>
+            </div>
+            <figure><svg viewBox="-2 -2 33 33" role="img" aria-label="Código para abrir esta página no celular"><path fill="#fff6dd" d="M-2 -2h33v33h-33z"/><path fill="#0b0d18" d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h2v1h-2zM13 0h1v1h-1zM15 0h2v1h-2zM18 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM12 1h2v1h-2zM19 1h2v1h-2zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h4v1h-4zM14 2h2v1h-2zM17 2h4v1h-4zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM13 3h2v1h-2zM16 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h3v1h-3zM12 4h1v1h-1zM14 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM12 5h2v1h-2zM16 5h5v1h-5zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM11 7h2v1h-2zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h2v1h-2zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h6v1h-6zM17 8h1v1h-1zM20 8h6v1h-6zM28 8h1v1h-1zM0 9h2v1h-2zM5 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM13 9h4v1h-4zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h7v1h-7zM1 10h6v1h-6zM8 10h3v1h-3zM12 10h1v1h-1zM15 10h1v1h-1zM20 10h1v1h-1zM22 10h2v1h-2zM28 10h1v1h-1zM0 11h2v1h-2zM8 11h1v1h-1zM11 11h2v1h-2zM14 11h1v1h-1zM16 11h3v1h-3zM20 11h1v1h-1zM22 11h1v1h-1zM25 11h1v1h-1zM27 11h2v1h-2zM0 12h2v1h-2zM6 12h2v1h-2zM10 12h3v1h-3zM17 12h1v1h-1zM19 12h3v1h-3zM23 12h1v1h-1zM27 12h1v1h-1zM2 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h2v1h-2zM15 13h2v1h-2zM18 13h1v1h-1zM21 13h8v1h-8zM2 14h2v1h-2zM5 14h2v1h-2zM8 14h1v1h-1zM10 14h1v1h-1zM12 14h2v1h-2zM15 14h1v1h-1zM17 14h2v1h-2zM20 14h4v1h-4zM25 14h2v1h-2zM28 14h1v1h-1zM0 15h3v1h-3zM4 15h2v1h-2zM7 15h2v1h-2zM12 15h1v1h-1zM16 15h3v1h-3zM20 15h2v1h-2zM23 15h1v1h-1zM27 15h2v1h-2zM0 16h2v1h-2zM3 16h2v1h-2zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM12 16h3v1h-3zM17 16h1v1h-1zM20 16h2v1h-2zM23 16h1v1h-1zM27 16h1v1h-1zM0 17h2v1h-2zM4 17h1v1h-1zM8 17h1v1h-1zM10 17h2v1h-2zM13 17h3v1h-3zM17 17h2v1h-2zM21 17h5v1h-5zM27 17h2v1h-2zM2 18h1v1h-1zM6 18h3v1h-3zM11 18h1v1h-1zM15 18h1v1h-1zM17 18h2v1h-2zM20 18h2v1h-2zM26 18h1v1h-1zM28 18h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM8 19h2v1h-2zM11 19h1v1h-1zM17 19h1v1h-1zM22 19h1v1h-1zM27 19h2v1h-2zM0 20h2v1h-2zM3 20h2v1h-2zM6 20h1v1h-1zM8 20h2v1h-2zM11 20h5v1h-5zM17 20h9v1h-9zM28 20h1v1h-1zM8 21h1v1h-1zM14 21h2v1h-2zM17 21h4v1h-4zM24 21h1v1h-1zM28 21h1v1h-1zM0 22h7v1h-7zM8 22h3v1h-3zM13 22h4v1h-4zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h2v1h-2zM12 23h2v1h-2zM15 23h3v1h-3zM19 23h2v1h-2zM24 23h1v1h-1zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h3v1h-3zM16 24h2v1h-2zM19 24h7v1h-7zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM9 25h1v1h-1zM14 25h3v1h-3zM18 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM11 26h2v1h-2zM15 26h3v1h-3zM19 26h1v1h-1zM21 26h1v1h-1zM25 26h4v1h-4zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h2v1h-2zM15 27h4v1h-4zM20 27h6v1h-6zM27 27h2v1h-2zM0 28h7v1h-7zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM16 28h2v1h-2zM20 28h2v1h-2zM24 28h1v1h-1zM27 28h1v1h-1z"/></svg><figcaption>Aponte a câmera do celular</figcaption></figure>
+          </div>
+          <button class="gate-tecla" type="button" data-porta="inicio">Voltar</button>
+        </section>
+        <section id="gate-pc" class="gate-painel" aria-labelledby="gate-pc-titulo">
+          <h2 id="gate-pc-titulo" tabindex="-1">Rupterya no PC</h2>
+          <a class="gate-tecla ouro" href="https://github.com/rupteryarpg/rupteryagame/releases/latest/download/Rupterya-Instalador.exe">Baixar para Windows</a>
+          <p class="gate-tamanho">104 MB · Windows 10 ou 11</p>
+          <ol>
+            <li>Abra o arquivo baixado no computador.</li>
+            <li>Se aparecer “O Windows protegeu o computador”, clique em Mais informações e em Executar assim mesmo. O programa ainda não tem o certificado pago.</li>
+            <li>Entre com a mesma conta.</li>
+          </ol>
+          <button class="gate-tecla" type="button" data-porta="inicio">Voltar</button>
+        </section>
+        <section id="gate-entrar" class="gate-painel" aria-labelledby="gate-heading">
+        <h2 id="gate-heading" tabindex="-1">Entrar no jogo</h2>
         <form id="rp-login">
           <label for="rp-email">E-mail</label>
           <input id="rp-email" type="email" required autocomplete="username" maxlength="254" autocapitalize="none" spellcheck="false">
@@ -26,6 +66,7 @@
           </div>
           <div class="gate-signup"><span>Ainda não tem conta?</span><button id="rp-register" type="button">Criar conta</button></div>
         </form>
+        </section>
       </div>
     </div>
   </dialog>
@@ -63,7 +104,7 @@
   </dialog>
   <div id="gate-guide" hidden>
     <header class="gate-top">
-      <a href="#login" class="gate-brand" aria-label="Rupterya · Entrar">
+      <a href="#inicio" class="gate-brand" aria-label="Rupterya · Início">
         <svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
           <path fill="#67392d" d="M0 5h6v2h6V4h2V2h4v2h2v3h6V5h6v7h-3v4h-4v5h-3v4h-3v3h-2v2h-2v-2h-2v-3h-3v-4H7v-5H3v-4H0z"/>
           <path fill="#f8bd5b" d="M0 4h4v2h7v2H7v2H3V9H0zm32 0h-4v2h-7v2h4v2h4V9h3zM2 11h7v3H5v-1H2zm28 0h-7v3h4v-1h3zM6 15h4v3H8v-1H6zm20 0h-4v3h2v-1h2zM14 3h4v2h3v2h3v12h-2v3h-2v2h-2v2h-4v-2h-2v-2h-2v-3H8V7h3V5h3z"/>
@@ -110,7 +151,7 @@
             <article><i aria-hidden="true"></i><h3>Seis chefes</h3><p>Três vezes por dia as salas de chefe abrem por uma hora. Junte até cinco jogadores e leia o chão: ele mostra onde o golpe vai cair.</p></article>
           </div>
           <button class="gate-gold" data-enter><span>Jogar agora</span></button>
-          <a href="#login" class="gate-home">Voltar à entrada</a>
+          <a href="#inicio" class="gate-home">Voltar à entrada</a>
         </div>
       </section>
     </div>

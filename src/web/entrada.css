@@ -245,6 +245,55 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 #gate-access #gate-msg{font:600 14px/1.3 Arial,sans-serif;color:#ffb39e;overflow-wrap:anywhere}
 #gate-access #gate-msg.gate-ok{color:#b7eac2}
 #gate-access #gate-msg:empty{display:none}
+/* Tela inicial (29/12/2026): jogar no navegador, baixar para celular ou para PC. porta.js escolhe o painel antes do primeiro desenho; sem ele, a tela inicial. */
+#gate-access .gate-painel{display:none}
+:root:not([data-porta]) #gate-inicio,[data-porta=inicio] #gate-inicio,[data-porta=celular] #gate-celular,[data-porta=pc] #gate-pc,[data-porta=login] #gate-entrar{display:block}
+#gate-access .gate-tecla{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;text-align:center}
+#gate-access .gate-tecla svg{width:32px;height:32px;flex:none}
+#gate-access .gate-baixar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#gate-access .gate-baixar .gate-tecla{flex-direction:column;gap:7px;padding:12px 6px 13px;line-height:1.05}
+#gate-access .gate-baixar span{max-width:5.7em}
+[lang^=en] #gate-access .gate-baixar span,[lang^=zh] #gate-access .gate-baixar span{max-width:6.5em}
+#gate-access .gate-mesma,#gate-access .gate-tamanho{margin:12px 0 0;text-align:center;font:14px/1.3 Arial,sans-serif;color:#dededc}
+#gate-access .gate-atalhos{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;margin:7px 0 -8px}
+#gate-access .gate-atalhos a{display:inline-flex;align-items:center;min-height:36px;color:#ffce74;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ba8a46}
+#gate-access .gate-painel h3{text-align:left;color:#ffe6aa;margin:0 0 8px;text-shadow:0 2px 2px #0a0202}
+#gate-access .gate-painel ol~h3{margin-top:14px}
+#gate-access .gate-painel :is(ol,p){font:15px/1.42 Arial,sans-serif;color:#ece9df}
+#gate-access .gate-painel ol{margin:12px 0 0;padding:0 0 0 21px;display:grid;gap:5px}
+#gate-access .gate-painel li::marker{color:#ffce74;font-weight:700}
+#gate-access .gate-painel>.gate-tecla[data-porta]{margin-top:16px}
+#gate-access .gate-painel .gate-tamanho,#gate-access .gate-painel .gate-mesma{font-size:14px;color:#cfcac0}
+#gate-access .gate-guia figure{display:none;margin:0;text-align:center}
+#gate-access .gate-guia figure svg{width:132px;height:132px;margin:auto}
+#gate-access .gate-guia figcaption{margin-top:7px;font:13px/1.3 Arial,sans-serif;color:#dededc}
+/* O código para a câmera só serve no computador. */
+@media(pointer:fine) and (min-width:900px){
+ [data-porta=celular] #gate-access .gate-card{width:min(92vw,560px)}
+ #gate-access .gate-guia{display:grid;grid-template-columns:1fr 140px;gap:22px;align-items:center}
+ #gate-access .gate-guia figure{display:block}
+}
+/* No iPhone não há arquivo para baixar: fica só o caminho da Tela de Início. */
+[data-ios] #gate-celular .gate-guia>div>:nth-child(-n+3),[data-android] #gate-celular .gate-guia>div>:is(h3:first-child,:nth-child(n+4)){display:none}
+@media(max-width:360px),(max-height:600px){
+ #gate-access .gate-mesma{display:none}
+}
+@media(max-height:530px) and (min-aspect-ratio:6/5){
+ html body #gate-access .gate-tecla{min-height:38px;font-size:18px;line-height:1}
+ html body #gate-access .gate-tecla.ouro{min-height:42px;font-size:22px}
+ [data-porta=inicio] #rp-cover #gate-access .gate-card,:root:not([data-porta]) #rp-cover #gate-access .gate-card{width:clamp(320px,46vw,430px)}
+ #gate-access .gate-baixar{margin-top:8px;gap:8px}
+ #gate-access .gate-baixar .gate-tecla{flex-direction:row;padding:4px 6px 7px;gap:8px}
+ #gate-access .gate-baixar span{text-align:left}
+ #gate-access .gate-tecla svg{width:24px;height:24px}
+ #gate-access .gate-atalhos{margin:3px 0 -9px}
+ #gate-access .gate-atalhos a{min-height:30px}
+ #gate-access .gate-painel :is(ol,p){font-size:14px}
+ #gate-access .gate-painel ol{margin-top:8px;gap:3px}
+ #gate-access .gate-painel>.gate-tecla[data-porta]{margin-top:10px}
+ :is([data-porta=celular],[data-porta=pc]) #rp-cover #gate-access{--logo:0px;--respiro:0px}
+ :is([data-porta=celular],[data-porta=pc]) #rp-cover #gate-access .gate-card{width:min(86vw,560px)}
+}
 /* Aviso de privacidade: janela por cima do login, em letra comum para ler de verdade. */
 #rp-cover #gate-aviso{width:min(94vw,640px);max-width:none;max-height:min(88dvh,820px);margin:auto;padding:22px 26px 24px;overflow-y:auto;color:#e0e5f1;background:var(--of-chapa);border:2px solid #a67743;box-shadow:0 0 0 2px #090c1c,0 12px 40px #000c}
 #rp-cover #gate-aviso::backdrop{background:#02040cb8}
