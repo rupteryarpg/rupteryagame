@@ -138,6 +138,25 @@ const GOLPES={
  investida:{tonto:2.6,dica:'Troque de linha! Ele fica tonto no fim!',pose:'investida',fases:g=>[{t:1.35,fator:1.7,empurra:2,casas:g.casas(26,7,(x,y)=>x*g.s>=0&&x*g.s<=corrida(g)+2&&Math.abs(y+g.o.gy-g.at.gy)<=1)}],viaja:g=>({t:1.2,dur:.45,ate:ponta(g,g.s,corrida(g),g.at.gy)})},
  estouro:{furia:true,tonto:2.6,dica:'São três! Troque de linha a cada uma!',pose:'investida',fases:g=>rumos(g).map((q,i)=>({t:1.25+i*1.15,de:i?.2+i*1.15:0,fator:1.35,empurra:1,volta:i>0,rumo:q,casas:g.casas(26,7,(x,y)=>x*g.s>=0&&x*g.s<=corrida(g)+2&&Math.abs(y+g.o.gy-q.gy)<=(i===1?0:1))})),viaja:g=>rumos(g).map((q,i)=>({t:1.1+i*1.15,dur:.45,ate:ponta(g,g.s,i===1?0:corrida(g),q.gy)}))}
 };
+// [selo gestos-tres-chefes]
+// Rei Gosma, Campeão e Leviatã com a arte nova do dono (29/12/2026, arte/tres-chefes.py). Só o corpo muda: tempo, área e dano são os das linhas deles, acima.
+// Os quadros seguem a prévia que veio no pacote. coreo: a mesma batida em cada segundo de T. N: [segundos a partir do contato, quadro] · ate: quanto depois
+// do contato ele já está armando a próxima.
+const coreo=(T,N,ate)=>T.flatMap((c,i)=>{
+ const fim=N[N.length-1][0],de=i?T[i-1]+ate-c:-c,ultimo=i<T.length-1?ate:fim;
+ const quadro=t=>{if(t<=N[0][0])return N[0][1];const k=N.findIndex(q=>q[0]>=t),[t1,f1]=N[k],[t0,f0]=N[k-1];return f0+(f1-f0)*(t-t0)/(t1-t0)};
+ return [[c+de,quadro(de)],...N.filter(([t])=>t>de&&t<ultimo).map(([t,f])=>[c+t,f]),[c+ultimo,quadro(ultimo)]]
+});
+// Enche a boca, joga a cabeça para trás e cospe: o globo sai no quadro 10.
+GOLPES.cuspe.gesto=(g,f)=>coreo(f.map(q=>q.t-.45),[[-.85,0],[-.24,6],[0,10],[.3,18],[1.17,33]],.38);
+// A batida da Enchente tem folha própria: os dois punhos no chão. O salto fica só na Coroa de lodo.
+Object.assign(GOLPES.enchente,{pose:'attack4',gesto:{bate:[19],arma:8,solta:20,quando:()=>[.95]}});
+GOLPES.trinca.gesto=(g,f)=>coreo(f.map(q=>q.t),[[-1.05,0],[-.45,6],[-.23,9],[0,14],[.15,18],[.34,25],[.85,33]],.34);
+GOLPES.mare.gesto=(g,f)=>coreo(f.map(q=>q.t),[[-1.3,0],[-.52,6],[-.25,11],[0,15],[.23,19],[.41,28],[.88,33]],.42);
+// A isca toca o chão no primeiro jato e fica lá enquanto o redemoinho anda.
+GOLPES.abismo.gesto=()=>[[0,0],[.55,9],[1.45,24],[2.02,25],[2.8,30],[3.55,34],[4.45,53]];
+GOLPES.aneis.gesto=(g,f)=>coreo(f.map(q=>q.t),[[-1.25,0],[-.55,9],[-.22,17],[0,24],[.32,48],[.96,53]],.32);
+// [/selo gestos-tres-chefes]
 // [selo contas-15]
 // O bando corre em filas, uma linha sim e outra não: primeiro a do alvo e as iguais a ela, depois as que ficaram livres, de volta.
 const bandos=g=>{const l=fileiras(g),i=Math.max(0,l.indexOf(g.at.gy)),f=k=>l.filter((_,j)=>(j-i)%2===0===!k);return [{r:f(0),s:g.par?1:-1},{r:f(1),s:g.par?-1:1}]};

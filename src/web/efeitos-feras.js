@@ -36,8 +36,8 @@ const FERA={
  w_rainha:{...FOGO,tiro:'pyro-bolao',boca:[24,150]},
  q_olho:{...OLHAR,raio:'ol-raio',carga:'gelo',bate:'bt-gelo',boca:[14,98],olho:[7,101]},
  // Os do dono: boca e olho medidos no quadro parado; no meio do golpe vale o ponto do próprio quadro (naMao, em efeitos-chefes.js).
- q_gosma:{bate:'qx-slime-splat',peso:1,boca:[34,26],olho:[12,60]},q_colosso:{bate:'qx-armor-break-shards',peso:1,boca:[14,52],olho:[8,82]},q_maestro:{tiro:'ma-nota',carga:'sombra',bate:'qx-bang',area:'cai-sombra',boca:[48,60],olho:[0,74]},
- q_campeao:{bate:'qx-metal-clang',boca:[40,40],olho:[4,76]},q_leviata:{bate:'qx-water-bolt-impact',peso:1,boca:[58,62],olho:[44,72]},q_fera:{bate:'qx-clash-sparks',peso:1,boca:[72,40],olho:[62,56]},
+ q_gosma:{bate:'qx-slime-splat',peso:1,boca:[14,50],olho:[16,60]},q_colosso:{bate:'qx-armor-break-shards',peso:1,boca:[14,52],olho:[8,82]},q_maestro:{tiro:'ma-nota',carga:'sombra',bate:'qx-bang',area:'cai-sombra',boca:[48,60],olho:[0,74]},
+ q_campeao:{bate:'qx-metal-clang',boca:[54,46],olho:[0,74]},q_leviata:{bate:'qx-water-bolt-impact',peso:1,boca:[34,64],olho:[20,72]},q_fera:{bate:'qx-clash-sparks',peso:1,boca:[72,40],olho:[62,56]},
  w_raptor_fenda:{bate:'mb-arranha'},w_dilo_fenda:{...ACIDO,boca:[40,33]},q_tirano:{bate:'qx-hit-spark',peso:1,boca:[38,30],olho:[28,42]},
  // As três dungeons (medidas na arte de sprites-dungeons.js)
  cp_sino:{bate:'mb-mordida'},cp_pavio:{...FOGO,boca:[13,24]},cp_gargula:{bate:'mb-pancada',peso:1},cp_sineiro:{bate:'aco-golpe',peso:1,boca:[34,24],olho:[4,52]},
