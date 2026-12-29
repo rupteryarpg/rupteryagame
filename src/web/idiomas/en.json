@@ -5041,5 +5041,18 @@
 "Você já silenciou # jogadores.":"You have already muted # players.",
 "Escreva alguma coisa.":"Write something.",
 "Mostrar o chat":"Show the chat",
-"Enter abre a escrita e envia; Esc volta para o jogo.":"Enter opens the text box and sends; Esc returns to the game."
+"Enter abre a escrita e envia; Esc volta para o jogo.":"Enter opens the text box and sends; Esc returns to the game.",
+"Vender na caçada":"Sell while hunting",
+"Ver":"View",
+"Nada marcado. Toque no que o herói pode vender sozinho.":"Nothing marked. Tap what the hero may sell on its own.",
+"Nada disso na mochila agora.":"None of that in the backpack right now.",
+"Na mochila agora: # item":"In the backpack now: # item",
+"Na mochila agora: # itens":"In the backpack now: # items",
+"Vendido nesta caçada: # item":"Sold on this hunt: # item",
+"Vendido nesta caçada: # itens":"Sold on this hunt: # items",
+"A última venda não saiu. O herói tenta de novo em # minuto.":"The last sale failed. The hero tries again in # minute.",
+"Pelo preço do Ferreiro, com o Auto farm ligado: a cada # minuto, ou antes se a mochila encher.":"At the Blacksmith's price, with Auto farm on: every # minute, or sooner if the backpack fills up.",
+"Não vende: acima de Raro, com cadeado, com jóia, encantado, forjado, imbuído, de chefe, de preset ou melhor que o seu.":"Never sells: above Rare, locked, with a gem, enchanted, forged, imbued, from bosses, in a preset or better than yours.",
+"Vendido pelo Auto farm":"Sold by Auto farm",
+"Farm manager: estilo de caça, venda e poções (tecla Y)":"Farm manager: hunting style, selling and potions (Y key)"
 }

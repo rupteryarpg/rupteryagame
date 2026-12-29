@@ -5041,5 +5041,18 @@
 "Você já silenciou # jogadores.":"你已隐藏 # 名玩家。",
 "Escreva alguma coisa.":"请输入内容。",
 "Mostrar o chat":"显示消息窗口",
-"Enter abre a escrita e envia; Esc volta para o jogo.":"按 Enter 输入并发送；按 Esc 返回游戏。"
+"Enter abre a escrita e envia; Esc volta para o jogo.":"按 Enter 输入并发送；按 Esc 返回游戏。",
+"Vender na caçada":"狩猎中出售",
+"Ver":"查看",
+"Nada marcado. Toque no que o herói pode vender sozinho.":"尚未选择。点击英雄可以自动出售的类别。",
+"Nada disso na mochila agora.":"背包里现在没有这些物品。",
+"Na mochila agora: # item":"背包中现有：#件物品",
+"Na mochila agora: # itens":"背包中现有：#件物品",
+"Vendido nesta caçada: # item":"本次狩猎已出售：#件物品",
+"Vendido nesta caçada: # itens":"本次狩猎已出售：#件物品",
+"A última venda não saiu. O herói tenta de novo em # minuto.":"上次出售未成功。英雄将在#分钟后重试。",
+"Pelo preço do Ferreiro, com o Auto farm ligado: a cada # minuto, ou antes se a mochila encher.":"按铁匠的价格出售，需开启自动刷怪：每#分钟一次，背包快满时会提前。",
+"Não vende: acima de Raro, com cadeado, com jóia, encantado, forjado, imbuído, de chefe, de preset ou melhor que o seu.":"不会出售：高于稀有、已锁定、镶有宝石、已附魔、已锻造、已灌注、首领掉落、预设中的，或比你现有更好的物品。",
+"Vendido pelo Auto farm":"自动刷怪售出",
+"Farm manager: estilo de caça, venda e poções (tecla Y)":"刷怪管理：狩猎风格、出售和药水（Y键）"
 }

@@ -39,6 +39,7 @@
       maiorGolpe: 0,
       maiorGolpeEm: "",
     };
+    window.RPVendaCaca?.zera();
   }
   novaSessao();
 
@@ -674,7 +675,7 @@ function regiao(){
   btnHunt.title = "Analisador de hunt (tecla J)";
   btnHunt.setAttribute("aria-expanded", "false");
   const btnEstilo=document.createElement('button');
-  btnEstilo.className='rp-hunt-btn';btnEstilo.id='rp-farm-estilo';btnEstilo.title='Farm manager: estilo de caça e poções (tecla Y)';btnEstilo.setAttribute('aria-expanded','false');
+  btnEstilo.className='rp-hunt-btn';btnEstilo.id='rp-farm-estilo';btnEstilo.title='Farm manager: estilo de caça, venda e poções (tecla Y)';btnEstilo.setAttribute('aria-expanded','false');
   if (coins) coins.append(btnFarm, btnEstilo, btnHunt);
   const janela=document.createElement('section');janela.id='rp-estilo';janela.hidden=true;janela.setAttribute('role','dialog');janela.setAttribute('aria-label','Farm manager');
   janela.innerHTML='<header><b>FARM MANAGER</b><button type="button" aria-label="Fechar">×</button></header><h5>Estilo de caça</h5><div class="op"></div><div class="qt"><span>Juntar até</span><button type="button" aria-label="Menos">−</button><b aria-live="polite"></b><button type="button" aria-label="Mais">+</button></div>';
@@ -728,11 +729,13 @@ function regiao(){
     const nota=document.createElement('small');nota.className='pc-nota';nota.textContent=RPPocao.config()?'Vale também para a tecla H. A escolhida vai para o atalho. Se acabar, usa a que tiver. Se apanhar muito, bebe antes.':'Vale também para a tecla H. A poção escolhida vai para o atalho, com quantas restam. Se acabar, usa a que tiver.';
     pocoesEl.replaceChildren(...blocos,nota)
   }
+  // Vender na caçada: a escolha e o que já foi vendido (venda-caca.js).
+  if(window.RPVendaCaca)pocoesEl.before(RPVendaCaca.painel());
   function pintarEstilo(){
     if(!p)return;const e=estilo();
     setTxt(btnEstilo,'Farm: '+e.nome+(e.tipo==='kite'||e.tipo==='box'?' '+e.juntar:'')+' (Y)');
     if(janela.hidden)return;
-    pintarPocoes();pintarAlvo();pintarCura();
+    pintarPocoes();pintarAlvo();pintarCura();window.RPVendaCaca?.pinta();
     const chave=p.id+e.tipo;if(opcoesEl.dataset.k!==chave){opcoesEl.dataset.k=chave;opcoesEl.replaceChildren(...Object.entries(e.opcoes).map(([tipo,[nome,texto]])=>{
       const b=document.createElement('button'),t=document.createElement('strong'),d=document.createElement('small');b.type='button';t.textContent=nome;d.textContent=texto;b.append(t,d);
       b.setAttribute('aria-pressed',String(tipo===e.tipo));b.onclick=()=>{escolher({tipo});pintarEstilo()};return b}))}
@@ -767,6 +770,7 @@ function regiao(){
 <div class="rw"><span>Gold (loot)</span><b class="y" data-k="gold"></b></div>
 <div class="rw"><span>Gold por hora</span><b class="g" data-k="goldh"></b></div>
 <div class="rw"><span>Espólio (valor de venda)</span><b class="y" data-k="espolio"></b></div>
+<div class="rw"><span>Vendido pelo Auto farm</span><b class="y" data-k="vendido"></b></div>
 <div class="rw"><span>Gasto com poções</span><b data-k="gasto"></b></div>
 <div class="rw"><span>Lucro</span><b class="g" data-k="lucro"></b></div>
 <div class="rw"><span>Lucro por hora</span><b class="g" data-k="lucroh"></b></div>
@@ -808,7 +812,7 @@ function regiao(){
     setTxt(campos.prox, ritmo > 0 ? fmtT(faltam / ritmo) + " (" + fmtN(faltam) + " XP)" : fmtN(faltam) + " XP");
     setTxt(campos.gold, fmtN(S.gold));
     setTxt(campos.goldh, porHora(S.gold));
-    {const lucro=S.gold+S.espolio-S.gastoPocoes;setTxt(campos.espolio,fmtN(S.espolio));setTxt(campos.gasto,fmtN(S.gastoPocoes));setTxt(campos.lucro,(lucro<0?'−':'')+fmtN(Math.abs(lucro)));setTxt(campos.lucroh,S.tempo>=10?(lucro<0?'−':'')+fmtN(Math.abs(lucro)/S.tempo*3600):'-')}
+    {const lucro=S.gold+S.espolio-S.gastoPocoes;setTxt(campos.espolio,fmtN(S.espolio));setTxt(campos.vendido,fmtN(window.RPVendaCaca?.vendido().v||0));setTxt(campos.gasto,fmtN(S.gastoPocoes));setTxt(campos.lucro,(lucro<0?'−':'')+fmtN(Math.abs(lucro)));setTxt(campos.lucroh,S.tempo>=10?(lucro<0?'−':'')+fmtN(Math.abs(lucro)/S.tempo*3600):'-')}
     setTxt(campos.abates, fmtN(S.abates));
     setTxt(campos.abatesh, porHora(S.abates));
     setTxt(campos.dano, fmtVida(S.danoCausado));
@@ -878,6 +882,7 @@ function regiao(){
   }
   pintar();
   setInterval(pintar, 250);
+  setInterval(()=>window.RPVendaCaca?.tique(F.on&&!!huntArea()&&!huntArea().room),1000);
 
   function abrirPainel(abrir) {
     painel.hidden = !abrir;

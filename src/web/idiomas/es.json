@@ -5041,5 +5041,18 @@
 "Você já silenciou # jogadores.":"Ya silenciaste a # jugadores.",
 "Escreva alguma coisa.":"Escribe algo.",
 "Mostrar o chat":"Mostrar el chat",
-"Enter abre a escrita e envia; Esc volta para o jogo.":"Enter abre la escritura y envía; Esc vuelve al juego."
+"Enter abre a escrita e envia; Esc volta para o jogo.":"Enter abre la escritura y envía; Esc vuelve al juego.",
+"Vender na caçada":"Vender en la caza",
+"Ver":0,
+"Nada marcado. Toque no que o herói pode vender sozinho.":"Nada marcado. Toca lo que el héroe puede vender solo.",
+"Nada disso na mochila agora.":"Nada de eso en la mochila ahora.",
+"Na mochila agora: # item":"En la mochila ahora: # objeto",
+"Na mochila agora: # itens":"En la mochila ahora: # objetos",
+"Vendido nesta caçada: # item":"Vendido en esta caza: # objeto",
+"Vendido nesta caçada: # itens":"Vendido en esta caza: # objetos",
+"A última venda não saiu. O herói tenta de novo em # minuto.":"La última venta falló. El héroe lo intenta de nuevo en # minuto.",
+"Pelo preço do Ferreiro, com o Auto farm ligado: a cada # minuto, ou antes se a mochila encher.":"Al precio del Herrero, con el Auto farm activado: cada # minuto, o antes si la mochila se llena.",
+"Não vende: acima de Raro, com cadeado, com jóia, encantado, forjado, imbuído, de chefe, de preset ou melhor que o seu.":"No vende: por encima de Raro, con candado, con gema, encantado, forjado, imbuido, de jefe, de un conjunto o mejor que el tuyo.",
+"Vendido pelo Auto farm":"Vendido por el Auto farm",
+"Farm manager: estilo de caça, venda e poções (tecla Y)":"Farm manager: estilo de caza, venta y pociones (tecla Y)"
 }

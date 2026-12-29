@@ -5041,5 +5041,18 @@
 "Você já silenciou # jogadores.":"Вы уже скрыли # игроков.",
 "Escreva alguma coisa.":"Напишите что-нибудь.",
 "Mostrar o chat":"Показывать чат",
-"Enter abre a escrita e envia; Esc volta para o jogo.":"Enter открывает ввод и отправляет; Esc возвращает в игру."
+"Enter abre a escrita e envia; Esc volta para o jogo.":"Enter открывает ввод и отправляет; Esc возвращает в игру.",
+"Vender na caçada":"Продажа на охоте",
+"Ver":"Показать",
+"Nada marcado. Toque no que o herói pode vender sozinho.":"Ничего не отмечено. Нажмите на то, что герой может продавать сам.",
+"Nada disso na mochila agora.":"Сейчас в рюкзаке ничего такого нет.",
+"Na mochila agora: # item":"Сейчас в рюкзаке предметов: #",
+"Na mochila agora: # itens":"Сейчас в рюкзаке предметов: #",
+"Vendido nesta caçada: # item":"Продано за эту охоту: #",
+"Vendido nesta caçada: # itens":"Продано за эту охоту: #",
+"A última venda não saiu. O herói tenta de novo em # minuto.":"Последняя продажа не прошла. Герой попробует снова через # минуту.",
+"Pelo preço do Ferreiro, com o Auto farm ligado: a cada # minuto, ou antes se a mochila encher.":"По цене Кузнеца, пока включён Автофарм: раз в # минуту или раньше, если рюкзак заполнится.",
+"Não vende: acima de Raro, com cadeado, com jóia, encantado, forjado, imbuído, de chefe, de preset ou melhor que o seu.":"Не продаёт: выше Редкого, запертое, с самоцветом, зачарованное, выкованное, с наполнением, с боссов, из набора или лучше вашего.",
+"Vendido pelo Auto farm":"Продано Автофармом",
+"Farm manager: estilo de caça, venda e poções (tecla Y)":"Менеджер фарма: стиль охоты, продажа и зелья (клавиша Y)"
 }
