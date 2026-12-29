@@ -4,9 +4,11 @@
 //  solta(monstro, nível)    → o que ele dá. lugares(monstro) → onde ele vive.
 const RPFontes=(()=>{
  // Comum a Mítico. Hunt e elite de dungeon param no teto de saque.json (Épico), que leva a parte das raridades de cima; chefe de sala, Premier da
- // dungeon e o baú dele soltam todas (servidor/saque-e-dungeon.sql).
+ // dungeon e o baú dele soltam todas (servidor/saque-e-dungeon.sql). Na hunt, só `epicoHunt` de cada 100 peças são Épicas: o resto da parte dele cai
+ // como Raro (servidor/epico-mais-raro.sql).
  const RAR=[.5,.28,.13,.06,.025,.005],RAR_PREMIER=[0,.56,.26,.12,.05,.01];
  const ate=D=>D.map((q,r)=>r<SAQUE.tetoHunt?q:r>SAQUE.tetoHunt?0:D.slice(r).reduce((a,b)=>a+b)),RAR_HUNT=ate(RAR),RAR_DUNGEON=ate(RAR_PREMIER);
+ {const sai=Math.max(0,RAR_HUNT[3]-(SAQUE.epicoHunt??9)/100);RAR_HUNT[3]-=sai;RAR_HUNT[2]+=sai}
  const POR_ABATE=[.08,.12,.16,.2,.24],DE_CHEFE=.2,SELOS=['selo-comum','selo-incomum','selo-raro','selo-arcano'],GRAUS=['Branco','Azul','Vermelho','Premier'];
  const nv=i=>i.level||i.minLevel||1,geral=i=>!!(i.kit&&i.slot&&!retired.has(i.slot)&&!i.source&&!i.premium&&!i.echoOf);
  const mt=()=>rupteryaRPG.monsterTypes;
