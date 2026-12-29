@@ -3,14 +3,14 @@
 -- o cliente nunca diz quantos matou. Fica numa tabela só dele, uma linha curta por monstro, e não dentro da conta: a conta é lida e regravada inteira
 -- a cada abate, e engordá-la custava 0,5 ms por pedido (medido; ferramentas do dia em rupterya/bestiario).
 -- Números em cat_config 'caderno', a mesma cópia de caderno.json (servidor/teste/caderno.cjs confere):
---   degraus: abates para cada grau (I, II, III e Dominado), por tipo de monstro; bonus: % de dano a mais contra ele em cada grau.
+--   degraus: abates para cada grau (I, II, III e Dominado), por tipo de monstro (III e Dominado ficaram mais longos em 29/12/2026, pedido do dono); bonus: % de dano a mais contra ele em cada grau.
 -- O tipo sai sozinho do catálogo (caderno_tipos): monstro novo entra no caderno sem mexer aqui.
 -- O bônus multiplica a força do golpe (forca): imune continua levando zero. Vale em caçada, dungeon, ruptura, sala de chefe e Eco; nunca no PvP.
 -- Entra por último. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada. Nenhuma conta ou item é alterado.
 -- Rode de novo se um script recriar jogo_command, forca, fazer_ficha, excluir_personagem, copiar_dia ou devolver_conta.
 -- Volta: desfazer-caderno.sql (antes de qualquer outra volta).
 begin;
-insert into rp_pixel_private.cat_config(chave,valor) values('caderno','{"versao":1,"degraus":{"comum":[1,100,500,2000],"dungeon":[1,15,60,200],"chefe":[1,3,7,15]},"bonus":[0,1,3,5]}')
+insert into rp_pixel_private.cat_config(chave,valor) values('caderno','{"versao":1,"degraus":{"comum":[1,100,1000,4000],"dungeon":[1,15,200,600],"chefe":[1,4,10,20]},"bonus":[0,1,3,5]}')
   on conflict(chave) do update set valor=excluded.valor;
 
 create table if not exists rp_pixel_private.caderno(
