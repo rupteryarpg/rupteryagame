@@ -308,6 +308,7 @@ function samCameraOffset(){if(!samShake)return {x:0,y:0};let age=worldTime-samSh
 // Poções em três tamanhos, com nível mínimo e 1 s entre doses do mesmo tipo. A de vida cura aos poucos (pocao-vida.js). A pequena de vida é o contador `pots`;
 // as outras ficam na mochila e passam por rupteryaRPG.change('use'), que confere nível e espera. H e o auto farm usam a escolha do Farm manager (hunt.js).
 const POCOES={vida:['pocoes','pocao-de-vida-media','pocao-de-vida-grande'],mana:['pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande']};
+const precoVidaPequena=n=>Math.floor(n/5)*22+n%5*5;
 const fichaPocao=id=>Armory.book.get(id==='pocoes'?'pocao-de-vida':id);
 function temPocao(id){return id==='pocoes'?p.pots>0:(window.rupteryaRPG?.bag?.()||[]).includes(id)}
 function podePocao(id){return id==='pocoes'||(fichaPocao(id)?.level||1)<=p.level}
@@ -1244,14 +1245,14 @@ function trade(id,status=''){
  };
  if(id==='w_alchemist'){
    // Pequena de vida: contador `pots`, 22 a cada 5. As outras vão para a mochila; média e grande pedem nível. Até 100 por compra.
-   const precoPequena=n=>Math.floor(n/5)*22+n%5*5,conta=x=>x==='pocoes'?p.pots:bag.filter(i=>i===x).length;
+   const conta=x=>x==='pocoes'?p.pots:bag.filter(i=>i===x).length;
    const lote=(texto,fn,off)=>{const b=document.createElement('button');b.type='button';b.className='rk-compra';coinText(b,texto.toLocaleString('pt-BR')+' ouro');b.disabled=off;b.onclick=fn;return b};
    // Repor: completa até 100 as poções que estão na barra (teclas 1 e 2), numa compra só. Sem ouro para tudo, compra o que der, a de vida primeiro.
    const META=100,falta=[];let resta=p.gold,lugar=cap-Armory.used(bag);
    for(const x of new Set(window.RPConsumiveis?.agora()||[])){
     const i=at(x==='pocoes'?'pocao-de-vida':x),tem=conta(x),preco=x==='pocoes'?4.4:i?.price;if(!i||!preco||p.level<(i.level||1))continue;
-    let n=Math.max(0,Math.min(META-tem,Math.floor(resta/preco)));while(n>0&&x==='pocoes'&&precoPequena(n)>resta)n--;
-    if(x!=='pocoes'&&!tem&&n&&lugar--<1)n=0;const custo=x==='pocoes'?precoPequena(n):n*i.price;resta-=custo;falta.push({x,i,tem,n,custo})
+    let n=Math.max(0,Math.min(META-tem,Math.floor(resta/preco)));while(n>0&&x==='pocoes'&&precoVidaPequena(n)>resta)n--;
+    if(x!=='pocoes'&&!tem&&n&&lugar--<1)n=0;const custo=x==='pocoes'?precoVidaPequena(n):n*i.price;resta-=custo;falta.push({x,i,tem,n,custo})
    }
    if(window.RPWorld?.live()&&falta.length){
     const custo=falta.reduce((a,f)=>a+f.custo,0),cheias=falta.every(f=>f.tem>=META);
@@ -1263,7 +1264,7 @@ function trade(id,status=''){
    }
    // Quantas o herói já tem, no canto do ícone, como na mochila.
    const temNoCanto=x=>{const c=$('vt-rows').lastElementChild.querySelector('.rk-casa,.rk-arte'),n=conta(x);if(c&&n){const b=document.createElement('span');b.className='vt-tem';b.textContent=n;b.title='Você tem '+n;c.append(b)}};
-   const pequena=n=>()=>commit(precoPequena(n),null,n+(n===1?' poção comprada':' poções compradas')+' · −'+precoPequena(n)+' ouro',n,'comprar_pocao',{quantas:n});
+   const pequena=n=>()=>commit(precoVidaPequena(n),null,n+(n===1?' poção comprada':' poções compradas')+' · −'+precoVidaPequena(n)+' ouro',n,'comprar_pocao',{quantas:n});
    row('Poção de Vida Pequena',RPPocao.texto('pocoes'),'5 ouro',pequena(1),p.gold<5,{rk:'pocao-vida'});
    mostrarPrecos($('vt-rows').lastElementChild,[lote(22,pequena(5),p.gold<22),5],[lote(440,pequena(100),p.gold<440),100]);temNoCanto('pocoes');
    for(const id of ['pocao-de-vida-media','pocao-de-vida-grande','pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande']){
