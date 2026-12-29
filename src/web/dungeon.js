@@ -241,11 +241,11 @@ const RPDungeon=window.RPDungeon=(()=>{
   const z=Frontier.huntAt(p),q=entrada?center(entrada.x,z.base+Lateral.faixa(z,p).y0+1):center(Math.floor(lugarBau().x/T),z.base+L[3]+1)
   indo={ate:worldTime+20,x:q.gx};Frontier.routeStep(q)
  }
- // Descer só com o andar limpo (o servidor confere). Subir é livre.
- function barra(o){
-  const n=andar(o);if(n<0||n>2||o.gx!==63)return false
-  if(doEvento()){if(RPRuptura.passa(n))return false;notify(RPRuptura.porque(n,vivos));return true}
-  const q=vivos(n);if(!q)return false
+ // Descer só com o andar limpo (o servidor confere). Subir é livre. `calado`: já foi avisado.
+ function barra(o,calado){
+  const n=andar(o);if(n<0||n>2||o.gx!==63)return false;if(!corrida)return !!calado
+  if(doEvento()){if(RPRuptura.passa(n))return false;if(!calado)notify(RPRuptura.porque(n,vivos));return true}
+  const q=vivos(n);if(!q)return false;if(calado)return true
   notify(daQuest()?(q===1?'Falta 1 inimigo para a passagem abrir':'Faltam '+q+' inimigos para a passagem abrir'):q===1?'Falta 1 elite neste andar para a descida abrir':'Faltam '+q+' elites neste andar para a descida abrir');return true
  }
  // A seta do chão fica apagada enquanto a passagem do andar não abre (lateral.js).

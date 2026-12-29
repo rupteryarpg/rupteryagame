@@ -451,3 +451,10 @@ html body #rp-dg-info{border:0 solid transparent;border-width:0 12px;border-imag
 html body.rp-touch #kt-meter header{white-space:nowrap;gap:3px}
 html body.rp-touch #kt-meter header b:not(#rp-nada){flex:none;font-size:17px}
 html body.rp-touch #kt-meter header span:not(#rp-nada){flex:1 1 0;min-width:0;text-align:right;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+/* ───────── Celular: fechar janela com o dedo (toque.js) ───────── */
+/* O × da mochila tinha 25 px, colado no −. Fica do tamanho do dedo, com o − menor que ele. */
+html body.rp-touch #kt .rw-window:not(.rw-folded) .rw-bar .rw-x:not(#rp-nada){width:36px;min-width:36px;height:36px;min-height:36px;font-size:30px}
+html body.rp-touch #kt .rw-window:not(.rw-folded) .rw-bar .rw-min:not(#rp-nada){width:30px;min-width:30px;height:30px;min-height:30px;font-size:24px}
+html body.rp-touch #kt #kt-gear:not(.rw-folded) .rw-bar .rw-x:not(#rp-nada){width:40px;min-width:40px;height:40px;min-height:40px;font-size:32px}
+html body.rp-touch #kt .rw-window:not(#kt-gear):not(.rw-folded) .rw-bar{height:42px;min-height:42px;gap:8px}
+html body.rp-touch #kt-gear .rw-bar strong::before,html body.rp-touch #kt-gear .rw-bar strong::after{margin:0 3px}

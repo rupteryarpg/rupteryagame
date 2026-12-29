@@ -339,14 +339,17 @@ async function tick(){
   }
   cheio=performance.now();
   const entry=arrival,packet=state(),vezParty=levaParty(packet);
-  if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false,...(entry.modo?{modo:entry.modo}:{})});
+  // O servidor só aceita a passagem de quem viu a até 160 px dela: com a rede lenta, vai antes o lugar onde o herói pisou.
+  const antes=entry?.de&&self&&(entry.idas||0)<4&&Math.hypot(self.x-entry.de.x,self.y-entry.de.y)>60;
+  if(antes){entry.idas=(entry.idas||0)+1;Object.assign(packet,{x:entry.de.x,y:entry.de.y,moving:true})}
+  else if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false,...(entry.modo?{modo:entry.modo}:{})});
   const saiu=performance.now(),r=await sincroniza(packet);mediu(performance.now()-saiu);
   if(stamp!==serial||!online)return;
   inFlight=null;recusado=0;connection(true);RPLuta.entregue();trazParty(vezParty,r);
   // O servidor recebeu o golpe: sai da fila logo depois (proximoGesto).
   if(packet.gesture?.id){const g=gestos.find(x=>x.id===packet.gesture.id);if(g&&!g.ok)g.ok=Date.now()}
   if(entry!==arrival){progress(r);return}
-  if(entry&&r.self){
+  if(entry&&r.self&&!antes){
    const la=Math.hypot(r.self.x-entry.x,r.self.y-entry.y)<96;
    if(la&&(!entry.modo||!!r.self.pvp===(entry.modo==='pvp')))arrival=null;
    else if((entry.attempts=(entry.attempts||0)+1)>=5){arrival=null;lastUpdate=0;notify(la?'O mapa escolhido não foi confirmado. Tente de novo.':'O servidor corrigiu a sua posição.')}
@@ -355,7 +358,7 @@ async function tick(){
   if(r.self&&Math.hypot(p.x-packet.x,p.y-packet.y)<220&&Math.hypot(r.self.x-packet.x,r.self.y-packet.y)>230&&Date.now()-lastUpdate>1200){
    lastUpdate=Date.now();
    const q=center(Math.floor(r.self.x/32),Math.floor(r.self.y/32));
-   if(Frontier.huntAt(q)){Frontier.activateHunt(q);place(p,q.gx,q.gy);path=[];updateCamera(0,true)}
+   if(Frontier.huntAt(q)){Frontier.activateHunt(q);place(p,q.gx,q.gy);path=[];Frontier.chegou();updateCamera(0,true)}
   }
  }catch(e){
   msg(friendly(e));connection(false);

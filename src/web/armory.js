@@ -355,7 +355,8 @@ function flow(){
 }
 function moveStart(w,e,resize=false){
  if(e.button!==0||!e.isPrimary||(!resize&&e.target.closest('button,input,a,select')&&!e.target.closest('#bl-fold')))return;
- const b=rbox(w),x=e.clientX,y=e.clientY,z=w.zm,part=e.target.closest('#bl-fold')||e.currentTarget;
+ if(!resize&&RPToque.perto(e))return; // no celular, o dedo ao lado do × fecha, não arrasta
+ const b=rbox(w),x=e.clientX,y=e.clientY,z=w.zm,treme=e.pointerType==='mouse'?4:12,part=e.target.closest('#bl-fold')||e.currentTarget;
  if(resize&&w.folded)return;
  e.stopPropagation();if(!e.target.closest('#bl-fold'))e.preventDefault();
  part.setPointerCapture(e.pointerId);
@@ -363,7 +364,7 @@ function moveStart(w,e,resize=false){
  const move=ev=>{
   if(ev.pointerId!==e.pointerId)return;
   const dx=ev.clientX-x,dy=ev.clientY-y;
-  if(!moved&&Math.abs(dx)+Math.abs(dy)<4)return;
+  if(!moved&&Math.abs(dx)+Math.abs(dy)<treme)return;
   moved=dragging=true;
   const a=layout[w.id]??={};a.free=true;
   place(w,resize?b.left:b.left+dx,resize?b.top:b.top+dy,(b.width+(resize?dx:0))/z,w.folded?w.full:(b.height+(resize?dy:0))/z);
@@ -394,12 +395,13 @@ function widget(id,name,options={}){
  node.addEventListener('pointerdown',()=>front(w),true);
  const head=w.head;head.classList.add('rw-drag');
  head.addEventListener('pointerdown',e=>moveStart(w,e),true);
- if(id!=='battle')head.addEventListener('dblclick',e=>{if(!e.target.closest('button'))fold(w)});
+ if(id!=='battle')head.addEventListener('dblclick',e=>{if(!e.target.closest('button')&&!RPToque.dedo())fold(w)}); // com o dedo, só o − minimiza
  const minus=w.minus=button('−',()=>fold(w),'rw-min');
  minus.title='Minimizar '+name;minus.setAttribute('aria-label',minus.title);minus.setAttribute('aria-expanded','true');
  if(id!=='battle')head.append(minus);
  if(!external){
-  const close=button('×',()=>hide(w),'rw-x');close.title='Fechar '+name;close.setAttribute('aria-label',close.title);head.append(close)
+  // No celular as janelas ficam uma sobre a outra: o × da mochila fecha todas, como o botão Bolsa.
+  const close=button('×',()=>id==='gear'&&document.body.classList.contains('rp-touch')?closeAll():hide(w),'rw-x');close.title='Fechar '+name;close.setAttribute('aria-label',close.title);head.append(close)
  }
  const handle=button('',()=>{},'rw-grip');handle.title='Redimensionar '+name;handle.setAttribute('aria-label',handle.title);
  node.append(handle);handle.addEventListener('pointerdown',e=>moveStart(w,e,true));
@@ -497,6 +499,7 @@ function hudControls(){
  const resize=()=>{cancelAnimationFrame(frameId);frameId=requestAnimationFrame(()=>{loadLayout();applyBars();flow();if(edited)editBars(true)})};
  window.addEventListener('resize',resize);
  document.addEventListener('fullscreenchange',resize);
+ window.addEventListener('orientationchange',()=>setTimeout(resize,300)); // há celular que avisa o giro antes de ter a largura nova
  let tinhaParty=null;window.addEventListener('rp-party',()=>setTimeout(()=>{const n=document.getElementById('rp-grupo')?.childElementCount||0;if(n!==tinhaParty){tinhaParty=n;flow()}},60))
 }
 
@@ -1280,6 +1283,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170);setInterval(animarHeroi,1000/6)});
 
 // @include estrelas.js
+// @include toque.js
 // @include janela.js
 // @include oficios.js
 // @include cadeados.js
