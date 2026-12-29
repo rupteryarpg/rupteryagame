@@ -57,13 +57,15 @@ grant execute on function rp_pixel_private.loja_command(text,jsonb),public.rp_lo
 -- Depot de 60 e bolsa trancada de graça: o dono pediu para o "Premium" em 23 e 24/12, antes de existir VIP. Ficam ligados ao VIP, mas só valem com
 -- "deposito" e "bolsa" na lista `vip`. Fora dela, tudo continua como antes.
 do $migration$
-declare v text[]; src text; velho text:='premium:=coalesce(d.premium_ate>clock_timestamp(),false);';
+declare v text[]; src text; velho text:='coalesce(d.premium_ate>clock_timestamp(),false)';
 begin
-  foreach v slice 1 in array array[['rp_pixel_private.deposito_mexe(uuid,text,text,jsonb,jsonb,jsonb,int)','deposito'],['rp_pixel_private.trancada_mexe(uuid,text,jsonb,jsonb,jsonb,int)','bolsa']] loop
+  -- sobra_no_depot (o que não cabe na mochila) conta os espaços por conta própria: tem de dizer o mesmo que a janela do depot.
+  foreach v slice 1 in array array[['rp_pixel_private.deposito_mexe(uuid,text,text,jsonb,jsonb,jsonb,int)','deposito'],['rp_pixel_private.sobra_no_depot(text)','deposito'],
+    ['rp_pixel_private.trancada_mexe(uuid,text,jsonb,jsonb,jsonb,int)','bolsa']] loop
     src:=pg_get_functiondef(v[1]::regprocedure);
     if position('vip_da(' in src)>0 then continue; end if;
     if array_length(string_to_array(src,velho),1) is distinct from 2 then raise exception 'vitrine: trecho mudou em %',v[1]; end if;
-    execute replace(src,velho,'premium:=coalesce(d.premium_ate>clock_timestamp(),false) or rp_pixel_private.vip_da(me,'''||v[2]||''');');
+    execute replace(src,velho,'('||velho||' or rp_pixel_private.vip_da(me,'''||v[2]||'''))');
   end loop;
 end $migration$;
 commit;
