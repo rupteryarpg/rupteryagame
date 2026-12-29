@@ -39,11 +39,14 @@ public class Jogo extends Activity {
   static final String CASA = "rupteryagame.vercel.app", ENDERECO = "https://" + CASA + "/", VERSAO = "1.0";
   static final int NOITE = Color.rgb(9, 15, 35), OURO = Color.rgb(217, 164, 65), CREME = Color.rgb(233, 217, 176);
   static final long DE_NOVO = 10000;
+  static final int MINIMO = 105; // o Chrome (e o WebView) mais antigo que entende os estilos do jogo, como :has()
 
   private FrameLayout raiz;
   private WebView tela;
   private View capa, espera, aviso;
-  private boolean falhou, abriu;
+  private TextView titulo, motivo;
+  private Button botao;
+  private boolean falhou, abriu, velho;
   private final Handler relogio = new Handler(Looper.getMainLooper());
   private final Runnable tenta = new Runnable() { public void run() { abre(); } };
 
@@ -67,7 +70,26 @@ public class Jogo extends Activity {
     raiz.addView(capa, cheio());
     setContentView(raiz);
     telaCheia();
-    abre();
+    if (velho = antigo()) pedeAtualizar(); else abre();
+  }
+
+  // O WebView, que desenha a página, é atualizado pela Play Store. Parado há anos, ele não entende o código do jogo e a tela sairia quebrada.
+  private boolean antigo() {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("Chrome/(\\d+)").matcher(tela.getSettings().getUserAgentString());
+    return m.find() && Integer.parseInt(m.group(1)) < MINIMO;
+  }
+  private void pedeAtualizar() {
+    espera.setVisibility(View.GONE);
+    aviso.setVisibility(View.VISIBLE);
+    titulo.setText(R.string.velho);
+    motivo.setText(R.string.velho_por_que);
+    botao.setText(R.string.atualizar);
+  }
+  private void loja() {
+    for (String u : new String[]{"market://details?id=com.google.android.webview", "https://play.google.com/store/apps/details?id=com.google.android.webview"}) try {
+      startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+      return;
+    } catch (Exception e) { /* sem a loja: tenta pelo navegador */ }
   }
 
   private static FrameLayout.LayoutParams cheio() { return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT); }
@@ -138,16 +160,16 @@ public class Jogo extends Activity {
     a.setOrientation(LinearLayout.VERTICAL);
     a.setGravity(Gravity.CENTER_HORIZONTAL);
     a.setPadding(0, dp(22), 0, 0);
-    a.addView(texto(R.string.falhou, 21, CREME));
-    a.addView(texto(R.string.confira, 16, Color.rgb(185, 173, 143)));
-    Button b = new Button(this);
+    a.addView(titulo = texto(R.string.falhou, 21, CREME));
+    a.addView(motivo = texto(R.string.confira, 16, Color.rgb(185, 173, 143)));
+    Button b = botao = new Button(this);
     b.setText(R.string.tentar);
     b.setAllCaps(false);
     b.setTextSize(17);
     b.setTextColor(Color.rgb(32, 22, 10));
     b.setBackgroundResource(R.drawable.tecla);
     b.setPadding(dp(28), dp(10), dp(28), dp(10));
-    b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { abre(); } });
+    b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (velho) loja(); else abre(); } });
     LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     q.topMargin = dp(18);
     a.addView(b, q);
@@ -247,7 +269,7 @@ public class Jogo extends Activity {
   @Override public void onWindowFocusChanged(boolean tem) { super.onWindowFocusChanged(tem); if (tem) telaCheia(); }
   // Fora da tela o som para; o jogo segue como numa aba escondida e volta de onde estava.
   @Override protected void onPause() { super.onPause(); tela.onPause(); }
-  @Override protected void onResume() { super.onResume(); tela.onResume(); }
+  @Override protected void onResume() { super.onResume(); tela.onResume(); if (velho && !antigo()) recreate(); }
   @Override protected void onDestroy() {
     relogio.removeCallbacks(tenta);
     raiz.removeView(tela);

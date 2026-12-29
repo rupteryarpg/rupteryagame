@@ -6,4 +6,7 @@
   <string name="sair_pergunta">Leave Rupterya?</string>
   <string name="ficar">Stay</string>
   <string name="sair">Leave</string>
+  <string name="velho">Update Android System WebView</string>
+  <string name="velho_por_que">The game needs a newer version of it. The update is free on the Play Store.</string>
+  <string name="atualizar">Update</string>
 </resources>

@@ -6,4 +6,7 @@
   <string name="sair_pergunta">要退出 Rupterya 吗？</string>
   <string name="ficar">留下</string>
   <string name="sair">退出</string>
+  <string name="velho">请更新 Android System WebView</string>
+  <string name="velho_por_que">游戏需要较新的版本。可在 Play 商店免费更新。</string>
+  <string name="atualizar">更新</string>
 </resources>

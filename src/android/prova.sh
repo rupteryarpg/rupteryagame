@@ -7,7 +7,7 @@ for i in $(seq 1 90); do [ "$(timeout 10 adb shell getprop sys.boot_completed | 
 foto(){ adb exec-out screencap -p >"fotos/$1.png"; echo "$1 $(adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | tr -d '\r')" | tee -a fotos/registro.txt; }
 espera(){ [ "$1" = "$2" ] || { echo "FALHOU: $3 ($1)" | tee -a fotos/registro.txt; ruim=1; }; }
 naFrente(){ adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -c "$A" | sed 's/[1-9].*/1/'; }
-adb shell settings put global window_animation_scale 0; adb shell input keyevent 82
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell settings put global window_animation_scale 0; adb shell input keyevent 82
 adb install src/web/baixar/rupterya.apk | tee -a fotos/registro.txt; adb logcat -c
 adb shell am start -W -n $A/.Jogo | tee -a fotos/registro.txt; sleep 2; foto 1-abrindo; sleep 40; foto 2-aberto; espera "$(naFrente)" 1 'o jogo não ficou na frente'
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 6; foto 3-deitado

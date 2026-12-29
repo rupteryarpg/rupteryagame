@@ -6,4 +6,7 @@
   <string name="sair_pergunta">¿Salir de Rupterya?</string>
   <string name="ficar">Quedarme</string>
   <string name="sair">Salir</string>
+  <string name="velho">Actualiza Android System WebView</string>
+  <string name="velho_por_que">El juego necesita una versión más nueva. La actualización es gratis en Play Store.</string>
+  <string name="atualizar">Actualizar</string>
 </resources>

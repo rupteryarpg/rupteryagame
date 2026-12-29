@@ -6,4 +6,7 @@
   <string name="sair_pergunta">Sair do Rupterya?</string>
   <string name="ficar">Ficar</string>
   <string name="sair">Sair</string>
+  <string name="velho">Atualize o Android System WebView</string>
+  <string name="velho_por_que">O jogo precisa dele em uma versão mais nova. A atualização é grátis, na Play Store.</string>
+  <string name="atualizar">Atualizar</string>
 </resources>

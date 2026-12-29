@@ -6,6 +6,7 @@ Aplicativo que abre o jogo do site em tela cheia. Pedido do dono em 29/12/2026.
 - Sem internet: tela com aviso, que tenta de novo a cada 10 segundos.
 - Botão voltar: fecha a janela de cima do jogo ([voltar.js](../web/voltar.js)); sem nada aberto, pergunta antes de sair.
 - A tela não apaga durante a caçada. Fora da tela, o som para.
+- WebView do Android parado antes da versão 105: pede para atualizar na Play Store, com botão, em vez de abrir a tela quebrada.
 - Só a permissão de internet. Outros endereços abrem no navegador da pessoa. Android 7 ou mais novo.
 - O site reconhece o aplicativo por `RupteryaApp/` no fim do nome do navegador ([porta.js](../web/porta.js)) e abre direto no login.
 
