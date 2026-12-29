@@ -1302,6 +1302,7 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include vender.js
 // @include venda-caca.js
 // @include loja.js
+// @include vitrine.js
 // @include fontes.js
 // @include wiki.js
 // @include caderno-cenas.js
