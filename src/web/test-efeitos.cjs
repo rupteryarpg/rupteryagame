@@ -16,6 +16,9 @@ const faltam=[...citados].filter(n=>!EFEITOS[n]&&!Object.keys(EFEITOS).some(k=>n
 console.log('Efeitos OK · '+ids.size+' monstros com efeito · '+citados.size+' nomes conferidos · '+Object.keys(EFEITOS).length+' na lista')
 // As folhas dos chefes das quests são baixadas prontas: nenhuma pode ficar sem uso.
 {const todos=ler('efeitos-feras.js')+ler('efeitos-chefes.js')+ler('chefes-golpes.js'),sobram=Object.keys(QUESTFX).filter(n=>!todos.includes('qx-'+n));assert.deepEqual(sobram,[],'folha de quest sem uso: '+sobram)}
+// Erro de 28/12/2026: efeitos-pesadelos.js trouxe um `arco` com o nome do que já existia em efeitos-chefes.js. Os arquivos entram um dentro do outro, a função
+// de baixo apaga a de cima sem avisar, e o golpe do Rei Gosma, do Maestro e do Baltor quebrava no aviso.
+{const onde={};for(const f of ['efeitos.js','efeitos-feras.js','efeitos-chefes.js','efeitos-pesadelos.js'])for(const [,n] of ler(f).matchAll(/^(?:async )?function\*? ([\w$]+)/gm)){assert(!onde[n],'função `'+n+'` em '+onde[n]+' e em '+f+': uma apaga a outra');onde[n]=f}}
 // Erro de 26/12/2026: o brilho da passiva do Dragão só sabia onde fica a arma dos magos; no Anão ele quebrava, e o F repetia o erro a cada pedido até
 // a recarga acabar ("Reconectando"). Toda classe tem um ponto para o brilho, e um efeito que falha não segura a habilidade nem o envio.
 {const fx=ler('efeitos.js'),linha=n=>fx.split('\n').find(l=>l.startsWith('const '+n)),on=ler('world-online.js')
