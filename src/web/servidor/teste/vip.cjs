@@ -22,9 +22,9 @@ const JOGO=`select pg_get_functiondef('${P}jogo_command(text,jsonb)'::regprocedu
  const dono=(await um(`select pg_get_functiondef('${P}conta_dev(uuid)'::regprocedure) d`)).d;await sql(`create or replace function ${P}conta_dev(conta uuid) returns boolean language sql stable set search_path='' as $f$ select conta='${z.id}' $f$`)
  r=await z.jogo('dev_vip',{ligar:true});assert(!r.erro,r.erro);perto(r.detalhe.vip,30);assert.equal(await eh(z),true);r=await z.jogo('dev_vip',{ligar:true});perto(r.detalhe.vip,30);assert.equal((await z.jogo('dev_vip',{ligar:'sim'})).erro,'mudou')
  r=await z.jogo('dev_vip',{ligar:false});assert.equal(r.detalhe.vip,null);assert.equal(await eh(z),false);assert.equal((await u.jogo('dev_vip',{ligar:true})).erro,'sem_permissao');await sql(dono);caso('no menu DEV, só a conta de quem é dev, e só a própria')
- // Rodar de novo, e a volta
- const com=(await um(JOGO)).d;await sql(`select ${P}vip_dar($1,3)`,[u.id]);await b.db.exec(ler('vip.sql'));assert.equal((await um(JOGO)).d,com);assert.equal(await eh(),true)
- const y=await criar({url:process.env.RP_PG_URL,trancar:true,ordem:ULTIMOS.filter(f=>f!=='vip')});await y.db.exec(ler('defesas.sql'))/* criar() só a põe com a lista inteira */;const nunca=(await y.sql(JOGO))[0].d
+ // Rodar de novo, e a volta. filtro-de-itens.sql entra depois e pergunta pela marca: sai antes.
+ await b.db.exec(ler('desfazer-filtro-de-itens.sql'));const com=(await um(JOGO)).d;await sql(`select ${P}vip_dar($1,3)`,[u.id]);await b.db.exec(ler('vip.sql'));assert.equal((await um(JOGO)).d,com);assert.equal(await eh(),true)
+ const y=await criar({url:process.env.RP_PG_URL,trancar:true,ordem:ULTIMOS.slice(0,ULTIMOS.indexOf('vip'))});await y.db.exec(ler('defesas.sql'))/* criar() só a põe com a lista inteira */;const nunca=(await y.sql(JOGO))[0].d
  await b.db.exec(ler('desfazer-vip.sql'));await b.db.exec(ler('desfazer-vip.sql'));assert.equal((await um(JOGO)).d,nunca,'jogo_command palavra por palavra');assert.equal((await entra()).vip,undefined);await b.db.exec(ler('vip.sql'));assert.equal((await um(JOGO)).d,com);assert.equal(await eh(),true,'a volta não perde o tempo de ninguém');caso('rodar de novo e voltar')
  await y.fechar();await b.fechar()
 })().catch(e=>{console.error(String(e.stack||e).slice(0,1500));process.exit(1)})

@@ -29,7 +29,7 @@ const RPOffline=window.RPOffline=(()=>{
   const D=d,topo=el('header'),t=el('b','','Enquanto você esteve fora'),x=el('button','','×'),corpo=el('div','fo-corpo'),pe=el('footer'),ok=el('button','fo-ok','Continuar');t.id='fo-titulo';x.type=ok.type='button';x.dataset.fechar='';x.setAttribute('aria-label','Fechar');x.onclick=ok.onclick=()=>D.close();topo.append(t,x);
   const cab=el('div','fo-cab'),fotos=el('div','fo-fotos'),mortes=Object.entries(u.mortes||{}).sort((a,b)=>b[1]-a[1]);
   for(const [id,n] of mortes.slice(0,4)){const f=el('figure','');f.title=RPCaderno.nome(id);f.append(RPCaderno.foto(id,false),el('figcaption','',num(n)));fotos.append(f)}
-  const quem=el('div','fo-quem');quem.append(el('strong','',area(u.area)),el('span','','Caçou '+hora(u.cacou)),...FIM[u.fim]?[el('small','',FIM[u.fim])]:[]);cab.append(quem,fotos);corpo.append(cab);
+  const quem=el('div','fo-quem');quem.append(el('strong','',area(u.area)),el('span','','Caçou '+hora(u.cacou)),...(u.heroi&&u.heroi!==p?.id?[el('small','',classes.find(c=>c.id===u.heroi)?.name||'')]:[]),...FIM[u.fim]?[el('small','',FIM[u.fim])]:[]);cab.append(quem,fotos);corpo.append(cab);
   if(u.nivel?.[1]>u.nivel?.[0])corpo.append(el('p','fo-nivel','Subiu do nível '+u.nivel[0]+' para o '+u.nivel[1]));
   const g=el('div','fo-numeros'),ouro=u.ouro+u.espolio+(u.vendeu?.[1]||0);g.append(linha('fo-xp','XP','+'+num(u.xp)),linha('fo-ouro','Ouro','+'+num(ouro)),linha('','Monstros',num(soma(u.mortes))));if(u.poeira)g.append(linha('','Poeira Estelar','+'+num(u.poeira)));corpo.append(g);
   const notas=[];if(u.vendeu?.[0])notas.push(u.vendeu[0]===1?'1 item vendido, como você marcou em Vender na caçada.':num(u.vendeu[0])+' itens vendidos, como você marcou em Vender na caçada.');

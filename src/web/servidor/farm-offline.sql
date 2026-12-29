@@ -77,7 +77,7 @@ declare g jsonb; comb rp_pixel_private.combate%rowtype; o jsonb; f jsonb; med re
   m rp_pixel_private.cat_criaturas%rowtype; i rp_pixel_private.cat_itens%rowtype; r record; k text; x jsonb; marca text; e record;
   sai numeric; fora numeric; dura numeric; ritmo numeric; por numeric; fim text:='volta'; lv int; lv0 int; xp numeric; ganho numeric:=0; media numeric; pede numeric; resto numeric; vezes numeric;
   n int; q int; nk int; g_ int; mortos int:=0; ng int[]; soltas int[]; sobra int; espaco int; ocupa int; tem int; cabe int; taxa numeric; ouro numeric:=0; poeira int:=0; elites int:=0; p numeric; teto int; fora_ text[]; epico numeric; limite int; massa numeric[];
-  saque jsonb; pedra jsonb; joias jsonb; pets jsonb; vende text[]; caiu jsonb:='{}'; monstros jsonb:='{}'; gasta jsonb:='{}'; entrou jsonb:='{}'; guardou jsonb:='{}'; vendeu int:=0; vendido bigint:=0; perdeu int:=0; espolio bigint:=0; subiu jsonb:='[]'; livro jsonb:='{}'; degraus jsonb; antes int;
+  saque jsonb; pedra jsonb; joias jsonb; pets jsonb; vende text[]; caiu jsonb:='{}'; deixou jsonb:='{}'; monstros jsonb:='{}'; gasta jsonb:='{}'; entrou jsonb:='{}'; guardou jsonb:='{}'; vendeu int:=0; vendido bigint:=0; perdeu int:=0; espolio bigint:=0; subiu jsonb:='[]'; livro jsonb:='{}'; degraus jsonb; antes int;
   poder0 int; provado jsonb:='{}'; resumo jsonb; lista text[]; premios jsonb; xs int[]:='{}'; xb numeric[]:='{}'; xq int[]:='{}';
 begin
   select * into comb from rp_pixel_private.combate where user_id=me for update;
@@ -165,7 +165,7 @@ begin
   end loop;
   if mortos>=5 then caiu:=caiu||jsonb_build_object('ferro-ritual',mortos/5); end if;
   if to_regprocedure('rp_pixel_private.filtro_deixa(uuid,text)') is not null then -- filtro de itens do VIP: o que ele escolheu deixar no chão
-    execute 'select rp_pixel_private.filtro_deixa($1,$2)' into lista using me,ch;caiu:=caiu-coalesce(lista,'{}'); end if;
+    execute 'select rp_pixel_private.filtro_deixa($1,$2)' into lista using me,ch;deixou:=caiu;caiu:=caiu-coalesce(lista,'{}');deixou:=deixou-array(select jsonb_object_keys(caiu)); end if;
   ouro:=floor(ouro*(1+coalesce((f->'pet'->>'ouro')::numeric,0)/100));
 
   -- 4. XP, nível a nível: a distância entre o herói e o monstro muda no caminho.
@@ -219,7 +219,7 @@ begin
   end if;
   if exists(select from rp_pixel_private.quests w where w.user_id=me and w.heroi=ch and w.feita is null) then
     select coalesce(jsonb_agg(jsonb_build_object('criatura',v.key,'modo','caca')),'[]') into premios from jsonb_each_text(monstros) v,generate_series(1,least(1000,v.value::int));
-    perform rp_pixel_private.quest_contar(me,ch,premios||jsonb_build_array(jsonb_build_object('modo','caca','itens',(select coalesce(jsonb_agg(v.key),'[]') from jsonb_each_text(caiu) v,generate_series(1,least(1000,v.value::int))))));
+    perform rp_pixel_private.quest_contar(me,ch,premios||jsonb_build_array(jsonb_build_object('modo','caca','itens',(select coalesce(jsonb_agg(v.key),'[]') from jsonb_each_text(caiu||deixou) v,generate_series(1,least(1000,v.value::int))))));
   end if;
   update rp_pixel_private.offline w set gasto=est.limite-est.resta+dura,em=comb.quando+make_interval(secs=>dura::float8) where w.user_id=me;
   select * into est from rp_pixel_private.offline_estamina(me,t);

@@ -96,8 +96,10 @@ const {leia,...C}=JSON.parse(ler('../offline.json')),H=3600,JOGO=`select pg_get_
   // mochila cheia: nada de comum entra, o valioso vai para a bolsa trancada e o material para o depot
   const x=await entra('glad',60),capa=Object.values(itens).find(i=>i.slot==='bag'?false:i.slot&&i.raridade===0).id;await x.poe({bag:Array(await espacos(x)).fill(capa)});await caca(x,noite);o=(await fora(x,6*H)).o;assert(Object.keys(o.itens).every(i=>/^pet-/.test(i)),J(o.itens));assert(Object.keys(o.depot).length>0);assert(Object.keys(o.depot).every(i=>itens[i].slot===null||itens[i].raridade>=3),J(o.depot))
   assert(o.perdeu>0);assert.equal((await x.ve()).bag.length,await espacos(x))
-  // o filtro de itens do VIP, quando existir no banco
-  if(!(await um(`select to_regprocedure('${P}filtro_deixa(uuid,text)') v`)).v){await sql(`create function ${P}filtro_deixa(conta uuid,heroi text) returns text[] language sql stable as $f$ select array_agg(id) from ${P}cat_itens where slot is not null $f$`);const y=await entra('glad',60);await caca(y,noite);o=(await fora(y,6*H)).o;assert(!Object.keys(o.itens).some(i=>itens[i].slot));assert(o.espolio>0);await sql(`drop function ${P}filtro_deixa(uuid,text)`)}
+  // o filtro de itens do VIP (filtro-de-itens.sql)
+  const y=await entraB('glad',60);await sql(`select ${P}vip_dar($1,30,'teste')`,[y.id]);const deixa=Object.values(itens).filter(i=>i.slot&&i.raridade<3).map(i=>i.id);assert((await y.jogo('filtro',{acao:'gravar',deixa})).deixa.length>200);await caca(y,noite);o=(await fora(y,6*H)).o;assert(!Object.keys(o.itens).some(i=>itens[i].slot&&itens[i].raridade<3),'o que ele deixa no chão não vem');assert(Object.keys(o.itens).some(i=>itens[i].slot&&itens[i].raridade===3));assert(o.espolio>0);assert.equal(o.perdeu<900,true)
+  // excluiu o herói que estava caçando: o que nasce no lugar não recebe nada
+  const e=await entra('glad',60);await caca(e,noite);await passa(e,3*H);await e.jogo('excluir',{class_id:'glad'});await e.entra();assert.equal((await e.ve()).kills,0);assert.equal((await e.ve()).level,1)
   // o selo de raridade das jóias soltas e das peças com encaixe segue guardado
   caso('mochila, venda da caçada, trancados, depot e bolsa trancada como na hora da caçada')}
 
