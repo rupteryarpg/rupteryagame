@@ -1,3 +1,4 @@
+window.PV=i=>i.kit?i.sellGold:Math.min(35,5+3*i.level); // o mesmo preço da tela (vender.js)
 // SÓ PARA TESTE, nunca vai para o jogo: um servidor de mentira dentro da página, para ver a venda na caçada num navegador de verdade sem conta nenhuma.
 (()=>{
 const Q=new URLSearchParams(location.search),cena=Q.get('cena')||'teste',out=[];
@@ -16,7 +17,7 @@ window.fetch=async(u,o={})=>{
  if(op==='vender_caca'){
   S.vendas.push({t:performance.now(),pecas:r.pecas,modo:S.modo});if(S.modo==='cai')return J({message:'timeout'},500);if(S.modo==='mudou'){S.modo='ok';return J({erro:'mudou',rev:S.rev,heroi:copia()})}
   const sai=new Set(),h=S.hero;let ganho=0;
-  for(const [pos,id,n] of r.pecas){const i=Armory.book.get(id);if(i.slot){if(h.bag[pos]!==id||sai.has(pos))return J({erro:'mudou',rev:S.rev,heroi:copia()});sai.add(pos);ganho+=i.sellGold}else{let k=n;h.bag.forEach((x,p)=>{if(x===id&&k>0){sai.add(p);k--;ganho+=i.sellGold}});if(k)return J({erro:'mudou',rev:S.rev,heroi:copia()})}}
+  for(const [pos,id,n] of r.pecas){const i=Armory.book.get(id);if(i.slot){if(h.bag[pos]!==id||sai.has(pos))return J({erro:'mudou',rev:S.rev,heroi:copia()});sai.add(pos);ganho+=PV(i)}else{let k=n;h.bag.forEach((x,p)=>{if(x===id&&k>0){sai.add(p);k--;ganho+=PV(i)}});if(k)return J({erro:'mudou',rev:S.rev,heroi:copia()})}}
   const marcas={},velhas=h.starKeys.bag||{};let m=0;h.bag=h.bag.filter((x,p)=>{if(sai.has(p))return false;if(velhas[p])marcas[m]=velhas[p];m++;return true});h.starKeys={...h.starKeys,bag:marcas};h.gold+=ganho;S.rev++;return J({ok:true,detalhe:{itens:sai.size,ganho},rev:S.rev,heroi:copia()})}
  return J({ok:true,rev:S.rev})
 };
@@ -41,7 +42,7 @@ function escolhe(){
  const pega=(r,n)=>l.filter(i=>deOutro(i)&&rk(i)===r).slice(0,n).map(i=>i.id),loot=l.filter(i=>!i.slot&&!i.group?.match(/Consum/)&&!i.joia&&!i.pet&&!/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|pedra-da-guarda|selo-.+)$/.test(i.id)&&i.sellGold>0);
  return {comum:pega(0,3),incomum:pega(1,2),raro:pega(2,2),epico:pega(3,1),loot:loot.filter(i=>rk(i)<3).slice(0,3).map(i=>i.id),lootRaro:loot.filter(i=>rk(i)>=3).slice(0,1).map(i=>i.id)}
 }
-const vezes=(id,n)=>Array(n).fill(id),ouro=ids=>ids.reduce((a,id)=>a+Armory.book.get(id).sellGold,0),bt=k=>document.querySelector('#rp-venda button[data-k='+k+']'),txt=s=>document.querySelector(s)?.textContent;
+const vezes=(id,n)=>Array(n).fill(id),ouro=ids=>ids.reduce((a,id)=>a+PV(Armory.book.get(id)),0),bt=k=>document.querySelector('#rp-venda button[data-k='+k+']'),txt=s=>document.querySelector(s)?.textContent;
 async function mochila(){
  const E=escolhe(),bag=[...E.comum,...E.incomum,...E.raro,...E.epico,...vezes(E.loot[0],12),...vezes(E.loot[1],5),...E.lootRaro,...vezes('joia-fogo-1',4),'joia-fogo-3',...vezes('ferro-ritual',20),...vezes('pocao-de-mana',6)];
  const k=bag.indexOf(E.raro[1]);await poe({bag,gold:5000,starKeys:{equipment:{},bag:{[k]:M('a')}},joias:{[M('a')]:{s:1,p:[]}},locks:{[M('a')]:true},presets:[]});return E
@@ -80,7 +81,7 @@ async function teste(){
  // Livro inteiro: tudo o que a tela venderia o servidor aceita, pelo mesmo preço
  const ok=await (await real('/simulado/aceita.json')).json(),ids=[...Armory.book.keys()].filter(id=>!id.includes('@')),vende=new Set();S.hero.level=60;let ms=0;
  for(let k=0;k<ids.length;k+=400){const parte=ids.slice(k,k+400);await poe({level:1,equipment:{},bag:parte,starKeys:{equipment:{},bag:{}},joias:{},locks:{}});const t=performance.now();for(const x of RPVendaCaca.lista())vende.add(x.i.id);ms=Math.max(ms,performance.now()-t)}
- const mais=[...vende].filter(id=>!(id in ok)),menos=Object.keys(ok).filter(id=>!vende.has(id)),preco=[...vende].filter(id=>id in ok&&ok[id]!==Armory.book.get(id).sellGold);
+ const mais=[...vende].filter(id=>!(id in ok)),menos=Object.keys(ok).filter(id=>!vende.has(id)),preco=[...vende].filter(id=>id in ok&&ok[id]!==PV(Armory.book.get(id)));
  diz('  '+ids.length+' itens no livro · a tela venderia '+vende.size+' · o servidor aceita '+Object.keys(ok).length+' · conferir 400 itens: até '+ms.toFixed(0)+' ms');igual(mais,[],'nada que o servidor recusaria');igual(preco,[],'preços iguais');diz('  só o servidor aceitaria (melhor que a do corpo no nível 1): '+menos.length+' '+menos.slice(0,6).join(', '));
  // Custo com uma mochila cheia de peças da própria classe
  const minhas=[...Armory.book.values()].filter(i=>i.slot&&!/[@]/.test(i.id)&&(!i.allowed||i.allowed.includes('glad'))&&(i.rank??0)<=2).slice(0,60).map(i=>i.id);await poe({level:60,bag:minhas,equipment:{}});const t2=performance.now();for(let k=0;k<5;k++)RPVendaCaca.lista();diz('  60 peças da própria classe: '+((performance.now()-t2)/5).toFixed(1)+' ms por conferida');
@@ -90,7 +91,7 @@ async function foto(){
  const E=await mochila();await viaja();if(Q.get('marca')!=='0'){RPVendaCaca.marca('comum');RPVendaCaca.marca('espolio')}RHUNT.ligar();if(Q.get('vendido')){await ate(()=>S.vendas.length,'venda',20000);await espera(300);await poe({bag:[...S.hero.bag,E.comum[0],E.loot[0],E.loot[0],E.loot[2]],starKeys:S.hero.starKeys})}
  abre();await espera(400);if(Q.get('ver'))document.querySelector('.vd-ver')?.click();await espera(300);const j=document.querySelector('#rp-estilo'),v=document.querySelector('#rp-venda');if(Q.get('topo')!=='1')j.scrollTop=v.offsetTop-40;
  const q=j.getBoundingClientRect(),larg=[...v.querySelectorAll('button,small,span')].filter(e=>e.getClientRects().length&&(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline'||e.getBoundingClientRect().right>q.right+1)).map(e=>e.textContent.slice(0,40));
- const b=[...v.querySelectorAll('.vd-tipos button')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]});document.title='PRONTO '+innerWidth+'x'+innerHeight+' janela '+Math.round(q.left)+','+Math.round(q.top)+' '+Math.round(q.width)+'x'+Math.round(q.height)+' botões '+JSON.stringify(b)+' vazou '+JSON.stringify(larg);try{parent.document.title=document.title}catch{}
+ const JE=document.querySelector('#rp-estilo'),R=JE.getBoundingClientRect().left+JE.clientLeft+JE.clientWidth;larg.push('rola '+(JE.scrollWidth-JE.clientWidth));for(const e of JE.querySelectorAll('*'))if(e.getBoundingClientRect().right>R-6)larg.push('fora: '+e.tagName+' '+(e.className||e.id)+' '+e.textContent.slice(0,24));const b=[...v.querySelectorAll('.vd-tipos button')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]});document.title='PRONTO '+innerWidth+'x'+innerHeight+' janela '+Math.round(q.left)+','+Math.round(q.top)+' '+Math.round(q.width)+'x'+Math.round(q.height)+' botões '+JSON.stringify(b)+' vazou '+JSON.stringify(larg);try{parent.document.title=document.title}catch{}
 }
 addEventListener('load',()=>entra().then(()=>cena==='foto'?foto():teste()).catch(e=>{diz('PAROU · '+e.message);document.title='PAROU '+e.message;caixa().textContent=out.join('\n')}))
 })();
