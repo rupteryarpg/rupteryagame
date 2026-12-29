@@ -20,7 +20,7 @@ const RPVitrine=window.RPVitrine=(()=>{
  function cena(c){
   const g=c.getContext('2d'),a=moradoresKit.gente.lojista.parado;gente??=Object.assign(new Image(),{src:a.src});g.imageSmoothingEnabled=false;
   if(!gente.complete||!gente.naturalWidth)return;g.clearRect(0,0,c.width,c.height);
-  g.fillStyle='#242b2266';g.beginPath();g.ellipse(138,104,12,4,0,0,7);g.fill();g.save();g.translate(138,104);g.scale(-1,1);g.drawImage(gente,a.q[Math.floor(performance.now()/143)%a.q.length]*a.w,0,a.w,a.h,a.dx,a.dy,a.w,a.h);g.restore()
+  g.fillStyle='#242b2266';g.beginPath();g.ellipse(138,104,12,4,0,0,7);g.fill();g.save();g.translate(138,104);g.scale(-1,1);g.drawImage(gente,a.q[document.documentElement.dataset.rpAnimar==='nao'?0:Math.floor(performance.now()/143)%a.q.length]*a.w,0,a.w,a.h,a.dx,a.dy,a.w,a.h);g.restore()
  }
  // ---------- janela ----------
  function monta(){

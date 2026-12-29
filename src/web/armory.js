@@ -1305,6 +1305,7 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include vitrine.js
 // @include fontes.js
 // @include wiki.js
+// @include filtro-caca.js
 // @include caderno-cenas.js
 // @include runas.js
 // @include caderno.js
