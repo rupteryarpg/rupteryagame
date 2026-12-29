@@ -43,7 +43,7 @@ const RPWiki=window.RPWiki=(()=>{
   for(const c of CATS){const b=button('',()=>{cat=c.k;item=null;volta=[];limpaBusca();desenha(true)});b.dataset.cat=c.k;b.title=c.nome;b.setAttribute('aria-label',c.nome);const i=book.get(c.icone)||entries.find(c.f);if(i)b.append(icon(i));cats.append(b)}
   const meio=el('section','wk-meio'),topo=el('div','wk-topo'),sel=document.createElement('select');sel.id='wk-heroi';sel.setAttribute('aria-label','Herói');sel.onchange=()=>{heroi=sel.value;item=null;volta=[];if(heroi!=='mine')melhor=false;desenha(true)};
   const mais=button('',()=>{melhor=!melhor;item=null;volta=[];desenha(true)});mais.id='wk-melhor';mais.title=T.melhor;mais.append(el('i','wk-seta'),el('span','wk-longo',T.melhor),el('span','wk-curto',T.melhorCurto));
-  topo.append(el('b','wk-titulo'),sel,mais);meio.append(topo,el('div','wk-lista'));
+  topo.append(el('b','wk-titulo'),sel,mais);meio.append(topo,RPPassa.liga(el('div','wk-lista')));
   const ficha=el('aside','wk-ficha');ficha.setAttribute('aria-live','polite');corpo.append(cats,meio,ficha);d.append(cab,corpo);
   d.addEventListener('close',()=>{clearInterval(relogio);relogio=0});d.addEventListener('pointerdown',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
  }

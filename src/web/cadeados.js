@@ -75,7 +75,7 @@ const RPCadeado=(()=>{
  function confirmarLote(itens,total,onOk,{pergunta=i=>rankOf(i)>=3,titulo='Vender espólio'}={}){
   const conta=new Map();let n=0;for(const x of itens){const [i,q,v]=Array.isArray(x)?x:[x,1,x.sellGold];n+=q;if(pergunta(i)){const t=conta.get(i.id)||[i,0,0];t[1]+=q;t[2]+=v||0;conta.set(i.id,t)}}
   if(!conta.size)return onOk();
-  const {corpo,fechar}=janela(titulo),l=[...conta.values()].sort((a,b)=>rankOf(b[0])-rankOf(a[0])||b[2]-a[2]),lista=RPJanela.rola(el('div','rp-cad-lista'));
+  const {corpo,fechar}=janela(titulo),l=[...conta.values()].sort((a,b)=>rankOf(b[0])-rankOf(a[0])||b[2]-a[2]),lista=RPPassa.liga(RPJanela.rola(el('div','rp-cad-lista')));
   lista.append(...l.map(([i,q,v])=>linha(i,q,v)));corpo.append(lista);
   corpo.append(el('p','rp-cad-resumo','Ao todo, '+n.toLocaleString('pt-BR')+(n>1?' itens':' item')+' por '+total.toLocaleString('pt-BR')+' de ouro.'));
   const acoes=el('div','gd-acoes'),ok=button('Vender tudo',()=>{fechar();onOk()},'gd-ok');acoes.append(ok,button('Manter',fechar));corpo.append(acoes);ok.focus({preventScroll:true})

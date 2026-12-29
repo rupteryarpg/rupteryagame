@@ -58,7 +58,7 @@ const RPLoja=window.RPLoja=(()=>{
   d.innerHTML='';d.className='of-janela of-banca of-vender of-loja of-toca-fora';ocupado=false;meu=true;quantos=1;foco='';
   const i=alvo&&(book.get(alvo)||lista().find(i=>i.slot===alvo));if(i&&RPFontes.vende(i)){foco=i.id;meu=serve(i)}
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;cab.append(el('h2','','Loja'),ouro,x);RPOficios.deVolta(cab,de);
-  const m=el('section','dp-lado lt-mochila'),h=el('h3','','À venda'),b=button('Só do meu herói',()=>{if(ocupado)return;meu=!meu;d.querySelector('.lt-rola').scrollTop=0;pinta()},'lj-meu');h.prepend(icAtrib('ouro'));h.append(el('small'),b);m.append(h,RPJanela.rola(el('div','lt-rola')));
+  const m=el('section','dp-lado lt-mochila'),h=el('h3','','À venda'),b=button('Só do meu herói',()=>{if(ocupado)return;meu=!meu;d.querySelector('.lt-rola').scrollTop=0;pinta()},'lj-meu');h.prepend(icAtrib('ouro'));h.append(el('small'),b);m.append(h,RPPassa.liga(RPJanela.rola(el('div','lt-rola'))));
   const l=el('section','dp-lado lt-balcao'),cena=el('div','lt-cena');Frontier.cena?.(cena,'w_blacksmith');l.append(cena,el('div','lj-peca'));
   const corpo=el('div','lt-corpo'),fim=el('div','lt-fim'),st=el('p','of-st');corpo.append(m,l);st.setAttribute('role','status');fim.append(st);
   d.append(cab,corpo,fim);d.onclose=null;if(!d.open)d.showModal();pinta();if(i)d.querySelector('.lj-casa[aria-pressed=true]')?.scrollIntoView({block:'center'})

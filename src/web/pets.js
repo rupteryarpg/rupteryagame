@@ -159,7 +159,7 @@ const RPPets=window.RPPets=(()=>{
  const E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},B=(x,f,c)=>{const b=E('button',x,c);b.type='button';b.onclick=f;return b};
  let janela;const pinta1=()=>{if(janela?.open)abre()};
  function abre(){
-  let d=janela;if(!d){d=janela=document.createElement('dialog');d.id='rp-pets';d.className='gd-win';d.setAttribute('aria-label','Pets');document.body.append(d);d.addEventListener('keydown',e=>e.stopPropagation())}
+  let d=janela;if(!d){d=janela=document.createElement('dialog');d.id='rp-pets';d.className='gd-win';d.setAttribute('aria-label','Pets');document.body.append(d);window.RPPassa?.liga(d,{dentro:true});d.addEventListener('keydown',e=>e.stopPropagation())}
   const rolagem=d.querySelector('.gd-corpo')?.scrollTop||0,topo=E('header'),x=B('×',()=>d.close());x.dataset.fechar='';x.setAttribute('aria-label','Fechar');
   const meus=colecao(),on=escolhido(),total=Object.keys(LISTA).filter(id=>!LISTA[id].missao||meus.includes(id)).length;topo.append(E('b','Pets · '+(livre()?total:meus.length+' de '+total)),x);
   const corpo=E('div',null,'gd-corpo'),s=E('section');corpo.append(s);

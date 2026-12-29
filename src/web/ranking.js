@@ -61,7 +61,7 @@ async function pintar(){
 function abrir(qual){
  if(!W()?.live()){try{notify('Entre no mundo primeiro.')}catch{}return}
  if(TIPOS.some(t=>t[0]===qual))tipo=qual;
- if(!janela){janela=el('dialog',null,'gd-win of-toca-fora');janela.id='rp-ranking';janela.setAttribute('aria-label','Ranking');const h=el('header'),x=botao('×',()=>janela.close());x.dataset.fechar='';x.setAttribute('aria-label','Fechar');h.append(el('b','Ranking'),x);janela.append(h,el('div',null,'gd-corpo'));janela.addEventListener('keydown',e=>e.stopPropagation());document.body.append(janela)}
+ if(!janela){janela=el('dialog',null,'gd-win of-toca-fora');janela.id='rp-ranking';janela.setAttribute('aria-label','Ranking');const h=el('header'),x=botao('×',()=>janela.close());x.dataset.fechar='';x.setAttribute('aria-label','Fechar');const corpo=el('div',null,'gd-corpo');h.append(el('b','Ranking'),x);janela.append(h,corpo);window.RPPassa?.liga(corpo);janela.addEventListener('keydown',e=>e.stopPropagation());document.body.append(janela)}
  if(!janela.open)janela.showModal();pintar()
 }
 window.RPRanking={abrir};

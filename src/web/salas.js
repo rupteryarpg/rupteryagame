@@ -350,7 +350,7 @@ const Salas=(()=>{
    document.head.append(css)
    menu=el('dialog');menu.id='sl-room';menu.setAttribute('aria-label','Salas de chefes e Ecos')
    menu.innerHTML='<header><button id="sl-boss">Chefes de sala</button><button id="sl-echo">Ecos da hunt</button><button id="sl-close" aria-label="Fechar">×</button></header><article><nav id="sl-list"></nav><section id="sl-detail"></section></article><footer><span id="sl-hint" role="status"></span><div id="sl-actions"><button id="sl-solo">Entrar solo</button><button id="sl-party">Com a party</button></div></footer>'
-   document.body.append(menu)
+   document.body.append(menu);window.RPPassa?.liga(menu,{dentro:true})
    $('sl-close').onclick=()=>menu.close()
    $('sl-boss').onclick=()=>{if(!entering){echo=false;paint()}}
    $('sl-echo').onclick=()=>{if(!entering){echo=true;paint()}}

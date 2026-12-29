@@ -84,7 +84,7 @@ const RPOficios=window.RPOficios=(()=>{
   let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
   d.innerHTML='';d.className='of-janela';
   const cab=el('header');cab.append(el('h2','',titulo));deVolta(cab);d.append(cab,el('p','of-texto',texto));
-  const lista=el('div','of-lista'),st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');
+  const lista=RPPassa.liga(el('div','of-lista')),st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');
   const x=button('Fechar',()=>d.close());x.id='kt-enc-x';
   d.append(lista,st,x);if(!d.open)d.showModal();
   return {d,lista,st}
@@ -127,7 +127,7 @@ const RPOficios=window.RPOficios=(()=>{
  function escolhida(tipo){const l=pecas(tipo);return banca&&l.find(x=>chave(x)===banca.chave)||null}
  function janelaBanca(tipo){
   let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
-  d.innerHTML='';d.className='of-janela of-banca of-'+tipo;
+  d.innerHTML='';d.className='of-janela of-banca of-'+tipo;RPPassa.liga(d,{dentro:true,se:()=>d.matches('.of-forja,.of-poeira')});
   const B=BANCA[tipo],cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));
   const x=button('×',()=>d.close(),'of-x');x.id='kt-enc-x';x.setAttribute('aria-label','Fechar');
   cab.append(el('h2','',B.titulo),ouro,x);deVolta(cab);

@@ -116,7 +116,8 @@ body #rp-farm-badge{display:none!important}
 #kt .rw-window[data-pack] .rw-content{display:flex;flex-direction:column;gap:4px;padding:5px 4px 7px}
 #kt .rw-cargo{display:grid;grid-template-columns:repeat(auto-fit,minmax(40px,1fr));align-content:start;gap:4px;flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin;scrollbar-color:#937a4b #111218;overscroll-behavior:contain;padding:1px}
 #kt .rw-cargo .rw-cell{display:grid;position:relative;width:100%;aspect-ratio:1;place-items:center;min-width:0;padding:0;max-height:52px;min-height:36px;font:12px system-ui;border-radius:1px;background:#0e0f15;box-shadow:inset 0 0 5px #0b0c0f,0 1px #43476055;border:1px solid #393d53}
-#kt .rw-cargo button.rw-cell{border:none;touch-action:none}
+#kt .rw-cargo button.rw-cell{border:none;touch-action:pan-y}
+#kt .rw-cargo button.rw-pego{outline:2px solid #ffdc89;filter:brightness(1.25)}
 #kt .rw-cargo .rw-cell .kt-art{max-width:100%;height:100%;background-size:cover}
 #kt .rw-tools{padding:1px 7px 0 0;border-top:1px solid #303346;min-height:26px;flex-wrap:wrap}
 #kt .rw-tools button{padding:5px}

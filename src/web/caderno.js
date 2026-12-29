@@ -60,7 +60,7 @@ const RPCaderno=window.RPCaderno=(()=>{
   const cab=el('header'),abas=el('nav','cd-abas'),x=button('×',()=>d.close());x.dataset.fechar='';x.setAttribute('aria-label','Fechar');
   for(const [k,rot,ic] of ABAS){const b=button('',()=>{aba=k;mob=null;d.classList.remove('cd-vendo');desenha(true)});b.dataset.aba=k;b.append(ic?icAtrib(ic):el('i','ru-ponto'),el('span','',rot));abas.append(b)}
   cab.append(el('h2','','Caderno de Caça'),abas,el('p','cd-conta'),x);
-  const corpo=el('div','cd-livro'),pag=el('aside','cd-pagina');pag.setAttribute('aria-live','polite');corpo.append(el('section','cd-lista'),el('i','cd-lombada'),pag);d.append(cab,corpo);
+  const corpo=el('div','cd-livro'),pag=el('aside','cd-pagina');pag.setAttribute('aria-live','polite');corpo.append(RPPassa.liga(el('section','cd-lista'),{dentro:true}),el('i','cd-lombada'),pag);d.append(cab,corpo);
   d.addEventListener('close',()=>{clearInterval(relogio);relogio=0});d.addEventListener('pointerdown',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}})
  }
  // Sem monstro escolhido, abre no último que ele matou; sem nenhum, no da caçada mais perto do nível dele.

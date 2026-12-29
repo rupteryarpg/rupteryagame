@@ -1,0 +1,38 @@
+/* ‹ 2/3 › no pé do que rola, só no celular (passa.js). Igual em todas as janelas: os três :not() ganham das regras de botão de cada uma. */
+html body .rp-passa[hidden]{display:none!important}
+html body .rp-passa:not([hidden]){--passa:44px;display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr);align-items:center;gap:8px;flex:none;order:0;grid-column:1/-1;box-sizing:border-box;width:auto;min-width:0;height:var(--passa);margin:5px 0 0;padding:2px 0;border:0;background:none;user-select:none;-webkit-user-select:none}
+html body .rp-passa>span{min-width:34px;text-align:center;font:400 21px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body .rp-passa:not(#rp-a):not(#rp-b):not(#rp-c)>button{--moldura:var(--of-tecla);display:grid;place-items:center;width:100%;min-width:44px;height:40px;min-height:0;margin:0;padding:0 0 3px;border:2px solid transparent!important;border-image:var(--moldura) 7 fill/14px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
+html body .rp-passa:not(#rp-a):not(#rp-b):not(#rp-c)>button.pa-vai{--moldura:var(--of-mel)}
+html body .rp-passa:not(#rp-a):not(#rp-b):not(#rp-c)>button:disabled{--moldura:var(--of-apagado);opacity:1;filter:none;cursor:default}
+/* A seta: 8 x 12 pontos, em 2 px por ponto. */
+html body .rp-passa>button>i{display:block;width:16px;height:24px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12' shape-rendering='crispEdges'%3E%3Cpath fill='%2307060a' d='M0 1h3v1h1v1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4v1H3v1H0z'/%3E%3Cpath fill='%23fff0bc' d='M0 0h3v1h1v1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4v1H3v1H0v-1h1V9h1V8h1V7h1V6h1V5H4V4H3V3H2V2H1V1H0z'/%3E%3C/svg%3E") 0 0/16px 24px no-repeat;image-rendering:pixelated}
+html body .rp-passa>button:disabled>i{opacity:.35}
+html body .rp-passa>button.pa-volta>i{transform:scaleX(-1)}
+/* Grudada no pé de dentro: a chapa de ferro separa a barra dos itens que passam por baixo. */
+html body .rp-passa.pa-dentro:not([hidden]){position:sticky;bottom:0;z-index:9;padding:2px 8px;background:var(--of-chapa);background-color:#0e0f16;border-top:2px solid #6b4d28;box-shadow:0 -2px #07060a}
+/* A seta dourada que avisava "tem mais" (janela.js) dá lugar à barra. */
+html body .of-rola.rp-passando[data-mais]::after{display:none}
+@media(max-height:560px){html body .rp-passa:not([hidden]){--passa:38px;margin-top:3px} html body .rp-passa:not(#rp-a):not(#rp-b):not(#rp-c)>button{height:35px}}
+
+/* Mochila. Celular estreito: o nome e o nível, que já estão no jogo, dão lugar à barra. Deitado: a barra fica em cima das casas, à vista sem rolar a janela, e as casas ficam em três fileiras. */
+#kt-gear .rw-bagcol .rp-passa:not([hidden]){gap:6px;margin-top:6px}
+@container(max-width:332px){html body #kt #kt-gear .rp-passa:not([hidden])+.rw-vitals>div:first-child{display:none}}
+@media(max-height:560px){
+ html body #kt #kt-gear .rw-bagcol:has(>.rp-passando)>h3{order:-2;margin-bottom:4px}
+ html body #kt #kt-gear .rw-bagcol>.rp-passa:not([hidden]){order:-1;margin:0 0 5px}
+ html body #kt #kt-gear #kt-cargo.rp-passando{aspect-ratio:5/3}
+}
+/* Onde a altura da lista é fixa, ela cede o lugar da barra: a janela não cresce. */
+@media(max-width:699px) and (min-height:561px){
+ html body #kt-encanto .dp-lado .al-grade.rp-passando{max-height:calc(31dvh - 49px)}
+ html body #kt-encanto.of-trancada .dp-lado .al-grade.rp-passando{max-height:calc(27dvh - 20px)}
+}
+@media(max-height:560px){html body #kt-encanto.of-depot .dp-lado .al-grade.rp-passando{max-height:calc(98dvh - 217px);min-height:92px}}
+html body #kt-encanto #kt-joi-l.rp-passando{max-height:calc(min(46dvh,380px) - 49px)}
+html body #rp-mercado #mk-l.rp-passando{max-height:calc(50dvh - 49px)}
+/* Casa de Caça e Chefes: a barra fica embaixo do rodapé de botões, que gruda logo acima dela. */
+html body #ol-guide section.rp-passando>footer{bottom:33px}
+html body #sl-room.rp-passando>footer:not(#rp-nada){bottom:44px}
+@media(max-height:590px){html body #ol-guide section.rp-passando>footer{bottom:0}}
+@media(max-height:500px) and (orientation:landscape){html body #ol-guide section.rp-passando>footer:not(#rp-nada){bottom:27px} html body #sl-room.rp-passando>footer:not(#rp-nada){bottom:38px}}

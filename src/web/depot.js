@@ -113,7 +113,7 @@ const RPDepot=window.RPDepot=(()=>{
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));ouro.title='Ouro da conta: o mesmo para todos os seus personagens';
   const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;const arte=el('i','dp-bau');arte.style.backgroundImage='url('+DEPOT_ARTE.src+')';cab.append(arte,el('h2','','Depot'),RPTrancada.botao(()=>abrir()),ouro,x);
   const corpo=el('div','dp-corpo');
-  for(const [k,[nome]] of Object.entries(LADOS)){const s=el('section','dp-lado'),h=el('h3','',nome);s.dataset.lado=k;h.prepend(icAtrib(k==='depot'?'estrela':'capacity'));if(k==='mochila'){const t=button('Guardar materiais',guardaMateriais,'dp-tudo');t.title='Ferro, Aço, Núcleos, selos e jóias vão todos para o depot';h.append(t)}h.append(el('small'));s.append(h,RPJanela.rola(el('div','al-grade')));corpo.append(s)}
+  for(const [k,[nome]] of Object.entries(LADOS)){const s=el('section','dp-lado'),h=el('h3','',nome);s.dataset.lado=k;h.prepend(icAtrib(k==='depot'?'estrela':'capacity'));if(k==='mochila'){const t=button('Guardar materiais',guardaMateriais,'dp-tudo');t.title='Ferro, Aço, Núcleos, selos e jóias vão todos para o depot';h.append(t)}h.append(el('small'));s.append(h,RPPassa.liga(RPJanela.rola(el('div','al-grade'))));corpo.append(s)}
   const pe=el('div','dp-pe'),st=el('p','of-st');st.setAttribute('role','status');pe.append(st,el('p','dp-nota','O depot é da conta: todos os seus personagens guardam e tiram daqui.'));
   const q=el('div','dp-quanto');q.hidden=true;d.append(cab,corpo,pe,q);
   d.onclose=()=>{window.RPSom?.fx?.('mochila',.5)};if(!d.open)d.showModal();window.RPSom?.fx?.('mochila',.9);

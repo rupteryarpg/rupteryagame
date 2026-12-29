@@ -126,7 +126,7 @@ const RPVender=window.RPVender=(()=>{
   d.innerHTML='';d.className='of-janela of-banca of-vender';ocupado=trava=false;vai.clear();
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;cab.append(el('h2','','Vender'),ouro,x);RPOficios.deVolta(cab,de);
   const m=el('section','dp-lado lt-mochila'),hm=el('h3','','Mochila'),t=button('Cadeados',()=>{trava=!trava;d.classList.toggle('lt-travando',trava);t.setAttribute('aria-pressed',String(trava));fala('');muda()},'rk-cadeado-btn lt-trava');
-  hm.prepend(icAtrib('capacity'));t.prepend(el('i'));t.title='Escolha o que não quer vender';t.setAttribute('aria-pressed','false');hm.append(el('small'),t);m.append(hm,RPJanela.rola(el('div','lt-rola')));
+  hm.prepend(icAtrib('capacity'));t.prepend(el('i'));t.title='Escolha o que não quer vender';t.setAttribute('aria-pressed','false');hm.append(el('small'),t);m.append(hm,RPPassa.liga(RPJanela.rola(el('div','lt-rola'))));
   const b=el('section','dp-lado lt-balcao'),cena=el('div','lt-cena'),hb=el('h3','','No balcão');Frontier.cena?.(cena,'w_blacksmith');hb.prepend(icAtrib('ouro'));hb.append(button('Tirar tudo',()=>{if(ocupado)return;vai.clear();muda()},'lt-limpa'));b.append(cena,hb,RPJanela.rola(el('div','lt-itens')));
   const corpo=el('div','lt-corpo');corpo.append(m,b);
   const st=el('p','of-st');st.setAttribute('role','status');const soma=el('div','lt-total');soma.append(el('span','','Você recebe'),el('b'));const fim=el('div','lt-fim');fim.append(st,soma,button('Vender',vende,'rk-compra lt-vende'));

@@ -347,7 +347,7 @@ function flow(){
   }
   else if(w.id==='hud'||w.id==='train'||w.id==='stellar'){x=(innerWidth-W)/2;y=(innerHeight-H)/2}
   if(w.id==='gear'&&!a.height){
-   if(Math.min(width,(innerWidth-8)/z)<=445)height=666;
+   if(Math.min(width,(innerWidth-8)/z)<=445)height=get('cargo')?.classList.contains('rp-passando')?710:666;
    if(innerHeight<520)height=Math.min(height,(innerHeight-top-6)/z)
   }
   place(w,x,y,width,height);
@@ -551,7 +551,7 @@ function showPack(id=main,toggle=false){
  let w=packs.get(id);
  if(!w){
   w=widget('pack-'+id,id===main?'Mochila':i.name,{width:256,height:id===main?276:203,minW:162,minH:114,pack:true});
-  w.node.dataset.pack=id;w.body.innerHTML='<div class="rw-cargo"></div><div class="rw-tools"></div>';
+  w.node.dataset.pack=id;w.body.innerHTML='<div class="rw-cargo"></div><div class="rw-tools"></div>';rolaMochila(w.body.firstChild);
   packs.set(id,w)
  }
  if(shown(w)&&toggle&&!w.folded){hide(w);return}
@@ -568,15 +568,19 @@ function sendItem(uid,dest){
  t.home=dest;writeBins();drawPacks(s);
  say(book.get(t.id).name+' → '+(i?.name||'Mochila principal'))
 }
+// Com o dedo em cima de um item da mochila: para cima e para baixo a lista rola (armory.css: pan-y); de lado, ou depois de segurar um instante, o item vem junto.
+let segurando=false;
+function rolaMochila(grade){RPPassa.liga(grade).addEventListener('touchmove',e=>{if(segurando&&e.cancelable)e.preventDefault()},{passive:false})}
 function cellEvents(b,payload){
  b.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0||pending)return;
-  const x=e.clientX,y=e.clientY;
+  const x=e.clientX,y=e.clientY,dedo=e.pointerType==='touch'&&!payload.slot,pega=()=>{segurando=true;b.classList.add('rw-pego')},espera=dedo?setTimeout(pega,280):0;
   let ghost=null,highlight=null;
   b.setPointerCapture(e.pointerId);
-  const clean=()=>{ghost?.remove();highlight?.classList.remove('rw-drop');dragging=false;b.onpointermove=b.onpointerup=b.onlostpointercapture=null};
+  const clean=()=>{clearTimeout(espera);segurando=false;b.classList.remove('rw-pego');ghost?.remove();highlight?.classList.remove('rw-drop');dragging=false;b.onpointermove=b.onpointerup=b.onlostpointercapture=null};
   b.onpointermove=v=>{
    if(!ghost&&Math.hypot(v.clientX-x,v.clientY-y)<7)return;
+   if(!ghost&&dedo&&!segurando){clearTimeout(espera);if(Math.abs(v.clientY-y)>=Math.abs(v.clientX-x))return;pega()}
    if(!ghost){ghost=frame(payload.item);ghost.classList.add('rw-ghost');layer.append(ghost);dragging=true;tip.hidden=true}
    ghost.style.left=v.clientX-20+'px';ghost.style.top=v.clientY-20+'px';
    highlight?.classList.remove('rw-drop');highlight=document.elementFromPoint(v.clientX,v.clientY)?.closest('[data-slot],[data-container],[data-pack],#kt-paper');
@@ -642,7 +646,9 @@ function drawInline(s){
  const cel=lotes(bins.map((t,n)=>({...t,n})).filter(t=>t.home===main));
  for(const {t,qtd} of cel){const b=selo(makeCell(t,s),qtd);if(b)grid.append(b)}
  for(let j=Math.max(0,limit-cel.length);j>0;j--)grid.append(el('span','rw-cell rw-empty'));
- grid.scrollTop=y;get('load').textContent=used(s.bag)+'/'+limit
+ grid.scrollTop=y;get('load').textContent=used(s.bag)+'/'+limit;
+ // No celular, a janela cresce quando a barra ‹ 2/3 › aparece (passa.js).
+ const tinha=grid.classList.contains('rp-passando');RPPassa.mede(grid);if(tinha!==grid.classList.contains('rp-passando'))flow()
 }
 function drawPacks(s){
  for(const [id,w] of packs){
@@ -862,7 +868,7 @@ function setup(){
   Frontier.trade('w_blacksmith')
  };
  get('sell').title='Conferir os preços de venda na cidade';
- get('cargo').dataset.pack=main;
+ get('cargo').dataset.pack=main;rolaMochila(get('cargo'));
  get('gold').after(RPTrancada.botao());
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);
  get('browse').onclick=()=>tab('shop');get('browse').hidden=!dev;get('forge').onclick=()=>RPOficios.abrir('forja');
@@ -877,7 +883,7 @@ function setup(){
  <div id="kt-rows"></div></main>
  <footer><span id="kt-msg" role="status"></span><span id="kt-count"></span></footer>`;
 
- mountFamilies();
+ RPPassa.liga(get('rows'));mountFamilies();
  for(const [id,name] of Object.entries({'':'Todos os tipos',...slots,other:'Não equipáveis'}))get('slot').add(new Option(name,id));
  for(const b of root.querySelectorAll('[data-tab]'))b.onclick=()=>b.dataset.tab==='worn'?RPOficios.abrir('forja'):tab(b.dataset.tab);
  get('group').onchange=e=>selectFamily(e.target.value);
@@ -1294,6 +1300,7 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include toque.js
 // @include voltar.js
 // @include janela.js
+// @include passa.js
 // @include oficios.js
 // @include cadeados.js
 // @include depot.js

@@ -83,7 +83,7 @@
   tela.className='of-fx';tela.width=EW;tela.height=EH;palco.append(tela);jan.append(palco);
   const st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');
   cena.append(jan,el('div','of-info'),el('div','of-acoes'),st,el('div','of-escolhas'));
-  const lado=el('aside','al-lado');lado.setAttribute('aria-label','Inventário');corpo.append(cena,lado);d.append(cab,corpo);
+  const lado=RPPassa.liga(el('aside','al-lado'),{dentro:true});lado.setAttribute('aria-label','Inventário');corpo.append(cena,lado);d.append(cab,corpo);
   if(!d.open)d.showModal();window.RPSom?.prepara?.('altar-');window.RPFolhas?.pede(['ca-arcano','brilho-arcano','bt-arcano','bt-ouro','brilho']);return d
  }
  // As chances: a mesma tabela serve aos dois sorteios (quantos bônus e a força de cada um).

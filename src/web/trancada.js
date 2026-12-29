@@ -48,7 +48,7 @@ const RPTrancada=window.RPTrancada=(()=>{
   d.innerHTML='';d.className='of-janela of-banca of-trancada of-toca-fora';ocupado=false;foco=0;
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;
   cab.append(desenho(),el('h2','','Bolsa trancada'),ouro,x);RPOficios.deVolta(cab,typeof volta==='function'?volta:'');
-  const corpo=el('div','tr-corpo'),s=el('section','dp-lado'),h=el('h3','','Peças valiosas');h.append(el('small'));s.append(h,RPJanela.rola(el('div','al-grade')));corpo.append(s,el('section','tr-peca'));
+  const corpo=el('div','tr-corpo'),s=el('section','dp-lado'),h=el('h3','','Peças valiosas');h.append(el('small'));s.append(h,RPPassa.liga(RPJanela.rola(el('div','al-grade'))));corpo.append(s,el('section','tr-peca'));
   const pe=el('div','dp-pe'),st=el('p','of-st');st.setAttribute('role','status');pe.append(st,el('p','dp-nota','Com a mochila cheia, a peça Épica ou melhor que cair vem para cá. A bolsa é da conta.'));
   d.append(cab,corpo,pe);d.onclose=null;if(!d.open)d.showModal();window.RPSom?.fx?.('mochila',.9);pinta();busca()
  }

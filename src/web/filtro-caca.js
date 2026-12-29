@@ -97,7 +97,7 @@ const RPFiltro=window.RPFiltro=(()=>{
   const s=button('No chão',()=>{so=!so;monta()},'fc-so');s.append(el('small'));s.title='Só o que fica no chão';barra.append(sel,q,s);
   const st=el('p','of-st');st.setAttribute('role','status');const pe=el('div','fc-pe');
   pe.append(st,el('p','fc-chao'),el('p','fc-nota','Lendário, Mítico, pet e peça de chefe sempre entram. Item novo também entra, até você marcar. O que fica no chão não vira ouro.'));
-  d.append(cab,aviso,barra,RPJanela.rola(el('div','fc-rola')),pe);d.onpointerdown=null;d.onclose=()=>{salva()};if(!d.open)d.showModal();monta();if(!pronto())carrega()
+  d.append(cab,aviso,barra,RPPassa.liga(RPJanela.rola(el('div','fc-rola'))),pe);d.onpointerdown=null;d.onclose=()=>{salva()};if(!d.open)d.showModal();monta();if(!pronto())carrega()
  }
  // ── No Farm manager, acima de "Vender na caçada": primeiro o que entra, depois o que sai.
  function painel(){
