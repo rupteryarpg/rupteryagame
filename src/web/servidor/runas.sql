@@ -4,21 +4,22 @@
 -- que se gastou é o que ele pagou pelas runas que tem. Runas: na conta do herói, em "runas": {"tem": {"fogo": 2}, "usa": ["fogo"], "pago": {"fogo": 600}}; reset e exclusão levam
 -- junto, e a cópia diária guarda com o resto. Quantas dá para usar depende dos pontos já ganhos (vagas).
 -- Números em cat_config 'runas', a mesma cópia de runas.json (servidor/teste/runas.cjs confere):
---   pontos por grau e peso por tipo e nível do monstro · custo de cada nível de runa (100, 500 e 1000 desde 29/12/2026, pedido do dono; era 20, 100 e 400) · volta: segundos entre dois golpes da mesma runa
+--   pontos de cada grau por tipo de monstro (comum, dungeon e ruptura, chefe) e, no comum, peso pelo nível dele · custo de cada nível de runa (100, 500 e 1000 desde 29/12/2026, pedido do dono; era 20, 100 e 400) · volta: segundos entre dois golpes da mesma runa
 --   ataque: v% do ataque como dano do elemento, num golpe a cada volta; passa pela defesa mágica (no impacto, pela física) e pela fraqueza do monstro
 --   defesa (guarda, vento, vida): o jogo aplica, como nas passivas dos conjuntos · caça (mana, mira, ouro, saber): entram na ficha
 -- Vale contra monstro, Eco e chefe; nunca entre jogadores. Só o servidor decide quando a runa bate: a resposta traz "runas": [[monstro, runa, dano, geração]].
 -- Entra depois de caderno.sql. Rodar de novo não muda nada; se um trecho não bater, nada é aplicado. Nenhuma conta ou item é alterado.
 -- Rode de novo se um script recriar jogo_command ou fazer_ficha. Volta: desfazer-runas.sql, antes de desfazer-caderno.sql.
 begin;
-insert into rp_pixel_private.cat_config(chave,valor) values('runas','{"versao":1,"pontos":[1,5,15,30],"peso":{"chefe":3,"dungeon":2,"comum":[[1,1],[30,2],[100,3]]},"vagas":[0,150,600],"custo":[100,500,1000],"antes":[20,100,400],"volta":10,"runas":{"fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},"gelo":{"fam":"ataque","el":"ice","v":[30,45,60]},"sagrada":{"fam":"ataque","el":"holy","v":[30,45,60]},"sombra":{"fam":"ataque","el":"dark","v":[30,45,60]},"veneno":{"fam":"ataque","el":"poison","v":[30,45,60]},"terra":{"fam":"ataque","el":"nature","v":[30,45,60]},"impacto":{"fam":"ataque","el":"blunt","v":[30,45,60]},"guarda":{"fam":"defesa","ef":"guarda","v":[2,3,4]},"vento":{"fam":"defesa","ef":"esquiva","v":[2,3,4]},"vida":{"fam":"defesa","ef":"abate","v":[1,1.5,2]},"mana":{"fam":"caca","ef":"mana","v":[1,2,3]},"mira":{"fam":"caca","ef":"crit","v":[1,2,3]},"ouro":{"fam":"caca","ef":"ouro","v":[2,3,5]},"saber":{"fam":"caca","ef":"xp","v":[2,3,5]}}}')
+insert into rp_pixel_private.cat_config(chave,valor) values('runas','{"versao":1,"pontos":{"comum":[0,2,15,40],"dungeon":[0,5,40,120],"chefe":[3,20,60,150]},"peso":[[1,1],[30,2],[100,3]],"vagas":[0,150,600],"custo":[100,500,1000],"antes":[20,100,400],"volta":10,"runas":{"fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},"gelo":{"fam":"ataque","el":"ice","v":[30,45,60]},"sagrada":{"fam":"ataque","el":"holy","v":[30,45,60]},"sombra":{"fam":"ataque","el":"dark","v":[30,45,60]},"veneno":{"fam":"ataque","el":"poison","v":[30,45,60]},"terra":{"fam":"ataque","el":"nature","v":[30,45,60]},"impacto":{"fam":"ataque","el":"blunt","v":[30,45,60]},"guarda":{"fam":"defesa","ef":"guarda","v":[2,3,4]},"vento":{"fam":"defesa","ef":"esquiva","v":[2,3,4]},"vida":{"fam":"defesa","ef":"abate","v":[1,1.5,2]},"mana":{"fam":"caca","ef":"mana","v":[1,2,3]},"mira":{"fam":"caca","ef":"crit","v":[1,2,3]},"ouro":{"fam":"caca","ef":"ouro","v":[2,3,5]},"saber":{"fam":"caca","ef":"xp","v":[2,3,5]}}}')
   on conflict(chave) do update set valor=excluded.valor;
 
--- Pontos que o herói já ganhou, pelas páginas que abriu.
+-- Pontos que o herói já ganhou, pelas páginas que abriu. A linha '_credito' da tabela não é monstro: são os pontos que faltavam a quem tinha gasto mais do que as
+-- páginas dele passaram a dar quando os graus ficaram mais longos (29/12/2026). Some junto com o caderno, no reset e na exclusão.
 create or replace function rp_pixel_private.caderno_pontos(me uuid,ch text) returns int language sql stable set search_path to '' as $f$
-  select coalesce(sum(case t.tipo when 'comum' then (select (x.value->>1)::int from jsonb_array_elements(g.valor->'peso'->'comum') x where (x.value->>0)::int<=m.nivel order by (x.value->>0)::int desc limit 1)
-      else (g.valor->'peso'->>t.tipo)::int end
-    *(select coalesce(sum(p.v::int),0) from jsonb_array_elements_text(g.valor->'pontos') with ordinality p(v,o) where p.o<=(select count(*) from jsonb_array_elements_text(d.valor->'degraus'->t.tipo) x where x.value::int<=c.n))),0)::int
+  select coalesce(sum(case t.tipo when 'comum' then (select (x.value->>1)::int from jsonb_array_elements(g.valor->'peso') x where (x.value->>0)::int<=m.nivel order by (x.value->>0)::int desc limit 1) else 1 end
+    *(select coalesce(sum(p.v::int),0) from jsonb_array_elements_text(g.valor->'pontos'->t.tipo) with ordinality p(v,o) where p.o<=(select count(*) from jsonb_array_elements_text(d.valor->'degraus'->t.tipo) x where x.value::int<=c.n))),0)::int
+    +coalesce((select q.n from rp_pixel_private.caderno q where q.user_id=me and q.heroi=ch and q.criatura='_credito'),0)
   from rp_pixel_private.caderno c join rp_pixel_private.caderno_tipos() t on t.id=c.criatura join rp_pixel_private.cat_criaturas m on m.id=c.criatura
     join rp_pixel_private.cat_config g on g.chave='runas' join rp_pixel_private.cat_config d on d.chave='caderno' where c.user_id=me and c.heroi=ch
 $f$;
@@ -85,6 +86,12 @@ begin
     if v>=1 then extra:=v; qual:=g->>'k'; st:=st||jsonb_build_object('run',s||jsonb_build_object(qual,round(agora+(g->>'volta')::numeric,2),'u',round(agora+1,2))); return; end if;
   end loop;
 end $f$;
+-- Ninguém fica devendo quando a conta dos pontos muda. Rodar de novo não põe nada: a dívida já foi coberta.
+insert into rp_pixel_private.caderno as k(user_id,heroi,criatura,n)
+  select h.user_id,h.ch,'_credito',h.falta from (select w.user_id,e.key ch,rp_pixel_private.runa_gasto(e.value->'runas',g.valor)-rp_pixel_private.caderno_pontos(w.user_id,e.key) falta
+    from rp_pixel_private.cat_config g,rp_pixel_private.world_accounts w,jsonb_each(case when jsonb_typeof(w.data->'characters')='object' then w.data->'characters' else '{}' end) e
+    where g.chave='runas' and jsonb_typeof(e.value->'runas'->'tem')='object') h where h.falta>0
+  on conflict(user_id,heroi,criatura) do update set n=k.n+excluded.n;
 revoke all on function rp_pixel_private.caderno_pontos(uuid,text),rp_pixel_private.runa_gasto(jsonb,jsonb),rp_pixel_private.runa_mexe(uuid,text,jsonb,jsonb),rp_pixel_private.runa_ficha(jsonb,jsonb),rp_pixel_private.runa_golpe(jsonb,jsonb,rp_pixel_private.cat_criaturas,numeric,numeric) from public,anon,authenticated;
 
 do $migracao$

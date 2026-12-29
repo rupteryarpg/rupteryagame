@@ -1,6 +1,7 @@
 -- Tira as runas do Caderno: jogo_command e fazer_ficha voltam palavra por palavra ao que eram. Rode antes de desfazer-caderno.sql.
 -- As runas compradas ficam guardadas na conta (ninguém mais as lê): se runas.sql entrar de novo, elas voltam com ele.
 begin;
+delete from rp_pixel_private.caderno where criatura='_credito'; -- não é monstro: pontos cobertos quando a conta mudou; se runas.sql voltar, ele refaz
 do $migracao$
 declare src text; k int; pares text[][]; f text; alvo record;
 begin

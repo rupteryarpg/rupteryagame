@@ -19,8 +19,8 @@ const RPRunas=window.RPRunas=(()=>{
  const tem=id=>Math.min(TETO,p?.runas?.tem?.[id]|0),forca=(id,n=tem(id))=>n>0?R[id].v[n-1]:0,texto=(id,n)=>T[id][2].replace('{v}',num(forca(id,n))).replace('{volta}',C.volta);
  const usa=()=>(Array.isArray(p?.runas?.usa)?p.runas.usa:[]).filter((id,i,l)=>Object.hasOwn(R,id)&&tem(id)&&l.indexOf(id)===i).slice(0,C.vagas.length),acesa=id=>usa().includes(id)?forca(id):0;
  // ---------- pontos (servidor: caderno_pontos e runa_gasto) ----------
- const peso=id=>{const t=RPCaderno.tipo(id),n=RPCaderno.nivel(id);return t==='comum'?C.peso.comum.reduce((a,[de,v])=>n>=de?v:a,1):C.peso[t]},doGrau=(id,g)=>C.pontos[g-1]*peso(id);
- const ganhos=()=>Object.keys(RPCaderno.paginas()).reduce((s,id)=>{for(let g=RPCaderno.grau(id);g>0;g--)s+=doGrau(id,g);return s},0);
+ const peso=id=>{const n=RPCaderno.nivel(id);return RPCaderno.tipo(id)==='comum'?C.peso.reduce((a,[de,v])=>n>=de?v:a,1):1},doGrau=(id,g)=>C.pontos[RPCaderno.tipo(id)][g-1]*peso(id);
+ const ganhos=()=>Object.keys(RPCaderno.paginas()).reduce((s,id)=>{for(let g=RPCaderno.grau(id);g>0;g--)s+=doGrau(id,g);return s},RPCaderno.credito());
  const gasto=()=>ORDEM.reduce((s,id)=>s+(tem(id)?p.runas.pago?.[id]??C.antes.slice(0,tem(id)).reduce((a,v)=>a+v,0):0),0),saldo=()=>Math.max(0,ganhos()-gasto()),vagas=()=>{const g=ganhos();return C.vagas.filter(v=>v<=g).length};
  // ---------- em luta ----------
  function aplicar(s){
@@ -64,7 +64,7 @@ const RPRunas=window.RPRunas=(()=>{
   }else{
    if(custo){const falta=custo-livre,b=button('',()=>pede('comprar',id,{custo},n?T[id][1]+' no nível '+(n+1)+'.':'Você comprou a '+T[id][1]+'.',redesenha),'gd-ok');b.append(el('span','',n?'Melhorar':'Comprar'),pts(custo));b.disabled=pedindo||falta>0;if(falta>0)b.title='Faltam '+fmt(falta)+' pontos';pe.append(b)}
    if(n){const b=on?button('Parar de usar',()=>pede('tirar',id,{},T[id][1]+' guardada.',redesenha)):button('Usar',()=>{if(U.length<abertas)pede('usar',id,{},T[id][1]+' em uso.',redesenha);else if(U.length===1)pede('usar',id,{sai:U[0]},T[id][1]+' em uso.',redesenha);else{troca=true;redesenha(true)}},custo?'':'gd-ok');b.disabled=pedindo;pe.append(b)}
-   if(custo>livre)F.append(el('p','cd-dica ru-falta','Faltam '+fmt(custo-livre)+' pontos. Cada grau aberto no Caderno vale pontos.'))
+   if(custo>livre)F.append(el('p','cd-dica ru-falta','Faltam '+fmt(custo-livre)+' pontos. Suba os graus dos monstros no Caderno para ganhar mais.'))
   }
   F.append(pe);
   if(r.el){
