@@ -445,7 +445,7 @@ function mobAt(o){return monsters.filter(m=>!m.dead&&!m.passive&&Math.abs(o.x-m.
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 // O Sacerdote vem antes de tudo (andar, mirar, menu de outro jogador).
 cv.addEventListener('pointerdown',e=>{if(!ready||p.dead||e.button!==0)return;if(noSacerdote(eventXY(e))){e.stopImmediatePropagation();e.preventDefault();abrirBencao()}},true);
-cv.addEventListener('pointerdown',e=>{if(!ready||p.dead)return;let o=eventXY(e);let m=mobAt(o);if(e.button===2||m){if(m)pick(m,e.button===2||e.pointerType==='touch'||e.button===0);else if(e.button===2){let n=nearest(240);if(n)pick(n)}return}if(e.button===0){if(window.rpMoveMode==='wasd'&&e.pointerType!=='touch'&&!document.body.classList.contains('rp-touch'))return;if(emBriga!==target)target=null;auto=false;pendingDir=null;walkGoal=o;path=pathfind(p,o,0,true);clickMark={...(path[path.length-1]||center(p.gx,p.gy)),life:2.0}}});
+cv.addEventListener('pointerdown',e=>{if(!ready||p.dead)return;let o=eventXY(e);let m=mobAt(o);if(e.button===2||m){if(m)pick(m,e.button===2||e.pointerType==='touch'||e.button===0);else if(e.button===2){let n=nearest(240);if(n)pick(n)}return}if(e.button===0){if(window.rpMoveMode==='wasd'&&e.pointerType!=='touch'&&!document.body.classList.contains('rp-touch'))return;if(emBriga!==target)target=null;auto=false;pendingDir=null;const g=Lateral.naPassagem(Frontier.huntAt(p),p,o,viewport.width,viewport.height);walkGoal=g?center(g.gx,g.gy):o;path=pathfind(p,walkGoal,0,true);clickMark={...(path[path.length-1]||center(p.gx,p.gy)),life:2.0}}});
 function updateMapMarker(){if(!p)return;const z=Frontier.huntAt(p);if(z){const [a,b]=Lateral.noQuadro(z,p),m=$('mapMarker').style;m.left=a*100+'%';m.top=b*100+'%'}}
 function toggleMap(open=!mapOpen){if(open)Frontier.atlasState(Frontier.huntAt(p));mapOpen=open;paused=open;$('mapOverlay').hidden=!open;keys={};pendingDir=null;updateMapMarker()}
 $('worldMap').onclick=()=>toggleMap();$('closeMap').onclick=()=>toggleMap(false);
@@ -1044,7 +1044,7 @@ RAW.w_hunt=units.w_hunt;
 MOB_TYPES.w_hunt={front:true,passive:true,name:'Casa de Caça',hp:1,range:0,xp:0,gold:0,dmg:0,speed:0,zone:-1,bar:55};
 MOB_TYPES.w_depot={...MOB_TYPES.w_hunt};MOB_TYPES.w_quests={...MOB_TYPES.w_hunt};
 for(const h of hosts)Object.assign(MOB_TYPES[h.id],{name:h.name,bar:h.bar,town:true});
-let lastDoor=null;
+let lastDoor=null,espera=null; // espera: a passagem fechada em que o herói está parado; quando ela abre, ele atravessa
 function travel(point,name){
  if(!ready||p.dead)return;
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
@@ -1056,15 +1056,17 @@ function travel(point,name){
  const q=nearestFree(p,center(...point));if(!q)return;
  clearSam();keys={};target=null;auto=false;path=[];walkGoal=clickMark=pendingDir=null;
  shots=[];particles=[];floaters=[];p.pendingHit=null;p.slowUntil=0;place(p,q.gx,q.gy);
- lastDoor=gate(q.gx,q.gy);portalLock=worldTime+.35;
+ lastDoor=gate(q.gx,q.gy);espera=null;portalLock=worldTime+.35;
  window.RPClassFX?.teleport(q.x,q.y);
  window.dispatchEvent(new CustomEvent('rp-hunt-travel',{detail:q}));
  syncButton();updateCamera(0,true);updateUI();notify(name);log(name,'good')
 }
 function cross(){
  if(!p||p.dead||p.step||p.samDash)return;
- const o=gate(p.gx,p.gy);if(!o){lastDoor=null;return}
- if(worldTime>=portalLock&&lastDoor!==o){if(window.RPDungeon?.barra(o)){lastDoor=o;return}travel(o.dest,o.label)}
+ const o=gate(p.gx,p.gy);if(!o){lastDoor=espera=null;return}
+ if(worldTime<portalLock||lastDoor===o&&espera!==o)return;
+ if(window.RPDungeon?.barra(o,espera===o)){lastDoor=espera=o;return}
+ travel(o.dest,o.label)
 }
 // Letreiro em pixel art: miolo com o tijolo do tileset das ruínas, moldura de pedra areia com luz de cima,
 // pregos dourados e uma gema na cor do destino. Fica guardado por texto, cor e tamanho.
