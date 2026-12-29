@@ -338,7 +338,7 @@ async function tick(){
    return
   }
   cheio=performance.now();
-  const entry=arrival,packet=state(),vezParty=levaParty(packet);RPChat.leva(packet);
+  const entry=arrival,packet=state(),vezParty=levaParty(packet);if(Date.now()-lastGood>6e4)packet.stellar=true; /* voltou depois de um tempo sem resposta: a caçada offline pode ter sido paga num pedido que se perdeu */RPChat.leva(packet);
   // O servidor só aceita a passagem de quem viu a até 160 px dela: com a rede lenta, vai antes o lugar onde o herói pisou.
   const antes=entry?.de&&self&&(entry.idas||0)<4&&Math.hypot(self.x-entry.de.x,self.y-entry.de.y)>60;
   if(antes){entry.idas=(entry.idas||0)+1;Object.assign(packet,{x:entry.de.x,y:entry.de.y,moving:true})}
