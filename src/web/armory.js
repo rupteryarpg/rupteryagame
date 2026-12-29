@@ -98,7 +98,7 @@ const ring2Live=true;
 const ringSlot=(k,i)=>k===i?.slot||k==='ring2'&&i?.slot==='ring'&&ring2Live;
 let aim='';
 // Espaços da mochila: 19 mais o que cada peça vestida dá (mochilas e as peças dos conjuntos de classe).
-function capacity(eq){let n=19;for(const id of Object.values(eq||{}))n+=book.get(id)?.stats?.capacity||0;return n}
+function capacity(eq){let n=19+(window.RPPets?.espacos()||0);for(const id of Object.values(eq||{}))n+=book.get(id)?.stats?.capacity||0;return n}
 // Lotes: itens que não se vestem (poções, espólios, materiais) empilham até 100 por espaço. A mochila guarda uma entrada por unidade;
 // aqui se conta quantos espaços ela ocupa. O servidor faz a mesma conta (rp_pixel_private.ocupa).
 const LOTE=100,empilha=id=>{const i=book.get(id);return !!i&&!i.slot&&!i.starBase};

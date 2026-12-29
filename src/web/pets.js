@@ -27,7 +27,31 @@ const RPPets=window.RPPets=(()=>{
   // Vida por segundo entra na conta dos encantamentos. O dano que se adapta segue o golpe do herói, que é do papel dele (combate.js).
   if(e.vida)s.vidaseg=(s.vidaseg||0)+e.vida;if(e.adapta){const k=window.RPCombate.fisico(s.kind)?'fisico':'magico';s[k]=(s[k]||0)+e.adapta}
   if(e.move){s.move=min(30,s.move+e.move);s.speed=base.speed*(1+s.move/100)}
+  // Os da lista de 29/12/2026: as mesmas somas de pet_ficha (servidor/pets-trinta.sql). Vida, defesa e resistência só existem aqui; no servidor, contam no Poder.
+  for(const k of SOMA)if(e[k])s[k]=(s[k]||0)+e[k];
+  if(e.roubo)s.rouboItens=(s.rouboItens||0)+e.roubo;if(e.espacos)s.capacity=(s.capacity||0)+e.espacos;
+  if(e.hpmax)s.hp=round(s.hp*(1+e.hpmax/100));if(e.defesa)s.def=round(s.def*(1+e.defesa/100));
+  if(e.fogo)s.elements.fire=(s.elements.fire||0)+e.fogo;if(e.resist)for(const k of ELEMENTOS)s.resist[k]=(s.resist[k]||0)+e.resist;
+  if(e.ritmo)s.rate=max(.45,s.rate/(1+e.ritmo/100))
  }
+ const SOMA=['penetra','elite','firmeza','habilidade','critdano'],ELEMENTOS=['magic','fire','ice','holy','dark','nature','poison'];
+ // Só contra monstro: no mapa PvP nada disto vale.
+ const luta=()=>{const e=meu&&p&&!p.dead&&!window.RPWorld?.pvp?.()?ef():null;return e||VAZIO},VAZIO={};
+ let bateu=-99;
+ // Golpe do herói: quanto cresce no monstro quase caído (servidor: passiva_golpe).
+ function golpe(m){bateu=worldTime;const e=luta();return e.fraca&&!m.cfg?.peca&&m.maxhp>0&&100*m.hp/m.maxhp<e.abaixo?1+e.fraca/100:1}
+ // O que outras contas do jogo perguntam: chão que fere (game.js), efeitos ruins (males.js), poção (pocao-vida.js), mana (arts.js), mochila (armory.js) e volta (game.js).
+ const chao=()=>1-(luta().chao||0)/100,males=()=>1-(luta().males||0)/100,pocao=()=>1+(ef()?.pocao||0)/100,custo=()=>1-(ef()?.custo||0)/100,espacos=()=>ef()?.espacos||0,volta=s=>min(s,ef()?.voltar||s);
+ // Vida por segundo: `regen` sempre; `calmo` depois de um tempo sem bater nem apanhar.
+ function regenera(dt){const e=luta();if(!(e.regen||e.calmo)||p.hp>=p.maxhp||Frontier.town(p))return;
+  if(e.regen||worldTime-max(bateu,p.batalhaEm??-99)>=e.espera_calmo)ganha(p,'hp',dt*p.maxhp*(e.regen||e.calmo)/100)}
+ // Recarga: a habilidade acabou de ser usada, e o que falta encolhe uma vez só (servidor: registrar_usos).
+ let cds={};
+ function recarrega(){const c=p.cd;if(!c)return;if(cds.dono!==p)cds={dono:p,...c};const r=ef()?.recarga||0;
+  for(const k of ['q','e','r','f'])if(c[k]!==cds[k]){if(r&&c[k]-worldTime>.3&&!((cds[k]||0)>worldTime))c[k]=worldTime+(c[k]-worldTime)*(1-r/100);cds[k]=c[k]}}
+ window.addEventListener('rp-habilidade',ev=>{const e=luta();if(e.uso&&['q','e','r','f'].includes(ev.detail)&&p.hp<p.maxhp){cura(e.uso);if(livreEm('festa',7))pula(meu,'salto')}});
+ // O Baú Mímico pagou: o servidor diz quanto (premio.cofre).
+ function cofre(n){if(!(n>0)||!p)return;if(meu)pula(meu,'salto');float(p.x,p.y-66,'Baú: +'+n+' ouro','#ffd765');log(LISTA.mimico.nome+' abriu a barriga: +'+n+' de ouro.','good')}
  function novo(id,o){for(const an in petsKit[id].anims)folha(id,an);return {id,o,x:o.x+(o.flip?24:-24),y:o.y,alt:34,vx:0,vy:0,f:0,t:0,flip:!!o.flip,anim:null,quieto:0,lado:o.flip?1:-1}}
  const pronto={};// recarga de cada efeito: trocar de pet não zera
  const livreEm=(k,seg)=>{if(worldTime<(pronto[k]||0))return false;pronto[k]=worldTime+seg;return true};
@@ -36,7 +60,7 @@ const RPPets=window.RPPets=(()=>{
  // ── Movimento: segue com mola e atraso, nunca preso ao herói ──
  const lento=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
  // Ritmo da asa: o morcego bate depressa, os grandes devagar; a chama só tremula, sempre igual.
- const RITMO={morcego:1.4,corvo:1.05,coruja:.88,olho:.9,grifo:.86,pegaso:.82,dragao:.8,fogo:.75,mariposa:.95},SEMPRE=new Set(['fogo','olho']);
+ const RITMO={morcego:1.4,corvo:1.05,coruja:.88,olho:.9,grifo:.86,pegaso:.82,dragao:.8,fogo:.75,mariposa:.95,arara:.95,pombo:1.08,urubu:.8,gargula:.95,livro:.9,fantasma:.5,axolote:.62,alien:.55,cavalomarinho:.6},SEMPRE=new Set(['fogo','olho','fantasma','abelha','cavalomarinho','axolote','alien']);
  function toca(q,anim,fps){q.anim=anim;q.t0=worldTime;q.fps=fps}
  // Distância do herói, em pixels: [parado, andando]. Um quadrado (32) a mais que no começo, para o herói não cobrir o pet (pedido do dono, 24/12/2026).
  const LONGE=id=>id==='fenix'?[70,48]:petsKit[id].voa?[74,59]:[72,60];
@@ -98,13 +122,16 @@ const RPPets=window.RPPets=(()=>{
  function abateu(m){
   const e=meu&&ef();if(!e||p.dead||m.cfg?.dev||tileDistance(m,p)>10)return;
   if(e.cura){if(p.hp>=p.maxhp||!livreEm('cura',e.espera))return;if(meu.id==='fenix')solta(meu,e.cura);else{pula(meu,'salto');cura(e.cura)}avisa()}
-  else if((e.ouro||e.drop||e.xp)&&livreEm('festa',7))pula(meu,'salto')
+  else if((e.ouro||e.drop||e.xp||e.espolio||e.manaabate||e.xpparty||e.elite)&&livreEm('festa',7))pula(meu,'salto');
+  if(e.manaabate)ganha(p,'mp',p.maxmp*e.manaabate/100)
  }
  // Golpe que chega: nulo quando o pet faz o herói esquivar; senão, o que sobra depois da redução e do latido.
  function protege(n,m){
   const e=meu&&m?.cfg&&ef();if(!e)return n;
   if(e.esquiva&&Math.random()*100<e.esquiva){float(p.x,p.y-45,'Esquivou','#b9e87e');pula(meu,'salto');return null}
   if(e.reducao)n*=1-e.reducao/100;
+  if(e.perto&&!(m.cfg.range>2)||e.longe&&m.cfg.range>2)n*=1-(e.perto||e.longe)/100;
+  if(e.aperto&&100*p.hp/p.maxhp<e.aperto_em)n*=1-e.aperto/100;
   if(e.corta&&livreEm('corta',e.espera_corta)){
    meu.flip=m.x<meu.x;pula(meu,'late');meu.t0-=.2;// já firme no chão: o latido sai na hora do golpe
    window.RPArte?.toca?.('aco-escudo',p.x,p.y,{flip:m.x<p.x,ate:.3,alfa:.8});avisa();n*=1-e.corta/100
@@ -132,7 +159,7 @@ const RPPets=window.RPPets=(()=>{
   if(!q||q.id!==id){q=novo(id,{x:v.rx,y:v.ry,flip:v.flip});q.v0=v;q.fase=1+outros.size*1.3;outros.set(v.id,q)}
   q.visto=performance.now();if(agiu){if(id==='fenix')solta(q,0);else pula(q,id==='cerbero'?'late':'salto')}
  }
- const velho=update;update=function(dt){const vida=p?.hp;velho(dt);if(!p)return;
+ const velho=update;update=function(dt){const vida=p?.hp;velho(dt);if(!p)return;recarrega();regenera(dt);
   const id=escolhido();if(dono!==p||(meu?.id||null)!==id){const velhoPet=meu;dono=p;meu=id?novo(id,p):null;if(velhoPet||meu){window.rupteryaRPG?.recalculate?.();conta(true)}}
   conta();
   if(meu){if(p.hp<vida&&!meu.anim&&worldTime>(meu.sustoAte||0)&&!p.dead){meu.sustoAte=worldTime+2.5;petsKit[meu.id].voa?toca(meu,'susto',13):toca(meu,'salto',14)}anda(meu,dt)}
@@ -169,7 +196,7 @@ const RPPets=window.RPPets=(()=>{
   for(const id of ordem){
    const L=LISTA[id],tenho=meus.includes(id),l=E('div',null,'gd-linha rp-pet-linha'+(tenho?'':' rp-pet-falta')),t=E('span'),n=E('b',L.nome);n.style.color=COR[L.rank];
    t.append(n,E('em',NOME[L.rank]+' · '+L.passiva));for(const [,v,x] of RPPetsDados.linhas(id)){const k=E('small');k.append(E('b',v),' '+x);t.append(k)}
-   t.append(E('small',L.missao?RPPetsDados.origem(id):(tenho&&!livre()?'Também cai em: ':'Cai em: ')+RPPetsDados.quedas(id).join(' ou '),'rp-pet-onde'));
+   t.append(E('small',L.missao||L.loja?RPPetsDados.origem(id):(tenho&&!livre()?'Também cai em: ':'Cai em: ')+RPPetsDados.quedas(id).join(' ou '),'rp-pet-onde'));
    const atos=E('div',null,'rp-pet-atos');
    if(tenho){const b=B(on===id?'Com você':'Chamar',()=>escolhe(id),on===id?'':'gd-ok');b.disabled=on===id||pedindo||p.level<NIVEL(id)&&!livre();atos.append(b);
     if(!livre()&&!L.missao){const g=B('Pôr na mochila',()=>pede('pet_guardar',{pet:id},L.nome+' voltou para a mochila.'));g.title='Na mochila, ele pode ser vendido no Mercado';g.disabled=pedindo;atos.append(g)}
@@ -196,9 +223,9 @@ const RPPets=window.RPPets=(()=>{
   if(id)b.append(retrato(id,36));b.append(Object.assign(document.createElement('span'),{textContent:id?LISTA[id].nome:'Pets'}));b.onclick=abre;return b}
  // Com #pets no endereço da prévia, a janela abre já na tela de entrada, sem entrar na conta.
  if(location.hash==='#pets')setTimeout(()=>{if(p&&livre())abre()},2500);
- return {LISTA,desenha,pintaPenas,abateu,protege,recebe,salva,aplicar,avisoDeAliado,botao,icone,abre,escolhe,adota,retrato,tem,colecao,estado:()=>({meu,outros,penas,pronto})}
+ return {LISTA,desenha,pintaPenas,abateu,protege,recebe,salva,aplicar,golpe,chao,males,pocao,custo,espacos,volta,cofre,avisoDeAliado,botao,icone,abre,escolhe,adota,retrato,tem,colecao,estado:()=>({meu,outros,penas,pronto})}
 })();
 // Abate confirmado pelo servidor (rpClaim) ou, fora do online, contado aqui.
-{const pago=rpClaim;rpClaim=function(m,r){pago(m,r);RPPets.abateu(m)};
+{const pago=rpClaim;rpClaim=function(m,r){pago(m,r);RPPets.abateu(m);if(r?.cofre)RPPets.cofre(r.cofre)};
  const bate=damageMob;damageMob=function(m,n){const vivo=m&&!m.dead;bate(m,n);if(vivo&&m.dead&&!window.RPWorld?.live())RPPets.abateu(m)};
  const apanha=damagePlayer;damagePlayer=function(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;n=RPPets.protege(n,m);if(n!==null)apanha(n,m)}}

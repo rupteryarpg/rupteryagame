@@ -343,7 +343,7 @@ Object.assign(data.mobs,{
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   if(s.chi&&celeste())parts.magic=(parts.magic||0)+s.chi*n/Math.max(1,s.atk);
   golpeForca=n/s.star.power/Math.max(1,s.atk);
-  const chance=critAtual(),local=!window.RPWorld?.live(),critico=local&&chance>0&&Math.random()*100<chance,vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*window.RPPassivas.golpe(m,s)*window.RPCalibragem.contra(m)*(1+(window.RPCaderno?.bonus(m.cfg?.ficha||m.id)||0)/100)*(critico?1.5+(s.critdano||0)/100:1);
+  const chance=critAtual(),local=!window.RPWorld?.live(),critico=local&&chance>0&&Math.random()*100<chance,vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*window.RPPassivas.golpe(m,s)*(window.RPPets?.golpe(m)??1)*window.RPCalibragem.contra(m)*(1+(window.RPCaderno?.bonus(m.cfg?.ficha||m.id)||0)/100)*(critico?1.5+(s.critdano||0)/100:1);
   const alvo=data.mobs[m.cfg?.ficha||m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen,s.penetra);
   // Dano verdadeiro: por fora de defesa e resistência (servidor: forca). O do encantamento é um número; o do pet, parte do ataque. Depois, o bônus contra Elite e chefe (e, fora do mundo online, o crítico).
   if(s.verdadeiro||s.verdadeiroPet){const v=(s.verdadeiro||0)*n/Math.max(1,s.atk)+n*(1+(s.impacto||0)/100)*(s.verdadeiroPet||0)/100;result.parts.true=v;result.total=Math.max(1,Math.round(result.total+v))}
