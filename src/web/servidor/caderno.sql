@@ -10,7 +10,7 @@
 -- Rode de novo se um script recriar jogo_command, forca, fazer_ficha, excluir_personagem, copiar_dia ou devolver_conta.
 -- Volta: desfazer-caderno.sql (antes de qualquer outra volta).
 begin;
-insert into rp_pixel_private.cat_config(chave,valor) values('caderno','{"versao":1,"degraus":{"comum":[1,100,1000,4000],"dungeon":[1,15,200,600],"chefe":[1,4,10,20]},"bonus":[0,1,3,5]}')
+insert into rp_pixel_private.cat_config(chave,valor) values('caderno','{"versao":1,"degraus":{"comum":[1,100,1000,10000],"dungeon":[1,15,200,1000],"chefe":[1,4,10,25]},"bonus":[0,1,3,5]}')
   on conflict(chave) do update set valor=excluded.valor;
 
 create table if not exists rp_pixel_private.caderno(
