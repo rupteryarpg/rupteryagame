@@ -1,4 +1,5 @@
-"""Os monstros das hunts do 55 ao 100, com a arte que o dono desenhou (pacote Rupterya-Hunts, 26/12/2026). O pacote fica fora do Git.
+"""Os seis monstros do Cais e da Fundição, com a arte que o dono desenhou (pacote Rupterya-Hunts, 26/12/2026). O pacote fica fora do Git.
+O Pomar e as hunts do 60 ao 100 estão em hunts60.py, com o desenho de 29/12/2026.
 Uso: python3 -I hunts.py <pasta do pacote aberto> [--grava]     sem --grava só faz a prova em $PROVA (padrão /tmp)
 O desenho é o dele, no pixel nativo. Aqui só: vira tudo para a direita, como o resto do jogo; tira a sobra da célula; a dor começa com um clarão;
 e o parado do Cais, que vinha com dois quadros, ganha oito, com respiração, crina, fumaça e véu ao vento.
@@ -56,8 +57,7 @@ MONSTROS=dict(
  cs_cao=(do_cais('cao',[4,4,5,6,7,8]),cao,[.62,3],10),
  cs_guarda=(do_cais('guarda',[4,4,5,5,6,7,7,7,8],('marcha-guarda.png',8,list(range(8)))),guarda,[.95,5],13),
  cs_viuva=(do_cais('viuva',[4,4,5,5,6,7,8]),viuva,[.8,4],7),
- fs_golem=(('rigs','02-Fundicao',0),None,[1.0,6],20),fs_mastim=(('rigs','02-Fundicao',1),None,[.64,4],20),fs_besteiro=(('rigs','02-Fundicao',2),None,[.9,5],20),
- pd_pera=(('rigs','03-Pomar',0),None,[.78,5],28),pd_tronco=(('rigs','03-Pomar',1),None,[1.0,7],20),pd_flor=(('rigs','03-Pomar',2),None,[.94,8],29))
+ fs_golem=(('rigs','02-Fundicao',0),None,[1.0,6],20),fs_mastim=(('rigs','02-Fundicao',1),None,[.64,4],20),fs_besteiro=(('rigs','02-Fundicao',2),None,[.9,5],20))
 def tira(fs):return Image.fromarray(np.concatenate(fs,1))
 if __name__=='__main__':
     K={};prova=[]
@@ -81,4 +81,4 @@ if __name__=='__main__':
         for i in L:o.paste(i,(0,y),i);y+=i.height+2
         o.save(f'{pasta}/{id}.png')
     if '--grava' in sys.argv:
-        open(KIT,'w',encoding='utf8').write('// Os monstros das hunts do 55 ao 100, com a arte do dono. Gerado por arte/bichos/hunts.py. Não editar à mão.\n const huntsKit='+json.dumps(K,separators=(',',':'))+';\n');print('gravado',os.path.getsize(KIT)//1024,'KB')
+        open(KIT,'w',encoding='utf8').write('// Os seis monstros do Cais e da Fundição, com a arte do dono. Gerado por arte/bichos/hunts.py. Não editar à mão.\n const huntsKit='+json.dumps(K,separators=(',',':'))+';\n');print('gravado',os.path.getsize(KIT)//1024,'KB')
