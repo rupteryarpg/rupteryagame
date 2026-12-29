@@ -1,5 +1,6 @@
 """Os sete chefes das quests do 10 ao 45, com a arte que o dono desenhou e mandou em 25/12/2026 (Rupterya-Chefes-35-Acoes.zip).
 Uso: python3 -I chefes-do-dono.py <pasta do pacote aberto>. O pacote fica fora do Git (guardado em rupterya/quests/chefes-do-dono/ na pasta do projeto).
+Rei Gosma, Campeão Esquecido e Leviatã Pálido ganharam arte nova do dono em 29/12/2026: rode arte/tres-chefes.py depois deste, senão os três voltam atrás.
 Nada é redesenhado: os quadros entram no pixel nativo, um para um, só com a sobra em volta cortada e em webp sem perda.
  sprites-quests.js  parado (guarda), andar, mordida, ataque, especial, dano e derrota de cada um. O Olho (quest do 5) fica como está.
  efeitos-quests.js  as folhas de efeito que os golpes usam (PVFX Foundry, CC0), com a duração que o pacote dá a cada uma."""
