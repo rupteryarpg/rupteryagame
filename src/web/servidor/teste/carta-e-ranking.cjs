@@ -26,6 +26,10 @@ const espera=async(p,e)=>{await assert.rejects(p,x=>{assert.match(x.message,new 
    assert(p.ranking.every(x=>/^[0-9a-f-]{36}$/.test(x.codigo)))
   }
   console.log('ok ordem e Poder iguais aos de antes, com e sem filtro')
+  // O Supabase recusa update e delete sem where vindos do jogo (safeupdate no authenticator), e o banco local não tem essa trava. Foi assim que a lista parou em 27/12/2026.
+  for(const {nome,src} of await sql(`select proname nome,prosrc src from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname in('ranking_medir','ranking_atualizar','ranking_lista','ranking_posicao','carta_do_heroi')`))
+   for(const [q] of src.replace(/--.*/g,'').matchAll(/\b(?:update\s+rp_pixel_private|delete\s+from)\b[^;]*;/gi))assert(/\bwhere\b/i.test(q),nome+' grava sem where: '+q)
+  console.log('ok nenhuma gravação sem where')
   // Posição de quem pede, também fora dos 50.
   for(const u of contas){for(const t of ['nivel','poder']){const r=await rank(t,'',u),i=r.ranking.findIndex(x=>x.codigo===r.minha.codigo);if(i>=0)assert.equal(r.minha.pos,i+1,t);else assert(r.minha.pos>50)}}
   assert.equal((await rank('nivel','mage')).minha?.pos,(await rank('nivel','mage')).ranking.findIndex(x=>x.eu)+1);assert.equal((await rank('nivel','viking')).minha.pos,null)
