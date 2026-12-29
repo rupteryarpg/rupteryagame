@@ -1,0 +1,59 @@
+/* O que pegar na caçada (filtro-caca.js). A moldura, os botões e os títulos vêm da oficina (oficina.css) e da venda (vender.css). */
+html body .fc-vip{display:inline-block;padding:1px 7px 3px;font:400 17px/1 var(--of-tipo)!important;letter-spacing:.6px;color:#2a1a0c!important;text-shadow:none!important;background:linear-gradient(#ffe39a,#e2a844);box-shadow:0 0 0 2px #07060a,inset 0 -2px #a86d24,inset 0 1px #fff6d6}
+html body #kt-encanto.of-filtro{width:900px;max-width:98vw;height:min(720px,96dvh);max-height:96dvh;overflow:hidden;padding-bottom:8px}
+html body #kt-encanto.of-filtro>header{flex:none}
+html body #kt-encanto.of-filtro>header{gap:10px}html body #kt-encanto.of-filtro>header h2{flex:0 1 auto}html body #kt-encanto.of-filtro>header .of-x{margin-left:auto}
+html body #kt-encanto .fc-aviso{flex:none;display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 12px;background:#2b2117;border:2px solid #07060a;box-shadow:inset 0 0 0 1px #a57b4f;font:400 19px/1.12 var(--of-tipo);color:#ffe9bd;text-shadow:0 1px #07060a}
+html body #kt-encanto .fc-aviso>span{flex:1 1 0;min-width:0}html body #kt-encanto button.fc-loja{flex:none;min-height:36px;padding:2px 12px 5px;font:400 19px/1 var(--of-tipo);white-space:nowrap}
+html body #kt-encanto [hidden]{display:none!important}
+html body #kt-encanto .fc-barra{flex:none;display:flex;gap:8px;margin:9px 0 8px}
+html body #kt-encanto .fc-barra :is(select,input){box-sizing:border-box;height:38px;min-width:0;margin:0;padding:2px 9px;border:2px solid;border-color:#0b0b12 #725638 #474b66 #0b0b12;border-radius:0;background:#100f1b;color:var(--of-papel);font:400 19px/1 var(--of-tipo);box-shadow:inset 0 0 0 2px #241f29}
+html body #kt-encanto #fc-onde{flex:1 1 300px}
+html body #kt-encanto #fc-busca{flex:1 1 200px}#kt-encanto #fc-busca::placeholder{color:#9b8f86}
+html body #kt-encanto button.fc-so{flex:none;display:flex;align-items:center;gap:7px;min-height:38px;height:38px;min-width:0;padding:0 11px 4px;font:400 19px/1 var(--of-tipo);white-space:nowrap}
+html body #kt-encanto button.fc-so small{font:inherit;color:#ff9a6a}
+html body #kt-encanto .fc-rola{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13;padding:0 8px 8px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura)}
+html body #kt-encanto .fc-grupo+.fc-grupo{margin-top:10px}
+html body #kt-encanto .fc-grupo h4{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 -8px 6px;padding:6px 8px 5px;background:#100f1b;font:400 21px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a}
+html body #kt-encanto .fc-grupo h4>small{font:400 18px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .fc-atalhos{display:flex;gap:5px;margin-left:auto}
+html body #kt-encanto button.fc-atalho{min-height:34px;height:34px;min-width:0;padding:0 9px 4px;font:400 17px/1 var(--of-tipo);white-space:nowrap}
+html body #kt-encanto .fc-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+/* Uma linha por item: o desenho, o nome na cor da raridade e o que o herói faz com ele. A linha inteira é o botão. */
+html body #kt-encanto button.fc-item{display:grid;grid-template-columns:42px minmax(0,1fr) 66px;align-items:center;gap:9px;width:100%;min-height:50px;padding:3px 7px 3px 6px;text-align:left;letter-spacing:0;background:#1d1e29!important;border:2px solid #090b14!important;border-image:none!important;box-shadow:var(--of-costura),inset 3px 0 var(--rc)!important;content-visibility:auto;contain-intrinsic-size:auto 50px}
+html body #kt-encanto button.fc-item .kt-art{width:40px;height:40px;max-width:none}
+html body #kt-encanto .fc-item .fc-txt{display:grid;gap:2px;min-width:0}
+html body #kt-encanto .fc-item b{font:400 19px/1 var(--of-tipo);color:var(--rc);text-shadow:0 2px #07060a;overflow-wrap:anywhere}
+html body #kt-encanto .fc-item small{font:400 16px/1 var(--of-tipo);color:var(--of-nevoa);text-shadow:0 1px #07060a}
+html body #kt-encanto .fc-item .fc-sim{justify-self:stretch;padding:4px 2px 6px;text-align:center;font:400 18px/1 var(--of-tipo);color:#c9f5bf;background:#1e3a28;box-shadow:0 0 0 1px #07060a,inset 0 0 0 1px #4f8a5b;text-shadow:0 1px #07060a}
+html body #kt-encanto button.fc-fica{background:#15151d!important}
+html body #kt-encanto .fc-fica .kt-art{filter:grayscale(.85) brightness(.55)}
+html body #kt-encanto .fc-fica b{color:#8f8d99}html body #kt-encanto .fc-fica small{color:#77757f}
+html body #kt-encanto .fc-fica .fc-sim{color:#ffc3a6;background:#43211b;box-shadow:0 0 0 1px #07060a,inset 0 0 0 1px #a35a41}
+html body #kt-encanto .fc-certeza .fc-sim{color:#2a1a0c;background:#ffd75a;text-shadow:none;box-shadow:0 0 0 1px #07060a}
+html body #kt-encanto.fc-so-ver :is(.fc-item .fc-sim,.fc-atalhos){opacity:.45}
+html body #kt-encanto .fc-pe{flex:none;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin-top:8px;padding:0 4px}
+html body #kt-encanto.of-filtro .fc-pe p{margin:0;min-height:0;text-align:left;font:400 18px/1.1 var(--of-tipo)}
+html body #kt-encanto.of-filtro .fc-pe .of-st{color:var(--of-ouro);min-height:20px}
+html body #kt-encanto .fc-pe .fc-chao{color:#ff9a6a;justify-self:end}
+html body #kt-encanto .fc-pe .fc-nota{grid-column:1/-1;color:var(--of-nevoa)}
+/* No Farm manager. */
+html body #rp-estilo #rp-filtro{border-top:1px solid #3b3e54;margin-top:2px;padding-bottom:6px}
+html body #rp-estilo #rp-filtro h5{display:flex;align-items:center;gap:8px}
+html body #rp-estilo #rp-filtro button.fc-abre{display:block;width:calc(100% - 16px);margin:5px 8px 2px;min-height:36px;padding:3px 6px 5px!important;font-size:17px!important}
+@media(max-width:699px){
+ html body #kt-encanto.of-filtro{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0 2px 6px}
+ html body #kt-encanto .fc-barra{flex-wrap:wrap;gap:6px;margin:7px 0 6px}html body #kt-encanto #fc-onde{flex:1 0 100%}html body #kt-encanto #fc-busca{flex:1 1 0}
+ html body #kt-encanto .fc-lista{grid-template-columns:minmax(0,1fr)}
+ html body #kt-encanto .fc-aviso{flex-wrap:wrap;gap:6px 10px}html body #kt-encanto button.fc-loja{flex:1 0 100%}
+ html body #kt-encanto .fc-rola{padding:0 5px 6px}html body #kt-encanto .fc-grupo h4{margin:0 -5px 5px;padding:5px 6px}
+ html body #kt-encanto .fc-pe{grid-template-columns:minmax(0,1fr)}html body #kt-encanto .fc-pe .fc-chao{justify-self:start}html body #kt-encanto .fc-pe p:empty{display:none}
+ html body #kt-encanto.of-filtro .fc-pe p{font-size:17px}
+}
+@media(max-height:560px){
+ html body #kt-encanto.of-filtro{width:98vw;height:98dvh;max-height:98dvh;padding-bottom:3px}
+ html body #kt-encanto.of-filtro>header{min-height:0;padding:6px 8px 1px}
+ html body #kt-encanto .fc-barra{margin:5px 0}html body #kt-encanto .fc-barra :is(select,input),html body #kt-encanto button.fc-so{height:34px;min-height:34px}
+ html body #kt-encanto .fc-aviso{margin-top:4px;padding:4px 9px;font-size:17px}
+ html body #kt-encanto .fc-pe{margin-top:4px;gap:0 12px}html body #kt-encanto .fc-pe .fc-nota{display:none}
+}

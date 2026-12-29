@@ -1581,6 +1581,7 @@ function install(){
  $('worldMap').after(b);Salas.install(b);
  const livro=document.createElement('button');livro.id='wk-open';livro.className='small';livro.textContent='Wiki';livro.title='Wiki: itens, monstros e quem solta o quê';livro.onclick=()=>RPWiki.abrir();b.after(livro);
  const cad=document.createElement('button');cad.id='cd-open';cad.className='small';cad.textContent='Caderno';cad.title='Caderno de Caça: quanto você já caçou de cada monstro';cad.onclick=()=>RPCaderno.abrir();livro.after(cad);
+ const lj=document.createElement('button');lj.id='lj-open';lj.className='small';lj.textContent='Loja';lj.title='Loja: resgate o VIP';lj.onclick=()=>RPVitrine.abrir();cad.after(lj);window.RPVitrine?.marca();
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Sair da sala';back.onclick=()=>go(-1);b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
  modal.innerHTML='<section><header><h2>Casa de Caça</h2><button type="button" id="ol-caderno">Caderno</button><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-afinidade" role="status" hidden></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">Mapa normal</button><button type="button" id="ol-pvp">Mapa PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small><div id="ol-calibragem" role="status" hidden></div></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
@@ -2145,7 +2146,10 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   const forja=gesto&&valid(gesto,t)&&window.RPArte?.dwarf;
   const rubra=forja&&gesto.forja==='q'&&v.k==='attack'?forja.rubra():null;
   if(!forja||!forja.gesto(c,o,gesto.forja,t-gesto.start)){
-   RPFull.draw(c,v.id,v.k,v.f,x,y-(o.dead?0:u.lift),z,v.flip,v.id==='dwarf'&&RPCoresCombate.folha(o,rubra?'rubra':v.k,t)||rubra);
+   // O Leviatã Pálido desce na água onde caiu (`afunda`, em sprites-quests.js): o que passa da linha do chão não aparece.
+   const F=o.dead&&u.afunda,desce=F?(q=>Math.round(q*q*(3-2*q)*F[2]))(clamp((age-F[0])/F[1],0,1)):0;
+   if(desce){c.beginPath();c.rect(x-200,y-300,400,302);c.clip()}
+   if(!F||desce<F[2])RPFull.draw(c,v.id,v.k,v.f,x,y+desce-(o.dead?0:u.lift),z,v.flip,v.id==='dwarf'&&RPCoresCombate.folha(o,rubra?'rubra':v.k,t)||rubra);
   }
   window.RPSom?.combat?.wing(o,v.k,v.f);
   c.restore()

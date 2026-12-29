@@ -239,8 +239,8 @@ async function join(nick){
  window.rpAccount.load(profile,skin);
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
  const first=await rpc('sync',{...state(),stellar:true});if(!first.self)throw Error('O servidor não confirmou sua entrada.');
- online=true;lastGood=Date.now();connection(true);apply(first);worldState(first);
- window.RPCaderno?.receber(result.caderno);hideEntry();go();msg('Conectado ao mundo de Rupterya');for(const r of result.premios||[])award(r);
+ online=true;lastGood=Date.now();connection(true);apply(first);RPVip.receber(first.vip);worldState(first);const fora=first.offline;delete first.offline;
+ window.RPCaderno?.receber(result.caderno);hideEntry();go();msg('Conectado ao mundo de Rupterya');for(const r of result.premios||[])award(r);RPOffline.receber(fora);
 }
 nameForm.onsubmit=async e=>{e.preventDefault();if(joining)return;lock(true);try{await join($id('rp-name-input').value)}catch(e){failEntry(e)}finally{lock(false)}};
 $id('rp-online-close').onclick=()=>{if(!joining)hideEntry()};
@@ -338,7 +338,7 @@ async function tick(){
    return
   }
   cheio=performance.now();
-  const entry=arrival,packet=state(),vezParty=levaParty(packet);RPChat.leva(packet);
+  const entry=arrival,packet=state(),vezParty=levaParty(packet);if(Date.now()-lastGood>6e4)packet.stellar=true; /* voltou depois de um tempo sem resposta: a caçada offline pode ter sido paga num pedido que se perdeu */RPChat.leva(packet);
   // O servidor só aceita a passagem de quem viu a até 160 px dela: com a rede lenta, vai antes o lugar onde o herói pisou.
   const antes=entry?.de&&self&&(entry.idas||0)<4&&Math.hypot(self.x-entry.de.x,self.y-entry.de.y)>60;
   if(antes){entry.idas=(entry.idas||0)+1;Object.assign(packet,{x:entry.de.x,y:entry.de.y,moving:true})}
@@ -402,6 +402,8 @@ $id('rp-reset').onclick=async()=>{
  try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte para a cidade para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
 };
 // @include excluir-heroi.js
+// @include vip.js
+// @include offline.js
 // Lobby: "Excluir personagem" volta o herói ao começo (nível 1, kit inicial, sem abates, itens nem Poeira). Nome e skin ficam; o ouro e o depot são da conta.
 // Quem zera é o servidor (op excluir). Se for o herói em uso, entra de novo com a ficha nova.
 const excluirBtn=document.createElement('button');excluirBtn.type='button';excluirBtn.id='rp-lobby-excluir';excluirBtn.textContent='Excluir personagem';excluirBtn.hidden=true;
@@ -737,6 +739,7 @@ function progress(r){
  if(r.stellar)Armory.stars.receive(r.stellar);
  for(const prize of r.premios||[])award(prize);
  if(r.caderno)window.RPCaderno?.receber(r.caderno);
+ if(r.offline?.ultimo&&!joining)RPOffline.receber(r.offline,true); // o aparelho dormiu com a caçada aberta
  // Recompensa por ajuda (salas de chefe): ouro deixado por outra conta ou devolvido pelo servidor.
  for(const k of r.creditos||[]){
   const t=(k.motivo==='ajuda_recebida'?'Recompensa por ajuda'+(k.nota?.nick?' de '+k.nota.nick:''):'Recompensa por ajuda devolvida')+': +'+Math.floor(k.ouro).toLocaleString('pt-BR')+' ouro'

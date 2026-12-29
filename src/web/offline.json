@@ -1,0 +1,10 @@
+{
+"leia":"Farm offline (pedido do dono, 29/12/2026): 'eu sair do jogo e meu personagem continuar farmando ter um tempo limite de 6 horas de estamina offline e se for vip vão ser 12 horas'. O servidor lê a cópia em cat_config 'offline'; mudar lá muda na hora, sem publicar o site. ritmo: % do ritmo que o herói mostrou com a tela aberta (bichos e poções); estamina e volta: horas, conta comum e VIP (volta = horas para encher do zero, com o herói parado de caçar offline); minimo: minutos fora para contar; medir: minutos caçando naquele mapa antes de sair, sempre e para quem morreu há menos de meia hora; janela: minutos que a média do ritmo lembra.",
+"ligado":true,
+"ritmo":50,
+"estamina":[6,12],
+"volta":[18,12],
+"minimo":5,
+"medir":[5,15],
+"janela":30
+}
