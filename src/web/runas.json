@@ -2,7 +2,7 @@
  "pontos":[1,5,15,30],
  "peso":{"chefe":3,"dungeon":2,"comum":[[1,1],[30,2],[100,3]]},
  "vagas":[0,150,600],
- "custo":[20,100,400],
+ "custo":[100,500,1000],"antes":[20,100,400],
  "volta":10,
  "runas":{
   "fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},

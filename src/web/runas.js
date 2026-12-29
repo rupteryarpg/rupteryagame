@@ -21,7 +21,7 @@ const RPRunas=window.RPRunas=(()=>{
  // ---------- pontos (servidor: caderno_pontos e runa_gasto) ----------
  const peso=id=>{const t=RPCaderno.tipo(id),n=RPCaderno.nivel(id);return t==='comum'?C.peso.comum.reduce((a,[de,v])=>n>=de?v:a,1):C.peso[t]},doGrau=(id,g)=>C.pontos[g-1]*peso(id);
  const ganhos=()=>Object.keys(RPCaderno.paginas()).reduce((s,id)=>{for(let g=RPCaderno.grau(id);g>0;g--)s+=doGrau(id,g);return s},0);
- const gasto=()=>ORDEM.reduce((s,id)=>s+C.custo.slice(0,tem(id)).reduce((a,v)=>a+v,0),0),saldo=()=>Math.max(0,ganhos()-gasto()),vagas=()=>{const g=ganhos();return C.vagas.filter(v=>v<=g).length};
+ const gasto=()=>ORDEM.reduce((s,id)=>s+(tem(id)?p.runas.pago?.[id]??C.antes.slice(0,tem(id)).reduce((a,v)=>a+v,0):0),0),saldo=()=>Math.max(0,ganhos()-gasto()),vagas=()=>{const g=ganhos();return C.vagas.filter(v=>v<=g).length};
  // ---------- em luta ----------
  function aplicar(s){
   let media=0;for(const id of usa()){const r=R[id],v=forca(id);if(r.el)media+=v/20;else if(r.ef==='crit')s.crit=Math.min(100,(s.crit||0)+v);else if(r.ef==='mana'&&s.star)s.star.mana=(s.star.mana||0)+s.mp*v/1000}
