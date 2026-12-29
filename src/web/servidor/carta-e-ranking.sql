@@ -61,7 +61,7 @@ begin
     perform rp_pixel_private.ranking_medir(c,t,tudo);
     if not tudo and clock_timestamp()>t+interval '400 milliseconds' then ate:=t-make_interval(mins=>v.minutos)+interval '20 seconds';exit; end if;
   end loop;
-  update rp_pixel_private.ranking_vez set feito=ate;
+  update rp_pixel_private.ranking_vez set feito=ate where unico;-- com filtro: no Supabase, o pedido do jogo não pode gravar sem where (safeupdate)
   return t;
 end $$;
 
