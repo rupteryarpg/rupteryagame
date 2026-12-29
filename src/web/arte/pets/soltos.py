@@ -31,6 +31,7 @@ def ave(id,t,pisca=False):
     T.limpa().carimbo(S['cabeca'],hx,hy)
     if pisca:
         for (i,j),q in S['pisca'].items(): T.p(hx+i,hy+j,q)
+    if S.get('leva'): S['leva'](T,x,y,hx,hy,t)   # o que a ave carrega
     A=Tela(W,H); X.asa(A,s,*a,False,S['asa']['cor'],S['asa']['tam'])
     for (i,j) in list(A.d):
         for di,dj in ((1,0),(0,1),(1,1)):
