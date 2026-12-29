@@ -1,0 +1,4 @@
+const fs=require('fs');fs.mkdirSync('dist/simulado',{recursive:true});for(const f of ['simulado.js','aceita.json'])fs.copyFileSync('simulado/'+f,'dist/simulado/'+f)
+let h=fs.readFileSync('dist/index.html','utf8');h=h.replace('<head>','<head><script src="/simulado/simulado.js"></script>');if(!h.includes('/simulado/simulado.js'))throw Error('sem head');fs.writeFileSync('dist/sim.html',h)
+fs.writeFileSync('dist/fones.html','<!doctype html><title>carregando</title><body style="margin:0;background:#333;display:flex;gap:12px;flex-wrap:wrap"><script src="/simulado/fones.js"></script>')
+fs.writeFileSync('dist/simulado/fones.js',"for(const t of (new URLSearchParams(location.search).get('t')||'390x844').split(',')){const [w,h]=t.split('x'),f=document.createElement('iframe');f.width=w;f.height=h;f.style.border=0;f.src='/sim.html?'+location.search.slice(1);document.body.append(f)}")
