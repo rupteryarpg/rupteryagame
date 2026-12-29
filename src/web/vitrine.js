@@ -38,7 +38,7 @@ const RPVitrine=window.RPVitrine=(()=>{
   if(!d?.open)return;const ativo=vip(),gratis=!!loja?.gratis,dias=loja?.produtos?.vip?.dias;d.querySelector('.lv-selo').hidden=!gratis;
   const E=d.querySelector('.lv-estante');E.replaceChildren(...Object.keys(PRODUTOS).map(carta),carta(''));
   const F=d.querySelector('.lv-ficha'),t=el('h3','lv-nome'),l=el('ul','lv-da');t.append(el('b','','VIP'));if(dias)t.append(el('small','',dias+' dias para todos os heróis da conta'));
-  for(const k of loja?.da||['offline','filtro']){const x=DA[k];if(!x)continue;const li=el('li'),q=el('div'),n=el('b','',x[1]);q.append(n,el('small','',x[2]));li.append(icone(x[0]),q);if(!x[3]())li.append(el('em','','Em breve'));l.append(li)}
+  for(const k of loja?.da||['offline','filtro','deposito','bolsa']){const x=DA[k];if(!x)continue;const li=el('li'),q=el('div'),n=el('b','',x[1]);q.append(n,el('small','',x[2]));li.append(icone(x[0]),q);if(!x[3]())li.append(el('em','','Em breve'));l.append(li)}
   const pe=el('div','lv-pe'),st=el('p','lv-st'+(ruim?' lv-ruim':''));st.setAttribute('role','status');let b;
   if(ativo){const v=el('div','lv-ativo');v.append(el('strong','',ganhou?'VIP resgatado!':'VIP ativo'),el('span','','Vale até'),el('b','',quando(ativo)),el('small','',falta(ativo)));pe.append(v)}
   else if(!loja){b=button(ruim?'Tentar de novo':'Abrindo a loja…',busca);b.disabled=!ruim}

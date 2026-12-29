@@ -8,8 +8,8 @@
 --   fechar o resgate grátis:  update rp_pixel_private.cat_config set valor=valor||'{"gratis":false}' where chave='loja';   (abrir: true)
 --   dias de cada resgate:     update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{produtos,vip,dias}','30') where chave='loja';
 --   o que o VIP dá:           `vip` é a lista que a loja mostra. "offline" e "filtro" valem pelos scripts deles; "deposito" (60 espaços) e "bolsa"
---                             (tirar da bolsa trancada de graça) valem por aqui, e só se estiverem na lista:
---                             update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{vip}','["offline","filtro","deposito","bolsa"]') where chave='loja';
+--                             (tirar da bolsa trancada de graça) valem por aqui, e só se estiverem na lista. Tirar as duas:
+--                             update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{vip}','["offline","filtro"]') where chave='loja';
 --   acabar com os VIPs de teste: update rp_pixel_private.vip set ate=greatest(desde,clock_timestamp()),mudou=clock_timestamp() where origem='resgate-teste' and ate>clock_timestamp();
 -- Entra depois de vip.sql. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada. Volta: desfazer-vitrine.sql.
 begin;
@@ -21,7 +21,7 @@ create table if not exists rp_pixel_private.loja_resgates(
 create index if not exists loja_resgates_conta on rp_pixel_private.loja_resgates(user_id,id);
 alter table rp_pixel_private.loja_resgates enable row level security;
 revoke all on rp_pixel_private.loja_resgates from public,anon,authenticated,service_role;
-insert into rp_pixel_private.cat_config(chave,valor) values('loja','{"gratis":true,"produtos":{"vip":{"dias":30}},"vip":["offline","filtro"]}') on conflict(chave) do nothing;
+insert into rp_pixel_private.cat_config(chave,valor) values('loja','{"gratis":true,"produtos":{"vip":{"dias":30}},"vip":["offline","filtro","deposito","bolsa"]}') on conflict(chave) do nothing;
 
 -- A conta é VIP e o VIP de hoje dá isto?
 create or replace function rp_pixel_private.vip_da(conta uuid,que text) returns boolean language sql stable set search_path to '' as $$
@@ -54,8 +54,8 @@ language sql set search_path to '' as $$ select rp_pixel_private.loja_command(op
 revoke all on function rp_pixel_private.vip_da(uuid,text),rp_pixel_private.loja_ver(uuid),rp_pixel_private.loja_command(text,jsonb),public.rp_loja(text,jsonb) from public,anon,authenticated;
 grant execute on function rp_pixel_private.loja_command(text,jsonb),public.rp_loja(text,jsonb) to authenticated;
 
--- Depot de 60 e bolsa trancada de graça: o dono pediu para o "Premium" em 23 e 24/12, antes de existir VIP. Ficam ligados ao VIP, mas só valem com
--- "deposito" e "bolsa" na lista `vip`. Fora dela, tudo continua como antes.
+-- Depot de 60 e bolsa trancada de graça: o dono pediu para o "Premium" em 23 e 24/12, antes de existir VIP, e em 29/12 escolheu "Publicar com depot".
+-- Valem para quem é VIP enquanto "deposito" e "bolsa" estiverem na lista `vip`. Fora dela, tudo fica como para quem não é.
 do $migration$
 declare v text[]; src text; velho text:='coalesce(d.premium_ate>clock_timestamp(),false)';
 begin
