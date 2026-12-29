@@ -13,6 +13,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),P='rp
  const escolhe=c=>p.evaluate(c=>document.querySelector('.rp-roster').children[classes.findIndex(v=>v.id===c)].click(),c)
  try{
   if(!await p.isVisible('#gate-access'))await p.click('.gate-login')
+  if(await p.isVisible('#gate-jogar'))await p.click('#gate-jogar') // a tela inicial: jogar no navegador
   await p.fill('#rp-email','a@b.co');await p.fill('#rp-pass','verificar');await p.press('#rp-pass','Enter');await p.waitForSelector('#rp-lobby-excluir:not([hidden])');await escolhe('monk')
   // Quem é, o que sai e o que fica.
   await abre();const t=await p.locator('#rp-excluir').innerText();for(const x of ['Dona Mochila','Monge','Nv. 50','Nv. 1','Você perde','Continua com você','Pets','Ouro da conta','Não dá para desfazer.'])assert(t.includes(x),x)
