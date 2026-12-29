@@ -3995,7 +3995,6 @@
 "Eco desperto por {0} horas.":"回响已觉醒，持续{0}小时。",
 "Pronto para despertar":"可以觉醒",
 "Custa {0} de ouro e dura {1} h, mesmo com o jogo fechado. Depois, {2} h de recarga. Uma peça por personagem.":"花费{0}金币，持续{1}小时，关闭游戏也会计时。之后冷却{2}小时。每个角色一件。",
-"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #% a partir do nível #. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"从#级起，每分钟战斗有#%几率出现回响。若整分钟处于PvP，从#级起几率升至#%。所有回响几率相同。回响装备可觉醒#小时，花费#金币，位于装备 → 星尘。",
 "Despertar por {0} de ouro":"花费{0}金币觉醒",
 "Dura {0} horas":"持续{0}小时",
 "Despertar":"觉醒",
@@ -5079,5 +5078,6 @@
 "iPhone":0,
 "Início":"首页",
 "# MB":0,
-"Windows # ou #":"Windows # 或 #"
+"Windows # ou #":"Windows # 或 #",
+"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #%. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"从#级起，每分钟战斗有#%几率出现回响。若整分钟处于PvP，几率升至#%。所有回响几率相同。回响装备可觉醒#小时，花费#金币，位于装备 → 星尘。"
 }

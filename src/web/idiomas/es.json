@@ -3995,7 +3995,6 @@
 "Eco desperto por {0} horas.":"Eco despierto durante {0} horas.",
 "Pronto para despertar":"Listo para despertar",
 "Custa {0} de ouro e dura {1} h, mesmo com o jogo fechado. Depois, {2} h de recarga. Uma peça por personagem.":"Cuesta {0} de oro y dura {1} h, incluso con el juego cerrado. Después, {2} h de recarga. Una pieza por personaje.",
-"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #% a partir do nível #. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"Desde el nivel #, cada minuto de combate da #% de probabilidad de que aparezca un Eco. Con el minuto entero en PvP, sube a #% desde el nivel #. Todos tienen la misma probabilidad. Una pieza Eco puede despertar durante # h, por # de oro, en Equipar → Polvo Estelar.",
 "Despertar por {0} de ouro":"Despertar por {0} de oro",
 "Dura {0} horas":0,
 "Despertar":0,
@@ -5079,5 +5078,6 @@
 "iPhone":0,
 "Início":"Inicio",
 "# MB":0,
-"Windows # ou #":"Windows # o #"
+"Windows # ou #":"Windows # o #",
+"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #%. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"Desde el nivel #, cada minuto de combate da #% de probabilidad de que aparezca un Eco. Con el minuto entero en PvP, sube a #%. Todos tienen la misma probabilidad. Una pieza Eco puede despertar durante # h, por # de oro, en Equipar → Polvo Estelar."
 }

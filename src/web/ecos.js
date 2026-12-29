@@ -3,7 +3,8 @@ const Ecos=(()=>{
  const catalogue=window.RPEcosDados,ids=Object.keys(catalogue)
  let live=null,pool=null,exit=0,combatUntil=0
  // Força do Eco (salas.json → eco; as mesmas palavras de `forca`, explicadas em salas.js). `vida` multiplica a vida, e o servidor lê o mesmo número.
- const FORCA=(/* @json salas.json */null)?.eco||{vida:1,golpe:1,magia:1,espera:[1.9,1.25],piso:0,ajuste:{}}
+ // `nivel`: a partir de que nível o herói pode ligar os Ecos. O servidor lê o mesmo número (servidor/eco-nivel.sql).
+ const FORCA=(/* @json salas.json */null)?.eco||{vida:1,golpe:1,magia:1,espera:[1.9,1.25],piso:0,ajuste:{}},NIVEL=FORCA.nivel||50
  function restore(v){
    clear()
    p.ecos={risk:clamp(Number(v?.ecos?.risk)||0,0,clamp(Number(v?.ecos?.sec)||0,0,59.999)),on:v?.ecos?.on===true,sec:clamp(Number(v?.ecos?.sec)||0,0,59.999),wins:v?.ecos?.wins||{}}
@@ -13,9 +14,9 @@ const Ecos=(()=>{
    return {...p.ecos,sec:Math.floor(p.ecos.sec*100)/100}
  }
  function status(){
-   const optional=p.level>=150&&p.level<=400
+   const optional=p.level>=NIVEL&&p.level<=400
    const on=p.level>400||optional&&!!p.ecos?.on
-   return {optional,on,hint:p.level<150?'Ecos a partir do nível 150.':p.level>400?'Sorteio obrigatório. A aparição continua aleatória.':on?(HuntRules.pvp()?'Até 1,5% por minuto em PvP.':'1% por minuto de combate.')+' Qualquer um dos seis Ecos.':'Farm sem Ecos. Você pode ativá-los até o nível 400.'}
+   return {optional,on,hint:p.level<NIVEL?'Ecos a partir do nível '+NIVEL+'.':p.level>400?'Sorteio obrigatório. A aparição continua aleatória.':on?(HuntRules.pvp()?'Até 1,5% por minuto em PvP.':'1% por minuto de combate.')+' Qualquer um dos seis Ecos.':'Farm sem Ecos. Você pode ativá-los até o nível 400.'}
  }
  function choose(on){
    if(!status().optional)return
@@ -163,7 +164,7 @@ const Ecos=(()=>{
  }
  window.addEventListener('rp-hunt-travel',clear)
  window.addEventListener('rp-map-applied',clear)
- return {server,paid,live:()=>live,balance,toUnits,toLife,actor,status,choose,restore,snapshot,contact,clear,tick}
+ return {nivel:NIVEL,server,paid,live:()=>live,balance,toUnits,toLife,actor,status,choose,restore,snapshot,contact,clear,tick}
 })()
 
 // Saque raro: um feixe de luz na cor da raridade sobe de quem recebeu, e o aviso com o item aparece no alto. O desenho é de efeitos.js (RPArte.raro).

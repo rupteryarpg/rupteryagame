@@ -156,7 +156,7 @@ const Salas=(()=>{
    const now=Date.now()
    for(const b of menu.querySelectorAll('[data-boss]')){
      const id=b.dataset.boss,sec=Math.ceil(((locks[id]||0)-now)/1000)
-     b.querySelector('small').textContent=echo?'Eco · Nv. 150+':loading?'Consultando…':dev()?'Liberado (teste)':daParty===id?'Sua party está lá':sec>0?clock(sec):'Disponível'
+     b.querySelector('small').textContent=echo?'Eco · Nv. '+Ecos.nivel+'+':loading?'Consultando…':dev()?'Liberado (teste)':daParty===id?'Sua party está lá':sec>0?clock(sec):'Disponível'
    }
    const wait=locks[chosen]>now&&!semHora(),livre=aberta()
    $('sl-solo').disabled=$('sl-party').disabled=loading||wait||entering||!livre
@@ -247,11 +247,11 @@ const Salas=(()=>{
    const title=el('h2',echo?'Eco · '+meta[0]:a.name);title.style.color=echo?meta[7]:'#ffdf96'
    area.append(el('small',echo?'TODAS AS HUNTS  /  SORTEIO':names[ids.indexOf(chosen)].toUpperCase()),title)
    if(echo){
-     area.append(el('p','A partir do nível 150, cada minuto de combate dá 1% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para 1,5% a partir do nível 151. Todos têm a mesma chance. Uma peça Eco pode despertar por 3 h, por 5.000 de ouro, em Equipar → Poeira Estelar.'))
+     area.append(el('p','A partir do nível '+Ecos.nivel+', cada minuto de combate dá 1% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para 1,5%. Todos têm a mesma chance. Uma peça Eco pode despertar por 3 h, por 5.000 de ouro, em Equipar → Poeira Estelar.'))
      const mode=el('button'),repaint=()=>{
        const t=Ecos.status()
        mode.disabled=!t.optional
-       mode.textContent=p.level<150?'Libera no nível 150':p.level>400?'Sorteio ativo · obrigatório':t.on?'Aparecer boss  ✓  ·  Desligar':'Não aparecer boss  ·  Ativar'
+       mode.textContent=p.level<Ecos.nivel?'Libera no nível '+Ecos.nivel:p.level>400?'Sorteio ativo · obrigatório':t.on?'Aparecer boss  ✓  ·  Desligar':'Não aparecer boss  ·  Ativar'
      }
      mode.onclick=()=>{Ecos.choose(!Ecos.status().on);repaint()};repaint();area.append(mode)
    }else{

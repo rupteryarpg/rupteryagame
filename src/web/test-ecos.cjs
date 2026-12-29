@@ -42,12 +42,12 @@ for(const id of ids){
  assert.equal(items.find(i=>i.id.endsWith('-parte')).sellGold,25000)
 }
 const e=w.e
-for(const level of [149,150,400,401]){
+for(const level of [49,50,149,400,401]){
  hero.level=level;e.restore({});e.choose(false);assert.equal(e.status().on,level>400)
- e.choose(true);assert.equal(e.status().on,level>=150)
- assert.equal(e.status().optional,level>=150&&level<=400)
+ e.choose(true);assert.equal(e.status().on,level>=50)
+ assert.equal(e.status().optional,level>=50&&level<=400)
 }
-hero.level=150;e.choose(true)
+assert.equal(e.nivel,50);hero.level=50;e.choose(true)
 const mob={cfg:{}}
 e.contact(mob);math.random=()=>.01;e.tick(59);assert.equal(mobs.length,0)
 e.restore({ecos:e.snapshot()});assert(e.status().on)
