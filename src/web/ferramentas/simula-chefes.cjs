@@ -120,7 +120,7 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
    m=Salas.boss();const S=R.salas||{};if(S.vida)m.hp=m.maxhp=m.cfg.hp=Math.round(m.maxhp*S.vida);if(S.dano)m.cfg.dmg=Math.round(m.cfg.dmg*S.dano);if(S.magia)m.cfg.magiaX=S.magia;if(S.espera)m.cfg.espera=S.espera;if(S.piso!=null)m.cfg.piso=S.piso
    place(p,29,m.home.gy);mec=mecanica(CH,m,N,f.hp,J)
   }else{
-   Salas.reset();if(Frontier.huntAt(p)?.id!==4)Frontier.go(4);p.ecos={on:true,sec:0,wins:{}};const z=Frontier.huntAt(p);const [cx,cy]=[32,z.base+24];sai:for(let r=0;r<24;r++)for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(walkable(cx+x,cy+y)&&Frontier.huntAt(center(cx+x,cy+y))===z&&!Frontier.nearGate(center(cx+x,cy+y))){place(p,cx+x,cy+y);break sai}monsters.splice(0,monsters.length);Ecos.clear();const hp=Math.round((42*nivel+MOB_TYPES[chefe].hp*.6)*o.ecoX);
+   Salas.reset();if(Frontier.huntAt(p)?.id!==4)Frontier.go(4);p.ecos={on:true,sec:0,wins:{}};const z=Frontier.huntAt(p);const [cx,cy]=[32,z.base+24];sai:for(let r=0;r<24;r++)for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(walkable(cx+x,cy+y)&&Frontier.huntAt(center(cx+x,cy+y))===z&&!Frontier.nearGate(center(cx+x,cy+y))){place(p,cx+x,cy+y);break sai}monsters.splice(0,monsters.length);Ecos.clear();const hp=Math.round((42*nivel+MOB_TYPES[chefe].hp*.6)*o.ecoX*Ecos.forca(nivel));
    for(let i=0;i<30&&!Ecos.live();i++)Ecos.server({id:'e'+Math.random(),tipo:chefe,nivel,hp:o.ecoVida||hp,max:o.ecoVida||hp,area:z.id});m=Ecos.live();if(!m)throw Error('Eco não apareceu')
    const S=R.eco||{};if(S.vida)m.hp=m.maxhp=m.cfg.hp=Math.round(m.maxhp*S.vida);if(S.dano)m.cfg.dmg=Math.round(m.cfg.dmg*S.dano);if(S.magia)m.cfg.magiaX=S.magia;if(S.espera)m.cfg.espera=S.espera;if(S.piso!=null)m.cfg.piso=S.piso
   }

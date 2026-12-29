@@ -18,7 +18,7 @@ vm.runInContext(read('eco-itens.js'),w)
 assert.equal(JSON.stringify(data.entries.slice(0,count)),original)
 w.Armory.book=new Map(data.entries.map(i=>[i.id,i]))
 assert.equal(w.Armory.book.size,data.entries.length)
-vm.runInContext(read('regras-hunt.js')+'\n'+read('ecos.js')+'\nthis.e=Ecos',w)
+vm.runInContext(read('regras-hunt.js')+'\n'+read('ecos.js').replace('/* @json salas.json */null',()=>read('salas.json'))+'\nthis.e=Ecos',w)
 const ids=Object.keys(w.window.RPEcosDados)
 assert.equal(ids.length,6)
 function quarter(a,b){
@@ -41,13 +41,13 @@ for(const id of ids){
  assert.equal(items.find(i=>i.id.endsWith('-trofeu')).sellGold,100000)
  assert.equal(items.find(i=>i.id.endsWith('-parte')).sellGold,25000)
 }
-const e=w.e
+const e=w.e,gearNivel=id=>data.entries.filter(i=>i.source==='eco-'+id.slice(2)&&i.slot).map(i=>i.level)
 for(const level of [49,50,149,400,401]){
  hero.level=level;e.restore({});e.choose(false);assert.equal(e.status().on,level>400)
  e.choose(true);assert.equal(e.status().on,level>=50)
  assert.equal(e.status().optional,level>=50&&level<=400)
 }
-assert.equal(e.nivel,50);hero.level=50;e.choose(true)
+assert.equal(e.nivel,50);assert.deepEqual([49,50,75,100,125,149,150,200].map(n=>Math.round(e.forca(n)*1000)/1000),[.5,.5,.625,.75,.875,.995,1,1]);hero.level=50;e.choose(true)
 const mob={cfg:{}}
 e.contact(mob);math.random=()=>.01;e.tick(59);assert.equal(mobs.length,0)
 e.restore({ecos:e.snapshot()});assert(e.status().on)
@@ -58,6 +58,7 @@ for(const [n,id] of ids.entries()){
  e.contact(mob);e.tick(60);assert.equal(mobs.length,1)
  const m=mobs[0];assert.equal(m.id,id)
  assert(m.cfg.echo&&m.cfg.boss)
+ assert(gearNivel(id).every(n=>20+Math.round((n-20)*55/150)===50),'as peças pedem o nível em que o Eco abre')
  m.dead=true;e.contact(m)
  // As cinco peças do Eco e a parte dele. A de um espaço que saiu do jogo (brinco) não cai.
  assert.equal(m.echoLoot.length,1+data.entries.filter(i=>i.slot&&i.source==='eco-'+id.slice(2)&&!w.Armory.saque.fora.includes(i.slot)).length)

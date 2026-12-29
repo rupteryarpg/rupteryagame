@@ -3,8 +3,10 @@ const Ecos=(()=>{
  const catalogue=window.RPEcosDados,ids=Object.keys(catalogue)
  let live=null,pool=null,exit=0,combatUntil=0
  // Força do Eco (salas.json → eco; as mesmas palavras de `forca`, explicadas em salas.js). `vida` multiplica a vida, e o servidor lê o mesmo número.
- // `nivel`: a partir de que nível o herói pode ligar os Ecos. O servidor lê o mesmo número (servidor/eco-nivel.sql).
+ // `nivel`: a partir de que nível o herói pode ligar os Ecos. Ali o Eco tem a parte `comeca` da vida e do dano, que sobe em linha até a força inteira no
+ // nível `cheio`. O servidor lê os mesmos números e faz a mesma conta da vida (servidor/eco-nivel.sql, eco_forca).
  const FORCA=(/* @json salas.json */null)?.eco||{vida:1,golpe:1,magia:1,espera:[1.9,1.25],piso:0,ajuste:{}},NIVEL=FORCA.nivel||50
+ const forca=n=>FORCA.comeca?Math.min(1,Math.max(FORCA.comeca,FORCA.comeca+(1-FORCA.comeca)*(n-NIVEL)/Math.max(1,FORCA.cheio-NIVEL))):1
  function restore(v){
    clear()
    p.ecos={risk:clamp(Number(v?.ecos?.risk)||0,0,clamp(Number(v?.ecos?.sec)||0,0,59.999)),on:v?.ecos?.on===true,sec:clamp(Number(v?.ecos?.sec)||0,0,59.999),wins:v?.ecos?.wins||{}}
@@ -74,9 +76,9 @@ const Ecos=(()=>{
      seconds:Infinity,nextSkill:worldTime+2}
  }
  function begin(z,x,y,id,level=p.level){
-   const a=MOB_TYPES[id],spec=catalogue[id],fino=FORCA.ajuste[id]||1
+   const a=MOB_TYPES[id],spec=catalogue[id],parte=forca(level),fino=(FORCA.ajuste[id]||1)*parte
    const cfg={...a,echo:true,name:'Eco · '+spec[0],title:'◆ Eco · '+spec[0]+' · '+level,zone:z.id,level,
-     hp:Math.round((42*level+a.hp*.6)*FORCA.vida),dmg:Math.max(1,Math.round(a.dmg*.7*FORCA.golpe*fino)),magiaX:FORCA.magia,espera:FORCA.espera,piso:FORCA.piso*fino,xp:Math.round(a.xp*.65+level*10),gold:Math.round(a.gold*.7),
+     hp:Math.round((42*level+a.hp*.6)*FORCA.vida*parte),dmg:Math.max(1,Math.round(a.dmg*.7*FORCA.golpe*fino)),magiaX:FORCA.magia,espera:FORCA.espera,piso:FORCA.piso*fino,xp:Math.round(a.xp*.65+level*10),gold:Math.round(a.gold*.7),
      bar:a.bar,labelOffset:a.labelOffset||a.bar,hitW:a.hitW}
    live=actor(id,cfg,x,y)
    pool=monsters;pool.push(live)
@@ -164,7 +166,7 @@ const Ecos=(()=>{
  }
  window.addEventListener('rp-hunt-travel',clear)
  window.addEventListener('rp-map-applied',clear)
- return {nivel:NIVEL,server,paid,live:()=>live,balance,toUnits,toLife,actor,status,choose,restore,snapshot,contact,clear,tick}
+ return {nivel:NIVEL,forca,server,paid,live:()=>live,balance,toUnits,toLife,actor,status,choose,restore,snapshot,contact,clear,tick}
 })()
 
 // Saque raro: um feixe de luz na cor da raridade sobe de quem recebeu, e o aviso com o item aparece no alto. O desenho é de efeitos.js (RPArte.raro).

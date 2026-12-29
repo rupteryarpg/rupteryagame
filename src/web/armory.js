@@ -69,7 +69,7 @@ RPDefesas.entradas(entries);RPDefesas.aplicar(entries);
 // Passiva dos itens de chefe, que cresce com as peças do mesmo chefe (passivas.js).
 // @include passivas.js
 // Nível máximo 200: o nível pedido pelos itens vai até 75. Até o 20 nada muda; acima, 20 + (nível − 20) × 55 ÷ 150
-// (170 → 75, 100 → 49, Ecos 150 → 68). Vem depois da vida das peças: os atributos continuam os mesmos, só o nível pedido cai.
+// (170 → 75, 100 → 49, Ecos 102 → 50). Vem depois da vida das peças: os atributos continuam os mesmos, só o nível pedido cai.
 const nivelItem=v=>v<=20?v:20+Math.round((v-20)*55/150);
 for(const item of entries){if(item.level)item.level=nivelItem(item.level);if(item.minLevel)item.minLevel=nivelItem(item.minLevel)}
 const book=new Map(entries.map(t=>[t.id,t]));
