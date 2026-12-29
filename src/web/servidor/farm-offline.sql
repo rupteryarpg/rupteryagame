@@ -77,7 +77,7 @@ declare g jsonb; comb rp_pixel_private.combate%rowtype; o jsonb; f jsonb; med re
   m rp_pixel_private.cat_criaturas%rowtype; i rp_pixel_private.cat_itens%rowtype; r record; k text; x jsonb; marca text; e record;
   sai numeric; fora numeric; dura numeric; ritmo numeric; por numeric; fim text:='volta'; lv int; lv0 int; xp numeric; ganho numeric:=0; media numeric; pede numeric; resto numeric; vezes numeric;
   n int; q int; nk int; g_ int; mortos int:=0; ng int[]; soltas int[]; sobra int; espaco int; ocupa int; tem int; cabe int; taxa numeric; ouro numeric:=0; poeira int:=0; elites int:=0; p numeric; teto int; fora_ text[]; epico numeric; limite int; massa numeric[];
-  saque jsonb; pedra jsonb; joias jsonb; pets jsonb; vende text[]; caiu jsonb:='{}'; monstros jsonb:='{}'; gasta jsonb:='{}'; entrou jsonb:='{}'; guardou jsonb:='{}'; vendeu int:=0; vendido bigint:=0; perdeu int:=0; espolio bigint:=0; subiu jsonb:='[]'; degraus jsonb; antes int;
+  saque jsonb; pedra jsonb; joias jsonb; pets jsonb; vende text[]; caiu jsonb:='{}'; monstros jsonb:='{}'; gasta jsonb:='{}'; entrou jsonb:='{}'; guardou jsonb:='{}'; vendeu int:=0; vendido bigint:=0; perdeu int:=0; espolio bigint:=0; subiu jsonb:='[]'; livro jsonb:='{}'; degraus jsonb; antes int;
   poder0 int; provado jsonb:='{}'; resumo jsonb; lista text[]; premios jsonb; xs int[]:='{}'; xb numeric[]:='{}'; xq int[]:='{}';
 begin
   select * into comb from rp_pixel_private.combate where user_id=me for update;
@@ -213,7 +213,7 @@ begin
   select s.valor->'degraus' into degraus from rp_pixel_private.cat_config s where s.chave='caderno';
   if degraus is not null then
     for k,q in select v.key,v.value::int from jsonb_each_text(monstros) v order by 1 loop
-      insert into rp_pixel_private.caderno as d(user_id,heroi,criatura,n) values(me,ch,k,q) on conflict(user_id,heroi,criatura) do update set n=d.n+excluded.n returning d.n into n;
+      insert into rp_pixel_private.caderno as d(user_id,heroi,criatura,n) values(me,ch,k,q) on conflict(user_id,heroi,criatura) do update set n=d.n+excluded.n returning d.n into n;livro:=livro||jsonb_build_object(k,n);
       if exists(select from rp_pixel_private.caderno_tipos() t2,jsonb_array_elements_text(degraus->t2.tipo) v where t2.id=k and v.value::int>n-q and v.value::int<=n) then subiu:=subiu||to_jsonb(k); end if;
     end loop;
   end if;
@@ -224,19 +224,29 @@ begin
   update rp_pixel_private.offline w set gasto=est.limite-est.resta+dura,em=comb.quando+make_interval(secs=>dura::float8) where w.user_id=me;
   select * into est from rp_pixel_private.offline_estamina(me,t);
   resumo:=resumo||jsonb_build_object('cacou',round(dura),'fim',fim,'nivel',jsonb_build_array(lv0,lv),'xp',floor(ganho)::bigint,'ouro',ouro::bigint,'espolio',espolio,'vendeu',jsonb_build_array(vendeu,vendido),'mortes',monstros,'elites',elites,
-    'itens',entrou,'depot',guardou,'perdeu',perdeu,'pocoes',gasta,'poeira',poeira,'caderno',subiu,'vip',est.vip,'resta',round(est.resta));
-  perform rp_pixel_private.anotar(me,ch,'offline',(c0->>'gold')::bigint,(c->>'gold')::bigint,resumo-array['heroi','depot']);
+    'itens',entrou,'depot',guardou,'perdeu',perdeu,'pocoes',gasta,'poeira',poeira,'caderno',subiu,'livro',livro,'vip',est.vip,'resta',round(est.resta));
+  perform rp_pixel_private.anotar(me,ch,'offline',(c0->>'gold')::bigint,(c->>'gold')::bigint,resumo-array['heroi','depot','livro']);
   update rp_pixel_private.offline w set ultimo=resumo,visto=false where w.user_id=me;
   return resumo;
 end $$;
 
--- Para a tela: a estamina de agora e, se ela ainda não mostrou, a última caçada offline.
-create or replace function rp_pixel_private.offline_ver(me uuid) returns jsonb language sql stable set search_path to '' as $$
-  select jsonb_build_object('resta',round(e.resta),'limite',e.limite,'volta',e.volta,'vip',e.vip,'ultimo',(select w.ultimo from rp_pixel_private.offline w where w.user_id=me and not w.visto),
+-- Para a tela: a estamina de agora, o que este herói vende offline e, se ela ainda não mostrou, a última caçada offline.
+create or replace function rp_pixel_private.offline_ver(me uuid,ch text) returns jsonb language sql stable set search_path to '' as $$
+  select jsonb_build_object('resta',round(e.resta),'limite',e.limite,'volta',e.volta,'vip',e.vip,'ultimo',(select w.ultimo from rp_pixel_private.offline w where w.user_id=me and not w.visto),'vende',coalesce((select w.vende->ch from rp_pixel_private.offline w where w.user_id=me),'[]'),
     'cfg',(select s.valor-'leia' from rp_pixel_private.cat_config s where s.chave='offline')) from rp_pixel_private.offline_estamina(me,clock_timestamp()) e $$;
 create or replace function rp_pixel_private.offline_command(me uuid,ch text,st jsonb,c jsonb,payload jsonb) returns jsonb language plpgsql set search_path to '' as $$
-declare med record; g jsonb; o jsonb:=st->'off'; pronto jsonb;
+declare med record; g jsonb; o jsonb:=st->'off'; pronto jsonb; h numeric; q numeric;
 begin
+  if payload->>'acao'='dev' then -- menu DEV: "voltar N horas depois". Só empurra os relógios da própria conta para trás; quem paga é o caminho de sempre, no próximo pedido.
+    if not rp_pixel_private.conta_dev(me) then return '{"erro":"sem_permissao"}'; end if;
+    h:=case when jsonb_typeof(payload->'horas')='number' then (payload->>'horas')::numeric end*3600;if h is null or h not between 600 and 86400 then return '{"erro":"mudou"}'; end if;
+    if o is null or (o->>'s')::numeric<30 or o->'n'='{}' then return '{"erro":"sem_caca"}'; end if;
+    q:=greatest(1,900/(o->>'s')::numeric); -- o mesmo ritmo, como se já tivesse medido 15 minutos
+    update rp_pixel_private.combate w set quando=w.quando-make_interval(secs=>h::float8),estado=w.estado||jsonb_build_object('off',jsonb_build_object('a',o->'a','em',extract(epoch from w.quando)-h,'s',(o->>'s')::numeric*q,
+      'n',(select coalesce(jsonb_object_agg(key,value::numeric*q),'{}') from jsonb_each_text(o->'n')),'p',(select coalesce(jsonb_object_agg(key,value::numeric*q),'{}') from jsonb_each_text(o->'p')))) where w.user_id=me;
+    update rp_pixel_private.offline w set em=w.em-make_interval(secs=>h::float8) where w.user_id=me;
+    update rp_pixel_private.vip w set desde=w.desde-make_interval(secs=>h::float8) where w.user_id=me;return '{"ok":true}';
+  end if;
   if payload->>'acao'='visto' then update rp_pixel_private.offline w set visto=true where w.user_id=me;return '{"ok":true}';
   elsif payload->>'acao'='vende' then
     if jsonb_typeof(payload->'tipos') is distinct from 'array' or exists(select from jsonb_array_elements_text(payload->'tipos') v where v.value not in('comum','incomum','raro','espolio','joias')) then return '{"erro":"mudou"}'; end if;
@@ -254,10 +264,10 @@ begin
             (select count(*) from jsonb_array_elements_text(c->'bag') v where v.value like 'pocao-de-'||w.tipo||'%')+case when w.tipo='vida' then (c->>'pots')::int else 0 end tem from unnest(array['vida','mana']) w(tipo)) q where q.u>0));
     end if;
   end if;
-  return rp_pixel_private.offline_ver(me)||jsonb_build_object('pronto',pronto);
+  return rp_pixel_private.offline_ver(me,ch)||jsonb_build_object('pronto',pronto);
 end $$;
 revoke all on function rp_pixel_private.offline_sorte(numeric,numeric),rp_pixel_private.offline_estamina(uuid,timestamptz),rp_pixel_private.offline_ritmo(jsonb,int,int,numeric,numeric,boolean),rp_pixel_private.offline_soma(jsonb,text,text,numeric),
-  rp_pixel_private.offline_medida(jsonb,numeric),rp_pixel_private.offline_pagar(uuid,timestamptz),rp_pixel_private.offline_ver(uuid),rp_pixel_private.offline_command(uuid,text,jsonb,jsonb,jsonb) from public,anon,authenticated;
+  rp_pixel_private.offline_medida(jsonb,numeric),rp_pixel_private.offline_pagar(uuid,timestamptz),rp_pixel_private.offline_ver(uuid,text),rp_pixel_private.offline_command(uuid,text,jsonb,jsonb,jsonb) from public,anon,authenticated;
 
 do $migration$
 declare src text; v text[];
@@ -281,7 +291,7 @@ begin
         if golpe>0 and a.copia>0 and mob.i<20000 then st:=rp_pixel_private.offline_soma(st,'n',mob.kind,least(golpe,coalesce(mob.hp,mob.maxhp))::numeric/mob.maxhp); end if; -- farm-offline.sql$b$],
     [$a$    st:=st-'eco'; if vivo is not null then st:=st||jsonb_build_object('eco',vivo); end if;$a$,$b$    st:=st-'eco'; if vivo is not null then st:=st||jsonb_build_object('eco',vivo); end if;
     st:=rp_pixel_private.offline_ritmo(st,area,a.copia,passou,agora,payload->>'morto'='true'); -- farm-offline.sql$b$],
-    [$a$    if poeira>0 or acabou or payload->>'stellar'='true' then$a$,$b$    if payload->>'stellar'='true' then res:=res||jsonb_build_object('offline',rp_pixel_private.offline_ver(me)); end if; -- farm-offline.sql
+    [$a$    if poeira>0 or acabou or payload->>'stellar'='true' then$a$,$b$    if payload->>'stellar'='true' then res:=res||jsonb_build_object('offline',rp_pixel_private.offline_ver(me,ch)); end if; -- farm-offline.sql
     if poeira>0 or acabou or payload->>'stellar'='true' then$b$],
     [$a$  if op='sala' then
 $a$,$b$  if op='offline' then return rp_pixel_private.offline_command(me,ch,st,c,payload); end if; -- farm-offline.sql

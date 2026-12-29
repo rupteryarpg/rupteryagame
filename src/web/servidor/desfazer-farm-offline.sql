@@ -19,7 +19,7 @@ begin
         if golpe>0 and a.copia>0 and mob.i<20000 then st:=rp_pixel_private.offline_soma(st,'n',mob.kind,least(golpe,coalesce(mob.hp,mob.maxhp))::numeric/mob.maxhp); end if; -- farm-offline.sql$b$,$a$        golpe:=floor(greatest(1,round(dano))*mob.maxhp/total+random()::numeric);$a$],
       [$b$    st:=st-'eco'; if vivo is not null then st:=st||jsonb_build_object('eco',vivo); end if;
     st:=rp_pixel_private.offline_ritmo(st,area,a.copia,passou,agora,payload->>'morto'='true'); -- farm-offline.sql$b$,$a$    st:=st-'eco'; if vivo is not null then st:=st||jsonb_build_object('eco',vivo); end if;$a$],
-      [$b$    if payload->>'stellar'='true' then res:=res||jsonb_build_object('offline',rp_pixel_private.offline_ver(me)); end if; -- farm-offline.sql
+      [$b$    if payload->>'stellar'='true' then res:=res||jsonb_build_object('offline',rp_pixel_private.offline_ver(me,ch)); end if; -- farm-offline.sql
     if poeira>0 or acabou or payload->>'stellar'='true' then$b$,$a$    if poeira>0 or acabou or payload->>'stellar'='true' then$a$],
       [$b$  if op='offline' then return rp_pixel_private.offline_command(me,ch,st,c,payload); end if; -- farm-offline.sql
   if op='sala' then
@@ -39,6 +39,6 @@ $a$],
   end if;
 end $migration$;
 update rp_pixel_private.combate set estado=estado-'off' where estado ? 'off';
-drop function if exists rp_pixel_private.offline_command(uuid,text,jsonb,jsonb,jsonb),rp_pixel_private.offline_ver(uuid),rp_pixel_private.offline_pagar(uuid,timestamptz),rp_pixel_private.offline_medida(jsonb,numeric),
+drop function if exists rp_pixel_private.offline_command(uuid,text,jsonb,jsonb,jsonb),rp_pixel_private.offline_ver(uuid,text),rp_pixel_private.offline_pagar(uuid,timestamptz),rp_pixel_private.offline_medida(jsonb,numeric),
   rp_pixel_private.offline_soma(jsonb,text,text,numeric),rp_pixel_private.offline_ritmo(jsonb,int,int,numeric,numeric,boolean),rp_pixel_private.offline_estamina(uuid,timestamptz),rp_pixel_private.offline_sorte(numeric,numeric);
 delete from rp_pixel_private.cat_config where chave='offline';

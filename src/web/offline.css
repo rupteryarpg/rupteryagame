@@ -1,0 +1,54 @@
+/* Farm offline (offline.js): a janela da volta e a seção do Farm manager. Moldura, cabeçalho, letras e botões são os das outras janelas (.gd-win, oficina.css). */
+html body #rp-offline[open]{display:flex;flex-direction:column;width:min(560px,96vw);max-height:96dvh;overflow:hidden;padding:0}
+html body #rp-offline>:is(header,footer){flex:none}
+html body #rp-offline>header{display:flex;align-items:center;justify-content:space-between}
+html body #rp-offline .fo-corpo{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 14px 6px;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body #rp-offline .fo-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding-bottom:10px;border-bottom:2px solid #875b3f}
+html body #rp-offline .fo-quem{display:grid;gap:4px;min-width:0}
+html body #rp-offline:not(#rp-nada) .fo-quem strong{font:400 27px/1 var(--of-tipo)!important;color:var(--of-ouro);text-shadow:0 2px #07060a}
+html body #rp-offline:not(#rp-nada) .fo-quem span{font:400 22px/1 var(--of-tipo)!important;color:var(--of-papel)}
+html body #rp-offline:not(#rp-nada) .fo-quem small{font:400 18px/1 var(--of-tipo)!important;color:var(--of-nevoa)}
+html body #rp-offline .fo-fotos{display:flex;gap:8px}
+html body #rp-offline figure{margin:0;display:grid;justify-items:center;gap:2px}
+html body #rp-offline figure canvas{display:block;width:60px;height:60px;background:#0b0c13;box-shadow:0 0 0 2px #5b4231;image-rendering:pixelated}
+html body #rp-offline:not(#rp-nada) figcaption{font:400 19px/1 var(--of-tipo)!important;color:var(--of-papel)}
+html body #rp-offline:not(#rp-nada) .fo-nivel{margin:10px 0 0;padding:6px 10px 8px;text-align:center;font:400 23px/1 var(--of-tipo)!important;color:#fff6d6;text-shadow:0 2px #1d1f2a;border:2px solid transparent;border-image:var(--of-p-ouro) 4 fill/8px stretch;image-rendering:pixelated}
+html body #rp-offline .fo-numeros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+html body :is(#rp-offline,#rp-estilo) .fo-n{display:flex;align-items:center;justify-content:space-between;gap:8px;--c:var(--of-papel)}
+html body #rp-offline .fo-n{min-height:36px;box-sizing:border-box;padding:2px 10px 4px;background:#181724;box-shadow:inset 3px 0 var(--c)}
+html body #rp-offline .fo-xp{--c:var(--of-menta)}html body #rp-offline .fo-ouro{--c:var(--of-ouro)}
+html body #rp-offline:not(#rp-nada) .fo-n span{font:400 18px/1 var(--of-tipo)!important;color:var(--of-nevoa)}
+html body #rp-offline:not(#rp-nada) .fo-n b{font:400 22px/1 var(--of-tipo)!important;color:var(--c);text-shadow:0 2px #07060a}
+html body #rp-offline:not(#rp-nada) h4{margin:12px 0 6px;font:400 21px/1 var(--of-tipo)!important;color:var(--of-ouro)}
+html body #rp-offline .fo-pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:5px}
+html body #rp-offline button.fo-peca{--moldura:none;--letra:var(--rc);display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:7px;min-height:48px;padding:2px 8px 4px 3px;text-align:left;border:0!important;background:#181724!important;box-shadow:inset 3px 0 var(--rc);color:var(--rc)!important;font:400 18px/1 var(--of-tipo)!important}
+html body #rp-offline button.fo-peca:hover{background:#232135!important}
+html body #rp-offline .fo-peca .kt-icon{flex:none;margin:6px}
+html body #rp-offline .fo-peca span{min-width:0;overflow-wrap:anywhere}
+html body #rp-offline .fo-peca em{font-style:normal;color:var(--of-ouro)}
+html body #rp-offline:not(#rp-nada) .fo-notas{display:grid;gap:4px;margin:12px 0 0;padding:0 0 0 18px;font:400 18px/1.15 var(--of-tipo)!important;color:var(--of-nevoa)}
+html body :is(#rp-offline,#rp-estilo) .fo-est{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:baseline}
+html body #rp-offline .fo-est{margin:12px 0 6px;padding-top:9px;border-top:2px solid #3a3040}
+html body #rp-offline:not(#rp-nada) .fo-est :is(span,b){font:400 19px/1 var(--of-tipo)!important;color:var(--of-papel)}
+html body #rp-offline:not(#rp-nada) .fo-est small{grid-column:1/-1;font:400 17px/1.05 var(--of-tipo)!important;color:var(--of-nevoa)}
+html body :is(#rp-offline,#rp-estilo) .fo-trilho{grid-column:1/-1;height:10px;background:#0b0c13;box-shadow:0 0 0 2px #5b4231;margin:3px 2px}
+html body :is(#rp-offline,#rp-estilo) .fo-trilho i{display:block;height:100%;background:linear-gradient(#a7f0c4 0 3px,#4fb98a 3px 7px,#2f7d63 7px)}
+html body #rp-offline .fo-corpo[data-mais]+footer::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:18px;pointer-events:none;background:linear-gradient(#10121e00,#10121ee0)}
+html body #rp-offline>footer{position:relative;display:flex;justify-content:flex-end;padding:8px 14px 12px}
+html body #rp-offline:not(#rp-nada) .fo-ok{--moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;min-width:180px;min-height:44px;font-size:21px}
+/* No Farm manager (tecla Y) */
+html body #rp-estilo #rp-farm-offline{border-top:1px solid #3b3e54;margin-top:2px;padding-bottom:6px}
+html body #rp-estilo #rp-farm-offline[hidden]{display:none}
+html body #rp-estilo:not(#rp-nada) .fo-agora{margin:0;padding:4px 9px;color:#f2dfb4;line-height:1.05}
+html body #rp-estilo:not(#rp-nada) .fo-agora.fo-pronto{color:#92ead1}
+html body #rp-estilo .fo-dados{display:grid;gap:1px;padding:0 9px}
+html body #rp-estilo .fo-n span{color:#c9bd9f}html body #rp-estilo .fo-n b{color:#fff1c8}
+html body #rp-estilo .fo-curto b{color:#ff9d8f}
+html body #rp-estilo .fo-est{padding:4px 9px 0}html body #rp-estilo .fo-est small{grid-column:1/-1;color:#c9bd9f}
+@media(max-width:620px){
+ html body #rp-offline .fo-corpo{padding:9px 9px 4px}
+ html body #rp-offline .fo-fotos{gap:5px}html body #rp-offline figure canvas{width:48px;height:48px}
+ html body #rp-offline .fo-pecas{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body #rp-offline button.fo-peca{grid-template-columns:36px minmax(0,1fr) auto;gap:4px;font-size:16px!important;padding-right:5px}
+ html body #rp-offline .fo-n{padding:2px 7px 4px 9px}html body #rp-offline:not(#rp-nada) .fo-n b{font-size:20px!important}
+}

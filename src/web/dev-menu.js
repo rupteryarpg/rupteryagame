@@ -213,7 +213,7 @@ const DevMenu=(()=>{
   const B=win.body
   B.innerHTML='<form class="dv-row dv-meu-nivel" novalidate><span>Meu nível</span><button type="button" class="dv" data-passo="-10">−10</button><button type="button" class="dv" data-passo="-1">−1</button>'+
    '<input type="number" class="dv-nivel" min="1" max="200" step="1" inputmode="numeric" aria-label="Meu nível, de 1 a 200"><button type="button" class="dv" data-passo="1">+1</button><button type="button" class="dv" data-passo="10">+10</button><button type="submit" class="dv">Mudar</button></form>'+
-   '<div class="dv-say dv-diz" role="status" hidden></div><label><input type="checkbox" class="dv-vip"> Minha conta é VIP (30 dias, para testar)</label><button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
+   '<div class="dv-say dv-diz" role="status" hidden></div><label><input type="checkbox" class="dv-vip"> Minha conta é VIP (30 dias, para testar)</label><div class="dv-row"><span>Farm offline: voltar</span><button type="button" class="dv" data-fora="6">6 h depois</button><button type="button" class="dv" data-fora="12">12 h depois</button></div><button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
    '<div class="dv-dungeons"></div><div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
    '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
    '<h4>Monstros de teste</h4><p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
@@ -270,6 +270,14 @@ const DevMenu=(()=>{
     if(a.erro)diz(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':'Não foi possível mudar o VIP.',true)
     else{RPVip.receber(a.detalhe?.vip);diz(RPVip.ativo()?'VIP ligado nesta conta.':'VIP desligado.')}
    }catch{diz('Sem resposta do servidor.',true)}finally{c.disabled=false;c.checked=RPVip.ativo()}
+  }
+  // Farm offline sem esperar a noite: o servidor recua o relógio da própria conta e paga no próximo pedido (servidor/farm-offline.sql, acao 'dev').
+  for(const b of B.querySelectorAll('[data-fora]'))b.onclick=async()=>{
+   const diz=(t,ruim)=>{const n=B.querySelector('.dv-diz');n.hidden=false;n.textContent=t;n.classList.toggle('bad',!!ruim)}
+   if(!window.RPWorld?.live())return diz('Entre no mundo online para testar.',true)
+   b.disabled=true
+   try{const a=await RPWorld.doing('offline',{acao:'dev',horas:+b.dataset.fora});if(a.erro)diz(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':a.erro==='sem_caca'?'Cace pelo menos 30 segundos num mapa e tente de novo.':'Não foi possível agora.',true);else{diz('Pronto.');Armory.hide(win)}}
+   catch{diz('Sem resposta do servidor.',true)}finally{b.disabled=false}
   }
   B.querySelector('.dv-protect').onchange=e=>{protect=e.target.checked}
   B.querySelector('.dv-chefes').onchange=e=>{Salas.liberar(e.target.checked);refresh();say(e.target.checked?'Chefes liberados.':'Chefes no horário normal.')}
