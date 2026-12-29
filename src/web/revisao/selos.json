@@ -36,16 +36,15 @@
    }
   },
   "chefe-campeao": {
-   "impressao": "256b380b124d285d53a22db8",
+   "impressao": "d1b6edec1a2b81f0c3ae8e45",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-29",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
-    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
-    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
-    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem o dobro do herói. Solto são as pontas da capa e a chama.",
-    "unico": "passou com motivo: Talho: três cortes que trocam de lado enquanto ele avança. Juízo: três faixas em pé, que caem na ordem em que acenderam. Duelo: entrar no círculo e sair do meio. Nenhum outro chefe pede isso. O corpo não repete ninguém."
+    "telas": "passou com motivo: Faltam fotos da luta em 390x844 e 667x375. Vale porque câmera, barra e botões são os mesmos do Rei Gosma, visto nos quatro tamanhos, e o Campeão tem a mesma altura dele (97 contra 98 px).",
+    "origem": "passou com motivo: O pacote está guardado nos envios do projeto (uploads/hearth/8f905f54..., mesma soma do zip), mas não em rupterya/tres-chefes-novos/, onde o gerador diz: lá só há folha-dos-tres.png. Copiar o zip para lá ou corrigir a frase. Zip copiado para rupterya/tres-chefes-novos/ em 29/12/2026.",
+    "regua": "passou com motivo: É a arte do dono. Altura e solto já estavam fora no antigo (82 e 2,1). O contorno cai porque a chama e o fio da lâmina são luz, sem linha escura, e o resto é azul-marinho; em 4x a silhueta fica fechada. O andar tem 9 desenhos em 16 quadros; na tira do jogo o pé de apoio fica firme.",
+    "justo": "passou com motivo: Só uma vitória medida. O diff não mexe em vida, dano, casas nem tempo: a luta é a que já está no ar, e o Cavaleiro não morreu, faltou relógio no teste."
    }
   },
   "chefe-colosso": {
@@ -76,29 +75,26 @@
    }
   },
   "chefe-gosma": {
-   "impressao": "5f58214c0ae33a84fe978e04",
+   "impressao": "730c1e64c024ad4416c8b1f2",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-29",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
-    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
-    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
-    "regua": "passou com motivo: Altura e desenho são da arte do dono, posta em 1 para 1. Solto são os pingos em volta do corpo. Mexe pouco porque a respiração dele é calma, sem tremor.",
-    "unico": "passou com motivo: Nas Víboras é uma batida só; no Cuspe vêm mais dois globos dos lados e a saída é para cima ou para baixo. O Vendaval empurra para longe e bate só na ponta; a Enchente vem da beirada para o meio em três faixas, deixa poça e não empurra. O corpo não repete ninguém."
+    "origem": "passou com motivo: O pacote está guardado nos envios do projeto (uploads/hearth/8f905f54..., mesma soma do zip), mas não em rupterya/tres-chefes-novos/, onde o gerador diz: lá só há folha-dos-tres.png. Copiar o zip para lá ou corrigir a frase. Zip copiado para rupterya/tres-chefes-novos/ em 29/12/2026.",
+    "regua": "passou com motivo: É a arte do dono. Altura e solto já estavam fora no antigo (79 e 2,2) e subiram pouco. Mexe é a respiração dele, 4 desenhos, com a cabeça indo 10 px. O andar tem 8 desenhos, cada um por 2 quadros, e por isso a conta da emenda estoura; na tira do andar no jogo não há falha.",
+    "animacao": "passou com motivo: O dono mandou o parado sem piscada. O olho não faz outro movimento: só acompanha a cabeça, e fecha no dano e na queda."
    }
   },
   "chefe-leviata": {
-   "impressao": "8eabbed6023cbff5d705be4f",
+   "impressao": "b9daed8e5de3f33c4731caef",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-29",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
-    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
-    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
-    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem o dobro do herói e 104 px de largura. Solto são os espinhos e o fio da isca.",
-    "unico": "passou com motivo: Maré e Anéis enchem a sala somando as três batidas, por isso a conta sobe. Na Maré troca-se de metade, nos Anéis pula-se de anel em anel, no Abismo passa-se por trás de um redemoinho que anda e puxa; a Corrente puxa e bate só perto. O corpo de serpente não repete ninguém."
+    "telas": "passou com motivo: Faltam fotos da luta em 1280x720 e 844x390. Vale porque câmera, barra e botões são os mesmos do Rei Gosma, visto nos quatro tamanhos, e os dois tamanhos vistos aqui são os mais apertados.",
+    "origem": "passou com motivo: O pacote está guardado nos envios do projeto (uploads/hearth/8f905f54..., mesma soma do zip), mas não em rupterya/tres-chefes-novos/, onde o gerador diz: lá só há folha-dos-tres.png. Copiar o zip para lá ou corrigir a frase. Zip copiado para rupterya/tres-chefes-novos/ em 29/12/2026.",
+    "regua": "passou com motivo: É a arte do dono. Altura e solto já estavam fora no antigo (87 e 2,7) e chegaram mais perto. O contorno é azul-escuro em vez de preto, e o detalhe são as escamas. O andar tem 8 desenhos, cada um por 2 quadros, e por isso a conta da emenda estoura; na tira do andar no jogo não há falha.",
+    "justo": "passou com motivo: Só uma vitória medida. O diff não mexe em vida, dano, casas nem tempo: a luta é a que já está no ar, e o Cavaleiro estava ganhando quando o relógio do teste acabou."
    }
   },
   "chefe-maestro": {
