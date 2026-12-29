@@ -249,6 +249,15 @@ const QUEDA={
  q_fera(m){toca('qx-landing-dust',m.x,m.y+6,{delay:.4});toca('qx-stars',m.x,m.y-30,{delay:.55})}
 };
 // [/selo mao-10-ao-50]
+// [selo queda-tres-chefes]
+// A queda dos três com a arte nova do dono (29/12/2026), no tempo da folha dela: a gosma se espalha; a chama apaga e só depois a armadura desaba; o Leviatã afunda.
+CHEFES.q_campeao.usa.push('qx-soul');
+Object.assign(QUEDA,{
+ q_gosma(m,s){toca('qx-puddle',m.x,m.y+3,{delay:.4});toca('qx-slime-splat',m.x+s*15,m.y+6,{delay:.82,flip:s<0});toca('qx-acid-pool-bubble',m.x,m.y+2,{delay:.6,volta:1.8,some:.6,surge:.3,piso:true})},
+ q_campeao(m,s){toca('qx-soul',m.x+s*19,m.y-68,{delay:.65});toca('qx-metal-clang',m.x+s*35,m.y-4,{delay:1.3});toca('qx-landing-dust',m.x,m.y+6,{delay:1.3})},
+ q_leviata(m,s){toca('qx-water-dive-splash',m.x-s*18,m.y+8,{delay:.73});toca('qx-twirl',m.x,m.y+4,{delay:.95,volta:1.25,some:.4,surge:.3,piso:true});toca('qx-water-splash',m.x,m.y+10,{delay:1.2});toca('qx-ripple',m.x,m.y+8,{delay:1.4,piso:true})}
+});
+// [/selo queda-tres-chefes]
 // [selo desenhos-dungeons]
 // O que as cenas das três dungeons desenham com a arte do próprio dono: o sino caído do Sino Voraz e a âncora do Mordran (sprites-dungeons.js).
 const sinoDe=(c,x,y,flip)=>RPFull.draw(c,'cp_sino','death',2,x,y,1,flip);

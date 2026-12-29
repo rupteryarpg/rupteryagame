@@ -2145,7 +2145,10 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   const forja=gesto&&valid(gesto,t)&&window.RPArte?.dwarf;
   const rubra=forja&&gesto.forja==='q'&&v.k==='attack'?forja.rubra():null;
   if(!forja||!forja.gesto(c,o,gesto.forja,t-gesto.start)){
-   RPFull.draw(c,v.id,v.k,v.f,x,y-(o.dead?0:u.lift),z,v.flip,v.id==='dwarf'&&RPCoresCombate.folha(o,rubra?'rubra':v.k,t)||rubra);
+   // O Leviatã Pálido desce na água onde caiu (`afunda`, em sprites-quests.js): o que passa da linha do chão não aparece.
+   const F=o.dead&&u.afunda,desce=F?(q=>Math.round(q*q*(3-2*q)*F[2]))(clamp((age-F[0])/F[1],0,1)):0;
+   if(desce){c.beginPath();c.rect(x-200,y-300,400,302);c.clip()}
+   if(!F||desce<F[2])RPFull.draw(c,v.id,v.k,v.f,x,y+desce-(o.dead?0:u.lift),z,v.flip,v.id==='dwarf'&&RPCoresCombate.folha(o,rubra?'rubra':v.k,t)||rubra);
   }
   window.RPSom?.combat?.wing(o,v.k,v.f);
   c.restore()
