@@ -1,4 +1,4 @@
-# Prova do aplicativo do Android num celular de mentira (emulador): instala, abre, gira, tira a internet e aperta voltar. As fotos ficam no artefato.
+# Prova do aplicativo do Android num celular de mentira (emulador): instala, abre, gira, tira a internet e aperta voltar. As fotos ficam no artefato e, pequenas, no registro.
 # Só roda quando alguém pede (aba Actions) ou quando o aplicativo muda nesta branch. Não assina nada e não usa segredo.
 name: Aplicativo do Android
 on:
@@ -11,7 +11,9 @@ permissions:
 jobs:
   prova:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 25
+    env:
+      ANDROID_AVD_HOME: /home/runner/.android/avd
     strategy:
       fail-fast: false
       matrix:
@@ -24,9 +26,20 @@ jobs:
           S=$ANDROID_HOME/cmdline-tools/latest/bin; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
           yes | $S/sdkmanager --licenses >/dev/null || true
           $S/sdkmanager "$I" platform-tools emulator >/dev/null
-          echo no | $S/avdmanager create avd -n prova -k "$I" -d pixel_6 --force
+          mkdir -p $ANDROID_AVD_HOME; echo no | $S/avdmanager create avd -n prova -k "$I" -d pixel_6 --force
+          echo 'disk.dataPartition.size=3G' >> $ANDROID_AVD_HOME/prova.avd/config.ini; df -h / | tail -1; $ANDROID_HOME/emulator/emulator -list-avds
       - name: Prova
+        timeout-minutes: 14
         run: src/android/prova.sh ${{ matrix.api }}
+      - name: Fotos no registro
+        if: always()
+        run: |
+          tail -25 fotos/emulador.txt; pip install -q --break-system-packages pillow
+          python3 -c "import base64,glob,io;from PIL import Image
+          for f in sorted(glob.glob('fotos/*.png')):
+              try:
+                  i=Image.open(f).convert('RGB');i.thumbnail((900,900));b=io.BytesIO();i.save(b,'JPEG',quality=70);print('FOTO',f[6:-4],base64.b64encode(b.getvalue()).decode())
+              except Exception as e:print('ruim',f,e)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

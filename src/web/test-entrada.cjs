@@ -38,6 +38,7 @@ const server=http.createServer((q,r)=>{
   if(q==='/auth/v1/logout'){sequence.push('logout');return r.fulfill({status:204})}
   if(q.endsWith('rp_pixel_party'))return reply({members:[]})
   if(q.endsWith('rp_town_houses'))return reply({homes:[]})
+  if(q.endsWith('rp_chat'))return reply({})
   if(q.endsWith('rp_guilda')&&body.op==='status')return reply({guilda:null,convite:null})
   if(q.endsWith('rp_gvg')&&body.op==='status')return reply({aberta:false,partida:null})
   if(!q.endsWith('rp_jogo')){errors.push(q);return r.abort()}
