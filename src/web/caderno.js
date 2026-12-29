@@ -6,7 +6,7 @@
 const RPCaderno=window.RPCaderno=(()=>{
  const C=/* @json caderno.json */null,GRAU=['','Grau I','Grau II','Grau III','Dominado'];
  const ABAS=[['caca','Caçadas','atk'],['dungeon','Dungeons','capacity'],['ruptura','Rupturas','estrela'],['chefe','Chefes','elite'],['runas','Runas','']];
- let pags={},vale=false,d,aba='caca',mob=null,ultimo=null,relogio=0,livro=null;
+ let pags={},credito=0,vale=false,d,aba='caca',mob=null,ultimo=null,relogio=0,livro=null;
  const mt=()=>rupteryaRPG.monsterTypes,nome=id=>(MOB_TYPES[id]?.name||mt()[id]?.name||id).replace(/^★\s*/,''),nv=id=>mt()[id]?.level||MOB_TYPES[id]?.level||1;
  // ---------- contas ----------
  // O tipo, pela mesma regra do banco (caderno_tipos): quem paga muito mais XP que o monstro comum do nível é chefe; quem não nasce em caçada é de dungeon.
@@ -145,17 +145,17 @@ const RPCaderno=window.RPCaderno=(()=>{
  const aviso=el('div');aviso.id='cd-aviso';aviso.hidden=true;aviso.setAttribute('role','status');let fila=[],some=0;
  function proximo(){
   const x=fila.shift();if(!x){some=0;aviso.hidden=true;return}const [id,g]=x,t=el('span'),b=C.bonus[g-1];if(!aviso.isConnected)document.querySelector('.arena-panel')?.append(aviso);
-  const m=el('small','',g===1?'Página nova no caderno':GRAU[g]+(b?' · +'+b+'% de dano':''));m.append(RPRunas.pts(RPRunas.doGrau(id,g)));t.append(el('b','',nome(id)),m);
+  const m=el('small','',g===1?'Página nova no caderno':GRAU[g]+(b?' · +'+b+'% de dano':''));const v=RPRunas.doGrau(id,g);if(v)m.append(RPRunas.pts(v));t.append(el('b','',nome(id)),m);
   aviso.replaceChildren(foto(id),t,selo(g,'cd-selo'));aviso.classList.toggle('cd-dominada',g===4);aviso.hidden=false;aviso.classList.remove('entra');void aviso.offsetWidth;aviso.classList.add('entra');some=setTimeout(proximo,g===4?5200:3400)
  }
  function receber(c){
   if(!c)return;vale=true;
-  if(c.tudo){pags={...c.tudo};ultimo=null}
+  if(c.tudo){pags={...c.tudo};credito=pags._credito||0;delete pags._credito;ultimo=null}
   if(c.n){Object.assign(pags,c.n);for(const id in c.n)ultimo=id}
   for(const [id,g] of Object.entries(c.g||{})){
-   const v=RPRunas.doGrau(id,g);log('Caderno de Caça · '+nome(id)+' · '+GRAU[g]+(C.bonus[g-1]?' · +'+C.bonus[g-1]+'% de dano':'')+' · +'+v+(v===1?' ponto':' pontos'),'good');
+   const v=RPRunas.doGrau(id,g);log('Caderno de Caça · '+nome(id)+' · '+GRAU[g]+(C.bonus[g-1]?' · +'+C.bonus[g-1]+'% de dano':'')+(v?' · +'+v+(v===1?' ponto':' pontos'):''),'good');
    if(!abaDe(id))continue;fila=fila.filter(x=>x[0]!==id);fila.push([id,g]);if(!some)proximo()}
   if(d?.open&&(c.tudo||c.n)){const y=d.querySelector('.cd-pagina').scrollTop;desenha();d.querySelector('.cd-pagina').scrollTop=y}
  }
- return {G:C,abrir,receber,bonus,grau,abates,tipo,nome,foto,nivel:nv,paginas:()=>pags,temPagina:id=>!!abaDe(id),degraus,secoes,todos,faixa,cenario:id=>!!CADERNO_CENAS.lugares[lugarDoMob(id)],aberto:()=>!!d?.open,vale:()=>vale}
+ return {G:C,abrir,receber,bonus,grau,abates,tipo,nome,foto,nivel:nv,paginas:()=>pags,credito:()=>credito,temPagina:id=>!!abaDe(id),degraus,secoes,todos,faixa,cenario:id=>!!CADERNO_CENAS.lugares[lugarDoMob(id)],aberto:()=>!!d?.open,vale:()=>vale}
 })();
