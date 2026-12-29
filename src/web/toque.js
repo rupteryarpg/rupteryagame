@@ -6,7 +6,7 @@
 //  - o clique do navegador não vem depois (preventDefault), e o segundo toque apressado no mesmo lugar não aperta o que estava embaixo da janela.
 // O mouse não passa por aqui.
 const RPToque=(()=>{
- const FECHA='.rw-x,.of-x,[data-fechar],#vt-close,#ol-close,#mk-x,#sl-close,#closeMap,#rp-hunt-close,#rp-estilo>header button,#rp-online-close,#kt-enc-x,#ra-x,#rp-poses header [data-back]',ABRE='#rp-inv-toggle,.rp-avatar',CABECALHO='header,#rp-hunt-head,.world-head';
+ const FECHA='.rw-x,.of-x,[data-fechar],#vt-close,#ol-close,#mk-x,#sl-close,#closeMap,#rp-hunt-close,#rp-estilo>header button,#rp-online-close,#kt-enc-x,#ra-x,#rp-poses header [data-back]',ABRE='#rp-inv-toggle,.rp-avatar,#rp-chat-btn,.ct-aba,.ct-mudos,.ct-envia,.ct-quem button,.ct-mudo button',CABECALHO='header,#rp-hunt-head,.world-head';
  const VIZINHO=12,FOLGA=24,APRESSADO=350,dedos=new Map();let ultimo=null,comDedo=false;
  const dentro=(b,t,m)=>{const r=b.getBoundingClientRect();return r.width>0&&t.clientX>=r.left-m&&t.clientX<=r.right+m&&t.clientY>=r.top-m&&t.clientY<=r.bottom+m};
  // O botão deste toque: ele mesmo ou, no título e fora de outro botão, o × que está logo ao lado.

@@ -54,7 +54,8 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,52 MB com a defesa física ou mágica, a Pedra da Guarda e os presets (cerca de 25 KB com os textos nas cinco línguas); as notas `leia` dos .json deixaram de ir para a página.
 // 2,53 MB com a passagem ao pisar nas setas (2 KB; a versão de antes já estava a 1 KB do limite) e folga para os consertos do celular que saem junto.
 // 2,53 MB também com o × das janelas no celular (toque.js, cerca de 3 KB).
-assert(start < 2.53e6, 'O código inicial passou de 2,53 MB: '+start)
+// 2,55 MB com o chat (chat.js, chat.css e os textos nas cinco línguas: cerca de 20 KB).
+assert(start < 2.56e6, 'O código inicial passou de 2,56 MB: '+start)
 // WebP com menos de 30 bytes não abre no Safari/WebKit: uma imagem vazia dessas deixava a praça inteira sem cenário.
 for (const f of fs.readdirSync('.').filter(f => f.endsWith('.js'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]{4,60})(?![A-Za-z0-9+/=])/g))
   assert(Buffer.from(m[1], 'base64').length >= 30, f + ': WebP de menos de 30 bytes; use PNG')

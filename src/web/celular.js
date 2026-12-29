@@ -8,8 +8,8 @@
 'use strict';
 const body=document.body,by=id=>document.getElementById(id);
 const css=document.createElement('style');css.textContent=`
-body.rp-moba.rp-touch:not(.rp-menu-aberto) .topright>*:not(#rp-menu-btn):not(#rp-online-btn){display:none!important}
-body.rp-moba:not(.rp-touch) #rp-menu-btn{display:none!important}
+body.rp-moba.rp-touch:not(.rp-menu-aberto) .topright>*:not(#rp-menu-btn):not(#rp-online-btn):not(#rp-chat-btn){display:none!important}
+body.rp-moba:not(.rp-touch) :is(#rp-menu-btn,#rp-chat-btn),body.rp-moba.rp-touch.rp-menu-aberto .topright>#rp-chat-btn{display:none!important}
 #rp-menu-btn{font:700 15px system-ui;min-width:44px;min-height:32px}
 body.rp-moba.rp-touch.rp-menu-aberto .topright{position:fixed!important;z-index:95;top:max(42px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));left:auto;
  display:grid!important;grid-template-columns:repeat(3,minmax(92px,1fr));gap:6px;padding:10px;max-height:calc(100dvh - 54px);overflow:auto;

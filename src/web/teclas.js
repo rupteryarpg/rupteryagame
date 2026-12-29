@@ -64,6 +64,7 @@ function trata(e){
   const k=norm(e);if(!k)return;
   const f=escutando;escutando=null;f(k);return;
  }
+ if(window.RPChat?.tecla(e))return; // escrevendo no chat (chat.js): a tecla não chega ao jogo
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.target?.closest?.('input,textarea,select,[contenteditable]'))return;
  const k=norm(e);if(!k)return;

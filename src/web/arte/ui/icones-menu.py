@@ -55,7 +55,9 @@ def livro(b):
 def caderno(b): # caderno de couro fechado com a caveira na capa e os fechos
  b.chapa(3.4,1.8,11,13,'osso',alt=2.4,c=.6);b.chapa(2,1,11.4,12.6,'madeira',alt=4.6,c=1.4);b.chapa(1.4,1,2.6,12.6,'carmim',alt=6,c=1);[b.traco([(12.2,y),(14.6,y)],.8,.8,'ouro',base=5,k=1) for y in(4.2,10.4)]
  b.disco(8,6.4,3.3,'osso',base=5,k=.7,ry=3);b.chapa(6.4,8.4,4,2.8,'osso',alt=7,c=1);[b.disco(8+s*1.4,6.8,1.05,'rubi',base=9,k=.3,brilho=.1) for s in(-1,1)]
-for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro),('caderno',caderno)): ic(n,f)
+def balao(b): # balão de fala com duas linhas de escrita
+ b.poligono([(1,3.2),(3,1.4),(12,1.4),(14,3.2),(14,9),(12,10.8),(7.8,10.8),(3.8,14.8),(4.4,10.8),(3,10.8),(1,9)],'osso',alt=3,c=1.4,base=1);[b.traco(p,.75,.75,'carmim',base=5,k=.4) for p in([(4,4.6),(11,4.6)],[(4,7.6),(8.6,7.6)])]
+for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro),('caderno',caderno),('chat',balao)): ic(n,f)
 NOMES=[n for n,_ in I]
 if __name__=='__main__': # icones-quests.py usa os desenhos daqui sem gravar nada
  S=Image.new('RGBA',(N*len(I),N))

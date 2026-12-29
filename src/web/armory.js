@@ -250,7 +250,7 @@ function remember(){layout.zoom=scale;storeLocal(profile,layout)}
 const shown=w=>w&&!w.node.hidden;
 const rbox=w=>w.node.getBoundingClientRect();
 function front(w){
- if(!w||!shown(w))return;
+ if(!w||!shown(w)||w.fundo)return; // fundo: fica embaixo das outras janelas (chat)
  if(topZ>=650){let z=31;for(const v of Array.from(windows.values()).sort((a,b)=>a.z-b.z)){v.z=++z;v.node.style.setProperty('z-index',v.z,'important')}topZ=z}
  w.z=++topZ;w.node.style.setProperty('z-index',w.z,'important')
 }
@@ -298,6 +298,7 @@ function flow(){
  let previous=null,leftDock=edge,remaining=bags.length;
  for(const w of windows.values()){
   if(!shown(w))continue;
+  if(w.soPC&&!pc){for(const k of ['zoom','position','right','bottom','left','top','width','height','max-width','max-height'])w.node.style.removeProperty(k);continue} // no celular quem manda é a folha de estilo
   const a=layout[w.id]||{},z=Math.min(scale,(innerWidth-8)/w.minW);
   let width=a.width||w.width,height=a.height||w.height;
   const W=width*z,H=height*z;
@@ -330,6 +331,11 @@ function flow(){
     if(pc){const base=doca&&x+Math.max(W,222*z)>doca.left?doca.top+8:innerHeight-margem,g=caixa('#rp-grupo'),alto=g?Math.max(150,Math.min(330,(base-g.bottom-3)/z)):330;w.node.style.setProperty('--bl-alto',alto+'px');y=Math.max(y,base-Math.max(alto,height)*z)}
     else for(const s of ['.rp-player','#zoneTag','#rp-grupo']){const r=caixa(s);if(r&&r.left<x+W)y=Math.max(y,r.bottom+4)}
    }
+  }else if(w.id==='chat'){
+   // Em cima do painel de ações e do botão PvP; minimizado, desce junto.
+   const c=document.querySelector('.coins')?.getBoundingClientRect(),d=document.querySelector('.rp-hud-acoes')?.getBoundingClientRect();
+   let base=(c?.height?c.top:innerHeight-104)-50;x=edge+6-W;if(d?.height&&x<d.right)base=Math.min(base,d.top+4); // sem tampar a asa do globo de mana
+   y=Math.max(150,base-(w.folded?w.foldH:height)*z)
   }else if(w.id==='battle'){
    x=edge-W;y=top+(pc?(innerHeight<=620?154:194):innerHeight<525?92:65);
    // Celular e tablet: embaixo, e a lista abre para cima. No alto ele cobria os botões Farm e Analisador. Em pé fica sobre o analógico; deitado, ao lado das habilidades.
@@ -494,6 +500,8 @@ function hudControls(){
  }
  if(meter)widget('meter','Resumo da hunt',{external:true,node:meter,head:meter.querySelector('header'),width:innerWidth<650?142:166,height:innerHeight<520?88:124,minW:132,minH:75,foldH:37});
  if(hunt)widget('analysis','Analisador',{external:true,node:hunt,head:document.getElementById('rp-hunt-head'),width:228,height:Math.round(Math.max(288,Math.min(500,innerHeight-230))),minW:174,minH:78,foldH:38,close:()=>document.getElementById('rp-hunt-close').click()});
+ const chat=document.getElementById('rp-chat');
+ if(chat)widget('chat','Chat',{external:true,node:chat,head:chat.querySelector('header'),width:312,height:186,minW:220,minH:120,foldH:44,fundo:true,soPC:true});
  applyBars();
  let frameId;
  const resize=()=>{cancelAnimationFrame(frameId);frameId=requestAnimationFrame(()=>{loadLayout();applyBars();flow();if(edited)editBars(true)})};

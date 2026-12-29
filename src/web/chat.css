@@ -1,0 +1,80 @@
+/* Chat (chat.js): ferro e couro da HUD, letra do jogo. No computador quem dá lugar e tamanho é armory.js (widget); no celular, as regras do fim. */
+html body #rp-chat{position:fixed;z-index:8;display:flex;flex-direction:column;gap:2px;box-sizing:border-box;border:10px solid transparent;border-image:url(arte/entrada/ferro-fina.webp) 10/20px round;background:var(--of-chapa) padding-box;background-color:#13141e;color:var(--if-letra);font:400 17px/1.12 Jersey,system-ui,sans-serif;letter-spacing:.2px;image-rendering:pixelated;transition:opacity .3s}
+html body #rp-chat[hidden]{display:none}
+/* Escrevendo, fica por cima do inventário e das outras janelas. */
+html body:not(.rp-touch) #rp-chat.ct-escreve{z-index:330}
+/* Parado há alguns segundos: deixa ver o mapa. Mouse em cima, escrita ou fala nova: volta inteiro. */
+html body #rp-chat.ct-calmo{opacity:.62}
+html body #rp-chat :is(b,span,small,p,button,input){font-family:Jersey,system-ui,sans-serif;letter-spacing:.2px}
+html body #rp-chat button:not(.rw-grip){flex:none;min-height:26px;height:26px;margin:0;padding:1px 9px 4px;border:2px solid transparent;border-image:var(--mp,var(--of-p-ferro)) 4 fill/8px stretch;border-radius:0;background:none;box-shadow:none;color:#f2dfb4;font-size:17px;line-height:1;text-shadow:var(--if-sombra);image-rendering:pixelated;cursor:pointer}
+html body #rp-chat button:not(.rw-grip):hover{filter:brightness(1.2)}
+html body #rp-chat button:focus-visible{outline:2px solid #ffe9a8;outline-offset:-2px}
+html body #rp-chat button:disabled{--mp:var(--of-p-apagado);color:#8f8d99;filter:none;cursor:default}
+html body #rp-chat>header{flex:none;display:flex;align-items:center;gap:4px;min-height:26px}
+html body #rp-chat .ct-abas{flex:1 1 auto;min-width:0;display:flex;gap:3px}
+html body #rp-chat .ct-aba{display:flex;align-items:center;gap:5px;min-width:0}
+html body #rp-chat .ct-aba[aria-selected=true]{--mp:var(--of-p-ativa);color:#fff0bc}
+html body #rp-chat .ct-aba b{font-weight:400;font-size:15px;color:#13141e;background:#ffd98a;padding:0 4px;line-height:14px;text-shadow:none}
+html body #rp-chat .ct-aba b:empty{display:none}
+html body #rp-chat .ct-aba:last-child b{background:#9fd2ff}
+html body #rp-chat .ct-mudos{padding:1px 6px 4px;color:#c9bd9f;font-size:16px}
+html body #rp-chat .ct-mudos[aria-pressed=true]{--mp:var(--of-p-ativa)}
+html body #rp-chat .ct-mudos[hidden]{display:none}
+html body #rp-chat .ct-x{--mp:var(--of-p-rubro);display:none;width:40px;padding:0 0 3px;font-size:22px}
+html body #rp-chat .rw-min{width:28px;padding:0 0 3px}
+html body #rp-chat .ct-lista{flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:2px 4px;background:#0b0a10b8;box-shadow:inset 1px 1px #050408,inset -1px -1px #2b2733;scrollbar-width:thin;scrollbar-color:#96601f #0d0b12;-webkit-user-select:text;user-select:text;outline:0}
+html body #rp-chat .ct-lista p{margin:0;padding:1px 0;overflow-wrap:anywhere;color:#efe6d2;text-shadow:0 1px #06050a;font-size:17px;line-height:1.12}
+html body #rp-chat .ct-lista p b{font-weight:400;color:var(--if-ouro)}
+html body #rp-chat .ct-lista p.ct-toca{cursor:pointer}
+html body #rp-chat .ct-lista p.ct-toca:hover{background:#ffffff12}
+html body #rp-chat .ct-lista p.ct-party b{color:#9fd2ff}
+html body #rp-chat .ct-lista p.ct-minha b{color:#a9e6b4}
+html body #rp-chat .ct-lista p.ct-vazio{color:#b9b2a0}
+html body #rp-chat .ct-lista p.ct-mudo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}
+html body #rp-chat .ct-quem{flex:none;display:flex;align-items:center;gap:6px;padding:2px 4px;background:#1b1a26;font-size:16px}
+html body #rp-chat .ct-quem[hidden]{display:none}
+html body #rp-chat .ct-quem b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:var(--if-ouro)}
+html body #rp-chat .ct-quem span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9bd9f}
+html body #rp-chat .ct-quem button:last-child{width:28px;padding:0 0 3px}
+html body.rp-touch #rp-chat .ct-quem button:last-child{width:40px}
+html body #rp-chat .ct-quem .ct-cala{--mp:var(--of-p-rubro);color:#ffe9d8}
+html body #rp-chat .ct-aviso{flex:none;font-size:16px;line-height:1.1;color:#ffb27a;padding:0 4px}
+html body #rp-chat .ct-aviso:empty{display:none}
+html body #rp-chat .ct-form{flex:none;display:flex;gap:4px;margin:0}
+html body #rp-chat .ct-form input{flex:1 1 0;min-width:0;height:28px;box-sizing:border-box;margin:0;padding:3px 7px 5px;border:2px solid #07060a;outline:1px solid #6b4d28;outline-offset:0;border-radius:0;background:#0d0b12;box-shadow:inset 2px 2px #050408;color:#fff1c8;font-size:17px;line-height:1;-webkit-user-select:text;user-select:text}
+html body #rp-chat .ct-form input:focus{outline-color:#e9b851}
+html body #rp-chat .ct-form input::placeholder{color:#8f8877;opacity:1}
+html body #rp-chat .ct-envia{--mp:var(--of-p-ouro);height:28px;color:#fff6d6}
+html body #rp-chat .rw-grip{z-index:2}
+/* Minimizado: sobra a barra com as abas e a conta de mensagens novas. */
+html body #rp-chat.rw-folded{overflow:hidden}
+html body #rp-chat.rw-folded>:not(header){display:none}
+/* Fala da party com a janela fechada. */
+#rp-chat-recados{position:fixed;z-index:61;display:grid;gap:3px;justify-items:end;pointer-events:none}
+#rp-chat-recados p{margin:0;max-width:min(420px,88vw);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0 solid transparent;border-width:0 12px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;padding:5px 12px 8px;font:400 18px/1.1 Jersey,system-ui,sans-serif;color:var(--if-letra);text-shadow:var(--if-sombra);image-rendering:pixelated}
+#rp-chat-recados b{font-weight:400;color:#9fd2ff}
+body.rp-touch #rp-chat-recados{left:8px;right:8px;bottom:222px;justify-items:start}
+
+/* ───────── Celular ───────── */
+html body .shell>header.top .topright #rp-chat-btn{overflow:visible}
+#rp-chat-btn .ct-selo{position:absolute;right:-1px;top:-1px;z-index:1;min-width:16px;box-sizing:border-box;padding:0 3px 1px;background:#ffd98a;color:#13141e;font:400 15px/14px Jersey,monospace;text-align:center;text-shadow:none}
+#rp-chat-btn .ct-selo.ct-da-party{background:#9fd2ff}
+#rp-chat-btn .ct-selo:empty{display:none}
+html body.rp-touch #rp-chat{z-index:62;top:var(--ct-cima,45px);left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right));height:min(232px,var(--ct-livre,232px));border-width:8px;border-image-width:16px;opacity:1;gap:4px}
+html body.rp-touch #rp-chat :is(.rw-min,.rw-grip){display:none!important}
+html body.rp-touch #rp-chat .ct-x{display:block}
+html body.rp-touch #rp-chat button:not(.rw-grip){height:36px;min-height:36px;padding:3px 13px 6px;font-size:19px}
+html body.rp-touch #rp-chat .ct-x{padding:0 0 3px;font-size:24px}
+html body.rp-touch #rp-chat .ct-mudos{padding:3px 8px 6px;font-size:17px}
+html body.rp-touch #rp-chat .ct-form input{height:38px;font-size:19px}
+html body.rp-touch #rp-chat .ct-envia{height:38px}
+html body.rp-touch #rp-chat .ct-lista p{font-size:18px;padding:2px 0}
+/* Aparelho deitado com o teclado aberto: quem se tocou fica no lugar das abas, para sobrar conversa. */
+html body.rp-touch #rp-chat.ct-baixo:has(.ct-quem:not([hidden]))>header{display:none}
+@media(orientation:landscape){
+ /* Deitado: no meio, entre os globos e o painel de ações. Escrevendo, a largura toda, baixinho, em cima do teclado. */
+ body.rp-touch #rp-chat-recados{left:288px;right:192px;top:46px;bottom:auto;justify-items:center}
+ body.rp-touch.rp-com-chefe #rp-chat-recados{top:100px}
+ html body.rp-touch #rp-chat{left:max(184px,calc(env(safe-area-inset-left) + 184px));right:max(188px,calc(env(safe-area-inset-right) + 188px));height:min(168px,var(--ct-livre,168px))}
+ html body.rp-touch #rp-chat.ct-escreve{left:max(5px,env(safe-area-inset-left));right:max(5px,env(safe-area-inset-right));height:min(220px,var(--ct-livre,168px))}
+}

@@ -338,14 +338,14 @@ async function tick(){
    return
   }
   cheio=performance.now();
-  const entry=arrival,packet=state(),vezParty=levaParty(packet);
+  const entry=arrival,packet=state(),vezParty=levaParty(packet);RPChat.leva(packet);
   // O servidor só aceita a passagem de quem viu a até 160 px dela: com a rede lenta, vai antes o lugar onde o herói pisou.
   const antes=entry?.de&&self&&(entry.idas||0)<4&&Math.hypot(self.x-entry.de.x,self.y-entry.de.y)>60;
   if(antes){entry.idas=(entry.idas||0)+1;Object.assign(packet,{x:entry.de.x,y:entry.de.y,moving:true})}
   else if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false,...(entry.modo?{modo:entry.modo}:{})});
   const saiu=performance.now(),r=await sincroniza(packet);mediu(performance.now()-saiu);
   if(stamp!==serial||!online)return;
-  inFlight=null;recusado=0;connection(true);RPLuta.entregue();trazParty(vezParty,r);
+  inFlight=null;recusado=0;connection(true);RPLuta.entregue();trazParty(vezParty,r);RPChat.traz(r);
   // O servidor recebeu o golpe: sai da fila logo depois (proximoGesto).
   if(packet.gesture?.id){const g=gestos.find(x=>x.id===packet.gesture.id);if(g&&!g.ok)g.ok=Date.now()}
   if(entry!==arrival){progress(r);return}
@@ -655,6 +655,7 @@ function monstroDoGolpe(o,alvo){
  const u=-(alvo-700000);return monsters.find(x=>!x.devDono&&x.cfg?.dev&&x.index===u)||monsters.find(x=>x.devU===u&&x.devDono!==o.id)||null
 }
 // @include ao-vivo.js
+// @include chat.js
 function myTarget(){try{return target&&!target.dead&&!target.cfg?.room&&Number.isInteger(target.index)?target.index:null}catch{return null}}
 // De quanto em quanto tempo pergunta pela party: com monstro de teste na tela, meio segundo; todos por perto e no canal ao vivo, 1,5 s.
 const ritmoParty=()=>{const l=partyState?.party_id&&partyState.members;return !l?2500:window.RPDev?.lista?.()?.length||l.some(m=>m.dev?.length)?0:noCanal()&&l.every(m=>m.id===self?.id||peers.has(m.id))?1450:950};
@@ -781,8 +782,8 @@ async function room(op,data={}){
  if(op!=='fight')return rpc('sala',{...data,op});
  noteF();
  data.usos??=usos.splice(0,40);
- const stamp=serial,packet={...data,op,rev,usos:aged(data.usos)},vezParty=levaParty(packet),r=await rpc('sala',packet);
- if(stamp===serial&&online){trazParty(vezParty,r);progress(r);if(r.quests)window.RPQuests?.servidor(r.quests)}
+ const stamp=serial,packet={...data,op,rev,usos:aged(data.usos)},vezParty=levaParty(packet),r=await rpc('sala',(RPChat.leva(packet),packet));
+ if(stamp===serial&&online){trazParty(vezParty,r);RPChat.traz(r);progress(r);if(r.quests)window.RPQuests?.servidor(r.quests)}
  return r
 }
 function worldState(r){

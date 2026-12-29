@@ -99,6 +99,8 @@ function monta(){
  const l=el('label','rp-if-check'),c=el('input');c.type='checkbox';c.checked=cfg.bl;
  c.onchange=()=>{cfg.bl=c.checked;salva();battle()};l.append(c,el('span','','Mostrar o Battle Log dentro do Analisador'));
  s1.append(l,el('small','','Puxe o canto dourado do Analisador para baixo para ver tudo.'));
+ const sc=el('section','rp-if'),lc=el('label','rp-if-check'),cc=el('input');cc.type='checkbox';cc.id='rp-if-chat';cc.checked=window.RPChat?.ligado()!==false;cc.onchange=()=>window.RPChat?.ligar(cc.checked);
+ lc.append(cc,el('span','','Mostrar o chat'));sc.append(el('h5','','Chat'),lc,el('small','','Enter abre a escrita e envia; Esc volta para o jogo.'));
  const s2=el('section','rp-if');s2.append(el('h5','','Botões do painel de ações'));listaBotoes=el('div','rp-if-botoes');s2.append(listaBotoes);
  const s3=el('section','rp-if');s3.append(el('h5','','Teclas de atalho'));lista=el('div','rp-if-teclas');
  avisoEl=el('small','rp-if-aviso');avisoEl.setAttribute('role','status');
@@ -119,7 +121,7 @@ function monta(){
  modo.onchange=()=>definirMovimento(modo.value);
  anim.append(rotuloAnim,modo);
  const s00=el('section','rp-if');s00.append(el('h5','','Idioma'),RPIdioma.seletor());
- corpo.append(s00,s0,anim,s1,s2,s3);
+ corpo.append(s00,s0,anim,s1,sc,s2,s3);
  for(const alvo of [$('kt-load'),$('kt-catalog')?.querySelector('.rw-min')]){
   if(!alvo)continue;
   const atalho=el('button','rp-efeitos','Efeitos');atalho.type='button';
