@@ -1,17 +1,17 @@
 -- Runas do Caderno de Caça (27/12/2026, pedido do dono: "no bestiario o cara vai fazendo e vai ganhando pontos com esse pontos ele compra runa que da dano
 -- sagrado sei lá coisas do tipo, vão ter diversos tipos de runas ele ver o que é melhor ele comprar e usar").
 -- Pontos: cada grau aberto no Caderno vale pontos. Não ficam guardados: são contados das páginas (caderno_pontos), então quem já caçou já tem os dele, e o
--- que se gastou é o preço das runas que o herói tem. Runas: na conta do herói, em "runas": {"tem": {"fogo": 2}, "usa": ["fogo"]}; reset e exclusão levam
+-- que se gastou é o que ele pagou pelas runas que tem. Runas: na conta do herói, em "runas": {"tem": {"fogo": 2}, "usa": ["fogo"], "pago": {"fogo": 600}}; reset e exclusão levam
 -- junto, e a cópia diária guarda com o resto. Quantas dá para usar depende dos pontos já ganhos (vagas).
 -- Números em cat_config 'runas', a mesma cópia de runas.json (servidor/teste/runas.cjs confere):
---   pontos por grau e peso por tipo e nível do monstro · custo de cada nível de runa · volta: segundos entre dois golpes da mesma runa
+--   pontos por grau e peso por tipo e nível do monstro · custo de cada nível de runa (100, 500 e 1000 desde 29/12/2026, pedido do dono; era 20, 100 e 400) · volta: segundos entre dois golpes da mesma runa
 --   ataque: v% do ataque como dano do elemento, num golpe a cada volta; passa pela defesa mágica (no impacto, pela física) e pela fraqueza do monstro
 --   defesa (guarda, vento, vida): o jogo aplica, como nas passivas dos conjuntos · caça (mana, mira, ouro, saber): entram na ficha
 -- Vale contra monstro, Eco e chefe; nunca entre jogadores. Só o servidor decide quando a runa bate: a resposta traz "runas": [[monstro, runa, dano, geração]].
 -- Entra depois de caderno.sql. Rodar de novo não muda nada; se um trecho não bater, nada é aplicado. Nenhuma conta ou item é alterado.
 -- Rode de novo se um script recriar jogo_command ou fazer_ficha. Volta: desfazer-runas.sql, antes de desfazer-caderno.sql.
 begin;
-insert into rp_pixel_private.cat_config(chave,valor) values('runas','{"versao":1,"pontos":[1,5,15,30],"peso":{"chefe":3,"dungeon":2,"comum":[[1,1],[30,2],[100,3]]},"vagas":[0,150,600],"custo":[20,100,400],"volta":10,"runas":{"fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},"gelo":{"fam":"ataque","el":"ice","v":[30,45,60]},"sagrada":{"fam":"ataque","el":"holy","v":[30,45,60]},"sombra":{"fam":"ataque","el":"dark","v":[30,45,60]},"veneno":{"fam":"ataque","el":"poison","v":[30,45,60]},"terra":{"fam":"ataque","el":"nature","v":[30,45,60]},"impacto":{"fam":"ataque","el":"blunt","v":[30,45,60]},"guarda":{"fam":"defesa","ef":"guarda","v":[2,3,4]},"vento":{"fam":"defesa","ef":"esquiva","v":[2,3,4]},"vida":{"fam":"defesa","ef":"abate","v":[1,1.5,2]},"mana":{"fam":"caca","ef":"mana","v":[1,2,3]},"mira":{"fam":"caca","ef":"crit","v":[1,2,3]},"ouro":{"fam":"caca","ef":"ouro","v":[2,3,5]},"saber":{"fam":"caca","ef":"xp","v":[2,3,5]}}}')
+insert into rp_pixel_private.cat_config(chave,valor) values('runas','{"versao":1,"pontos":[1,5,15,30],"peso":{"chefe":3,"dungeon":2,"comum":[[1,1],[30,2],[100,3]]},"vagas":[0,150,600],"custo":[100,500,1000],"antes":[20,100,400],"volta":10,"runas":{"fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},"gelo":{"fam":"ataque","el":"ice","v":[30,45,60]},"sagrada":{"fam":"ataque","el":"holy","v":[30,45,60]},"sombra":{"fam":"ataque","el":"dark","v":[30,45,60]},"veneno":{"fam":"ataque","el":"poison","v":[30,45,60]},"terra":{"fam":"ataque","el":"nature","v":[30,45,60]},"impacto":{"fam":"ataque","el":"blunt","v":[30,45,60]},"guarda":{"fam":"defesa","ef":"guarda","v":[2,3,4]},"vento":{"fam":"defesa","ef":"esquiva","v":[2,3,4]},"vida":{"fam":"defesa","ef":"abate","v":[1,1.5,2]},"mana":{"fam":"caca","ef":"mana","v":[1,2,3]},"mira":{"fam":"caca","ef":"crit","v":[1,2,3]},"ouro":{"fam":"caca","ef":"ouro","v":[2,3,5]},"saber":{"fam":"caca","ef":"xp","v":[2,3,5]}}}')
   on conflict(chave) do update set valor=excluded.valor;
 
 -- Pontos que o herói já ganhou, pelas páginas que abriu.
@@ -22,9 +22,10 @@ create or replace function rp_pixel_private.caderno_pontos(me uuid,ch text) retu
   from rp_pixel_private.caderno c join rp_pixel_private.caderno_tipos() t on t.id=c.criatura join rp_pixel_private.cat_criaturas m on m.id=c.criatura
     join rp_pixel_private.cat_config g on g.chave='runas' join rp_pixel_private.cat_config d on d.chave='caderno' where c.user_id=me and c.heroi=ch
 $f$;
--- O que as runas já custaram.
+-- O que as runas já custaram: o que a conta pagou ("pago"). Quem comprou antes de 29/12/2026 não tem isso anotado, e vale a tabela daquela época ("antes"):
+-- mudar o preço não deixa ninguém devendo.
 create or replace function rp_pixel_private.runa_gasto(r jsonb,g jsonb) returns int language sql immutable set search_path to '' as $f$
-  select coalesce(sum((select sum(x.v::int) from jsonb_array_elements_text(g->'custo') with ordinality x(v,o) where x.o<=e.value::int)),0)::int
+  select coalesce(sum(coalesce((r->'pago'->>e.key)::int,(select sum(x.v::int) from jsonb_array_elements_text(g->'antes') with ordinality x(v,o) where x.o<=e.value::int))),0)::int
   from jsonb_each_text(case when jsonb_typeof(r->'tem')='object' then r->'tem' else '{}' end) e where g->'runas' ? e.key
 $f$;
 -- {acao: comprar | usar | tirar, runa, custo (o preço que a tela mostrou), sai (a runa que cede o lugar)}. Comprar a primeira vez já põe em uso, se houver vaga.
@@ -41,7 +42,8 @@ begin
       preco:=(g->'custo'->>nv)::int;
       if preco is null or payload->>'custo' is distinct from preco::text then erro:='mudou'; return; end if;
       if pontos-rp_pixel_private.runa_gasto(r,g)<preco then erro:='sem_pontos'; return; end if;
-      nv:=nv+1; r:=r||jsonb_build_object('tem',coalesce(r->'tem','{}')||jsonb_build_object(k,nv)); detalhe:=jsonb_build_object('runa',k,'nivel',nv,'pontos',preco);
+      nv:=nv+1; r:=r||jsonb_build_object('tem',coalesce(r->'tem','{}')||jsonb_build_object(k,nv),
+        'pago',coalesce(r->'pago','{}')||jsonb_build_object(k,preco+rp_pixel_private.runa_gasto(jsonb_build_object('tem',jsonb_build_object(k,nv-1),'pago',coalesce(r->'pago','{}')),g))); detalhe:=jsonb_build_object('runa',k,'nivel',nv,'pontos',preco);
       if nv=1 and jsonb_array_length(usa)<vagas then usa:=usa||to_jsonb(k); end if;
     else
       if nv<1 then erro:='mudou'; return; end if;

@@ -19,19 +19,21 @@ const assert=require('node:assert/strict'),{criar}=require('./banco.cjs'),G=requ
   for(const u of [c,d,e])await pede(a,'invite',{target:u.id});const aceita=u=>pede(u,'accept',{})
   await aceita(c);await aceita(d);await assert.rejects(()=>aceita(e),/party_full/);assert.equal((await um(`select count(*)::int n from ${P}party_members`)).n,3);const f=await novo('monk',60);await f.sync();await assert.rejects(()=>pede(a,'invite',{target:f.id}),/party_full/);caso('party de até 3')}
 
- for(const R of [1,2,3,4]){// cada raridade: a entrada diz qual é antes de entrar, a corrida nasce com ela, e bichos, chefe e prêmio seguem
+ // `usada`: os 12 andares já serviram a uma ruptura, como no jogo de verdade. O `evento` dela fica na linha, e a dungeon que ocupa o andar depois tem de nascer com a raridade da porta
+ for(const usada of [false,true])for(const R of [1,2,3,4]){// cada raridade: a entrada diz qual é antes de entrar, a corrida nasce com ela, e bichos, chefe e prêmio seguem
   await chances([0,1,2,3].map(x=>x===R-1?100:0));await sql(`delete from ${P}dungeons`);await sql(`delete from ${P}dungeon_visitas`)
+  if(usada){await sql(`insert into ${P}dungeons(vaga,corrida,mapa,janela,dono,saida_x,saida_y,aberta,fecha,evento) select v,gen_random_uuid(),902,-9-v,$1,1040,784,now()-interval '20 minutes',now()-interval '10 minutes','{"h":3,"n":2,"teste":true}' from generate_series(0,11) v`,[a.id]);assert.equal((await um(`select count(*)::int n from ${P}dungeons where evento is not null and raridade is null`)).n,12)}
   const area=[2,4,6,11][R-1],[en]=await sql(`select * from ${P}dungeon_entrada($1,now())`,[area]),porta=[en.coluna*T+16,(area*64+(en.faixa===1?8:32)+1)*T+16];let v
   for(const [k,u] of [a,c,d].entries()){
-   await poe(u,...porta);const s=await u.sync();assert.equal(s.dg.rar,R,'a entrada não diz a raridade');const r=await u.dg('entrar');assert(r.ok,JSON.stringify(r));assert.equal(r.dungeon.rar,R);assert.equal(r.dungeon.np,k+1);v=r.dungeon.v;await poe(u,r.dungeon.x,r.dungeon.y)
-   const linha=await um(`select raridade from ${P}dungeons where vaga=$1`,[v]);assert.equal(linha.raridade,R);const i=20000+v*100
+   await poe(u,...porta);const s=await u.sync();assert.equal(s.dg.rar,R,'a entrada não diz a raridade');const r=await u.dg('entrar');assert(r.ok,JSON.stringify(r));assert.equal(r.dungeon.rar,R,(usada?'andar usado por uma ruptura':'andar novo')+': lá dentro a raridade não é a da porta');assert.equal(r.dungeon.np,k+1);v=r.dungeon.v;await poe(u,r.dungeon.x,r.dungeon.y)
+   const linha=await um(`select raridade,evento,(select count(*)::int from ${P}dungeons) n from ${P}dungeons where vaga=$1`,[v]);assert.equal(linha.raridade,R,(usada?'andar usado por uma ruptura':'andar novo')+': a corrida nasceu sem a raridade da porta');assert.equal(linha.evento,null);assert.equal(linha.n,usada?12:1);const i=20000+v*100
    // o a mais por gente: XP e ouro; a vida não muda com a party, só o chefe da Épica tem mais
    const q=(await um(`select ${P}dungeon_queda($1,$2) q`,[i,R])).q;assert(Math.abs(q.xpparty-(1+G.party.xp[k]/100))<1e-9&&Math.abs(q.ouroparty-(1+G.party.ouro[k]/100))<1e-9,JSON.stringify(q))
    assert.deepEqual((await sql(`select ${P}dungeon_vida($1+x)::float v from unnest(array[0,25,50,76,75]) x`,[i])).map(x=>x.v),[1,1,1,1,R===4?G.chefeEpico.vida:1])
    const topo=k?100:60;assert.deepEqual((await sql(`select ${P}dungeon_nivel($1,$2,$3+x) n from unnest(array[0,25,50,76,75]) with ordinality t(x,o) order by o`,[u.id,u.h,i])).map(x=>x.n),G.niveis.map(p=>Math.round(topo*p/100)))}
   const m=(await a.sync()).mobs.filter(m=>m[0]>=20000);assert(m.length>0&&m.every(x=>x.at(-1)===R),'grau na lista do jogo');const g=await sql(`select s.i%100 i,${P}elite_grade(s.i,s.generation) g from ${P}olimpo_spawns s where s.i between $1 and $1+99`,[20000+v*100]);assert.equal(g.length,28);for(const x of g)assert.equal(x.g,x.i===75?4:R)
   assert.deepEqual((await sql(`select (${P}dungeon_queda($1+x,$2)->>'queda')::int q from unnest(array[0,25,50,76,75]) with ordinality t(x,o) order by o`,[20000+v*100,R])).map(x=>x.q),[1,2,3,3,4],'a chance de peça de cada andar é a de antes')}
- caso('Comum, Incomum, Rara e Épica: entrada, corrida, grau, chefe, nível e o a mais de 1, 2 e 3 pessoas')
+ caso('Comum, Incomum, Rara e Épica, em andar novo e em andar que foi de uma ruptura: entrada, corrida, grau, chefe, nível e o a mais de 1, 2 e 3 pessoas')
 
  {// o ouro e a XP que caem, com a conta de verdade: 2 pessoas dividem um bolo 20% maior de XP e 13,2% maior de ouro
   const media=async(x,partes)=>{const r=await um(`select avg((x.premio->>'xp')::numeric)::float xp,avg((x.premio->>'ouro')::numeric)::float ouro from generate_series(1,3000) g,lateral ${P}premiar(jsonb_build_object('n',g)||'{"level":60,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[],"equipment":{}}','{}','glad','{"espacos":99,"mp":10}'::jsonb||$1::jsonb,'cp_pavio',21,4,$2,false,'caca',58) x`,[JSON.stringify(x),partes]);return r}
