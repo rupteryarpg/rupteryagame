@@ -5291,5 +5291,12 @@
 "da XP perdida ao morrer":"опыта, теряемого при смерти",
 "sem levar golpe já liberam a volta para a cidade, em vez de # s":"без полученных ударов хватит, чтобы вернуться в город, вместо # сек",
 "Baú: +# ouro":"Сундук: +# золота",
-"Baú Mímico abriu a barriga: +# de ouro.":"Сундук-мимик раскрыл брюхо: +# золота."
+"Baú Mímico abriu a barriga: +# de ouro.":"Сундук-мимик раскрыл брюхо: +# золота.",
+"Recompra VIP":"Закупка VIP",
+"Ligada":"Вкл.",
+"Sem atalho":"Нет ячейки",
+"Ative o VIP na Loja para recomprar.":"Активируйте VIP в магазине для автозакупки.",
+"No Auto farm, quando acabar, compra 100 pelo valor indicado.":"Когда зелья закончатся, автофарм купит 100 по указанной цене.",
+"Recompra de poções":"Автозакупка зелий",
+"Ative vida e mana no Farm manager. Usa o seu ouro.":"Выберите зелья здоровья и маны в настройках фарма. Покупка за ваше золото."
 }

@@ -5291,5 +5291,12 @@
 "da XP perdida ao morrer":"XP lost on death",
 "sem levar golpe já liberam a volta para a cidade, em vez de # s":"without being hit is enough to return to the city, instead of # s",
 "Baú: +# ouro":"Chest: +# gold",
-"Baú Mímico abriu a barriga: +# de ouro.":"The Mimic Chest opened its belly: +# gold."
+"Baú Mímico abriu a barriga: +# de ouro.":"The Mimic Chest opened its belly: +# gold.",
+"Recompra VIP":"VIP restock",
+"Ligada":"On",
+"Sem atalho":"No slot",
+"Ative o VIP na Loja para recomprar.":"Activate VIP in the Shop to restock.",
+"No Auto farm, quando acabar, compra 100 pelo valor indicado.":"When you run out, Auto farm buys 100 for the price shown.",
+"Recompra de poções":"Potion restock",
+"Ative vida e mana no Farm manager. Usa o seu ouro.":"Enable health and mana in Farm manager. Purchases cost gold."
 }
