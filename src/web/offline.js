@@ -33,7 +33,7 @@ const RPOffline=window.RPOffline=(()=>{
   if(u.nivel?.[1]>u.nivel?.[0])corpo.append(el('p','fo-nivel','Subiu do nível '+u.nivel[0]+' para o '+u.nivel[1]));
   const g=el('div','fo-numeros'),ouro=u.ouro+u.espolio+(u.vendeu?.[1]||0);g.append(linha('fo-xp','XP','+'+num(u.xp)),linha('fo-ouro','Ouro','+'+num(ouro)),linha('','Monstros',num(soma(u.mortes))));if(u.poeira)g.append(linha('','Poeira Estelar','+'+num(u.poeira)));corpo.append(g);
   const notas=[];if(u.vendeu?.[0])notas.push(u.vendeu[0]===1?'1 item vendido, como você marcou em Vender na caçada.':num(u.vendeu[0])+' itens vendidos, como você marcou em Vender na caçada.');
-  const p=soma(u.pocoes);if(p)notas.push(p===1?'Bebeu 1 poção.':'Bebeu '+num(p)+' poções.');
+  const bebeu=soma(u.pocoes);if(bebeu)notas.push(bebeu===1?'Bebeu 1 poção.':'Bebeu '+num(bebeu)+' poções.');
   for(const id of (u.caderno||[]).slice(0,3))notas.push('Caderno: nova página de '+RPCaderno.nome(id)+'.');
   const itens=ordem(u.itens),guardou=ordem(u.depot);
   if(itens.length){const l=el('div','fo-pecas');l.append(...itens.map(o=>peca(o.id,o.n)).filter(Boolean));corpo.append(el('h4','','Na mochila'),l)}
