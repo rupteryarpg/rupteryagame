@@ -434,6 +434,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - [celular.js](celular.js) (incluído no fim de [moba.js](moba.js)), só com `body.rp-moba.rp-touch`: menu ☰ com todos os botões do topo em grade de botões grandes; painel da direita em grade (Ouro, Poções, Mochila, Auto farm, Estilo, Analisador), sem as letras de atalho do teclado.
 - Joystick flutuante ([moba.js](moba.js), `.rp-stick-zona`): tocar na área esquerda de baixo (46%×52% deitado, 47%×38% em pé) põe o joystick sob o dedo; nenhum botão fica nessa área.
 - Explicação das habilidades ([ability-ui.js](ability-ui.js)): no toque só aparece segurando o botão por 0,45 s.
+- Fechar janela com o dedo (29/12/2026): [toque.js](toque.js) (`RPToque`, incluído em armory.js). O navegador só faz clique do toque de um dedo sozinho e quase parado: com o polegar no analógico, o × não recebia nada. Agora o próprio toque fecha, com outro dedo na tela, escorregando até 24 px ou caindo a até 12 px do ×, no título; o segundo toque apressado não aperta o que estava embaixo. Botão de fechar novo entra na lista `FECHA` ([test-toque.cjs](test-toque.cjs) cobra). O × da mochila tem 40 px no toque (`interface.css`, fim), fecha todas as janelas empilhadas, e o toque duplo no título não minimiza mais (só o −). O mouse não mudou.
 - Teste com celular: `iniciar({tela:{width,height,celular:true}})` liga toque e `isMobile` ([servidor/teste/navegador.cjs](servidor/teste/navegador.cjs)).
 
 ### Visual do Lobby (Portal dos Heróis)
