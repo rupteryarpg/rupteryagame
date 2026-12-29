@@ -51,6 +51,10 @@ const perto=(a,b,t,m)=>assert(Math.abs(a-b)<=t,m+': '+a+' e não '+b)
   await com(pet,{gold:0,bag:bolsa});r=await u.jogo('vender_lote',{pecas:[[0,x.id,2],[2,y.id,1],[3,peca.id,1]]});assert.equal(r.erro,undefined);assert.equal(+r.detalhe.ganho,Math.floor(tudo*m+peca.venda),'lote '+pet)
   await com(pet,{gold:0,bag:bolsa});r=await u.jogo('vender_espolio',{});assert.equal(+r.detalhe.ganho,Math.floor(tudo*m),'espólio '+pet);assert.equal(r.heroi.gold,Math.floor(tudo*m));assert.deepEqual(r.heroi.bag,[peca.id])
  }
+ // Mochila cheia: o espólio que vira ouro na hora também vale 5% a mais.
+ const troca=async pet=>+(await um(`select avg((x.premio->>'troca')::numeric) m from generate_series(1,6000) g,lateral ${P}premiar(jsonb_build_object('n',g)||$1::jsonb,'{}','glad',jsonb_build_object('espacos',0,'mp',10)||$2::jsonb,'w_centaur',3,4,1,false,'caca',null) x`,[H,J(pet?{pet:C.pets[pet].ef}:{})])).m,vira=await troca(null);assert(vira>0);perto(await troca('rato')/vira,1.05,.035,'mochila cheia')
+ // Farm offline: as duas contas estão na função que paga a volta.
+ {const o=(await um(`select pg_get_functiondef(to_regprocedure('${P}offline_pagar(uuid,timestamptz)')) d`)).d;if(o){assert(o.includes("'cofre')::numeric/nullif"));assert(o.includes('espolio_vale(f,i.id,i.venda))::bigint'));assert(!o.includes('q::bigint*i.venda;continue; end if;\n    elsif'))}}
  assert.equal((await um(`select has_function_privilege('authenticated','${P}espolio_vale(jsonb,text,numeric)','execute') t`)).t,false)
  // 7. Caem de onde a tabela diz; os da loja, de nada.
  for(const k of novos.filter(k=>!C.pets[k].loja)){const q=(await um(`select ${P}pet_sorteio($1,1e9) v`,[C.pets[k].quedas[0][0]])).v;assert(q.includes('pet-'+k),k)}

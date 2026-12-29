@@ -201,6 +201,7 @@ const DevMenu=(()=>{
   for(const b of B.querySelectorAll('[data-grade]'))b.classList.toggle('on',+b.dataset.grade===grade)
   for(const b of B.querySelectorAll('[data-count]'))b.classList.toggle('on',+b.dataset.count===count)
   B.querySelector('.dv-chefes').checked=Salas.liberados()
+  B.querySelector('.dv-vip').checked=RPVip.ativo()
   {const c=B.querySelector('.dv-nivel');if(document.activeElement!==c)c.value=p.level}
   const live=spawned.filter(m=>!m.dead).length,rm=B.querySelector('.dv-clear')
   rm.textContent='Remover os de teste ('+live+')';rm.disabled=!spawned.length
@@ -212,7 +213,7 @@ const DevMenu=(()=>{
   const B=win.body
   B.innerHTML='<form class="dv-row dv-meu-nivel" novalidate><span>Meu nível</span><button type="button" class="dv" data-passo="-10">−10</button><button type="button" class="dv" data-passo="-1">−1</button>'+
    '<input type="number" class="dv-nivel" min="1" max="200" step="1" inputmode="numeric" aria-label="Meu nível, de 1 a 200"><button type="button" class="dv" data-passo="1">+1</button><button type="button" class="dv" data-passo="10">+10</button><button type="submit" class="dv">Mudar</button></form>'+
-   '<div class="dv-say dv-diz" role="status" hidden></div><button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
+   '<div class="dv-say dv-diz" role="status" hidden></div><label><input type="checkbox" class="dv-vip"> Minha conta é VIP (30 dias, para testar)</label><div class="dv-row"><span>Farm offline: simular</span><button type="button" class="dv" data-ausente="6">6 h</button><button type="button" class="dv" data-ausente="12">12 h</button></div><button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
    '<div class="dv-dungeons"></div><div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
    '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
    '<h4>Monstros de teste</h4><p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
@@ -258,6 +259,25 @@ const DevMenu=(()=>{
    // Formulário: o Enter chega por ele, porque moba.js segura as teclas digitadas em qualquer campo.
    B.querySelector('.dv-meu-nivel').onsubmit=e=>{e.preventDefault();muda()}
    for(const b of B.querySelectorAll('[data-passo]'))b.onclick=()=>{campo.value=certo((+campo.value||p.level)+ +b.dataset.passo);clearTimeout(espera);espera=setTimeout(muda,250)}
+  }
+  // VIP de teste: só na própria conta, e quem liga é o servidor (servidor/vip.sql).
+  B.querySelector('.dv-vip').onchange=async e=>{
+   const c=e.target,diz=(t,ruim)=>{const n=B.querySelector('.dv-diz');n.hidden=false;n.textContent=t;n.classList.toggle('bad',!!ruim)}
+   if(!window.RPWorld?.live()){c.checked=RPVip.ativo();return diz('Entre no mundo online para mudar o VIP.',true)}
+   c.disabled=true
+   try{
+    const a=await RPWorld.doing('dev_vip',{ligar:c.checked})
+    if(a.erro)diz(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':'Não foi possível mudar o VIP.',true)
+    else{RPVip.receber(a.detalhe?.vip);diz(RPVip.ativo()?'VIP ligado nesta conta.':'VIP desligado.')}
+   }catch{diz('Sem resposta do servidor.',true)}finally{c.disabled=false;c.checked=RPVip.ativo()}
+  }
+  // Farm offline sem esperar a noite: o servidor recua o relógio da própria conta e paga no próximo pedido (servidor/farm-offline.sql, acao 'dev').
+  for(const b of B.querySelectorAll('[data-ausente]'))b.onclick=async()=>{
+   const diz=(t,ruim)=>{const n=B.querySelector('.dv-diz');n.hidden=false;n.textContent=t;n.classList.toggle('bad',!!ruim)}
+   if(!window.RPWorld?.live())return diz('Entre no mundo online para testar.',true)
+   b.disabled=true
+   try{const a=await RPWorld.doing('offline',{acao:'dev',horas:+b.dataset.ausente});if(a.erro)diz(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':a.erro==='sem_caca'?'Cace pelo menos 30 segundos num mapa e tente de novo.':'Não foi possível agora.',true);else{diz('Pronto.');Armory.hide(win)}}
+   catch{diz('Sem resposta do servidor.',true)}finally{b.disabled=false}
   }
   B.querySelector('.dv-protect').onchange=e=>{protect=e.target.checked}
   B.querySelector('.dv-chefes').onchange=e=>{Salas.liberar(e.target.checked);refresh();say(e.target.checked?'Chefes liberados.':'Chefes no horário normal.')}

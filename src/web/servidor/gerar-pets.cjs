@@ -8,7 +8,7 @@ function montar(){
 }
 // A volta: os mesmos trechos, ao contrário.
 function desfazer(){
- const m=ler('pets-trinta.modelo.sql'),lista=m.slice(m.indexOf('array array[')+12,m.indexOf('] loop\n    src:='))
+ const m=ler('pets-trinta.modelo.sql'),lista=m.slice(m.indexOf('array array[')+12,m.indexOf('] loop\n    if to_regprocedure'))
  return `-- Volta de pets-trinta.sql (gerado por gerar-pets.cjs): tira os 30 pets da tabela, os efeitos deles nas contas do servidor e a parte do pet no espólio.
 -- Fica como está: os itens pet-<nome> em cat_itens e o que os personagens já têm (sem efeito; aplicar de novo devolve). Vai junto com a volta do site.
 update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{pets}',(valor->'pets')-array[${novos.map(k=>"'"+k+"'").join(',')}]) where chave='pets';
@@ -17,6 +17,7 @@ declare src text; t text[]; k int; trocas text[][]:=array[${lista}];
 begin
   for k in reverse array_length(trocas,1)..1 loop
     t:=array[trocas[k][1],trocas[k][2],trocas[k][3]];
+    if to_regprocedure(t[1]) is null then continue; end if;
     src:=pg_get_functiondef(t[1]::regprocedure);
     if position(t[3] in src)=0 then continue; end if;
     if array_length(string_to_array(src,t[3]),1) is distinct from 2 then raise exception 'desfazer-pets-trinta: trecho de % mudou: %',t[1],left(t[2],70); end if;

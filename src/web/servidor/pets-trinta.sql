@@ -12,7 +12,7 @@ alter table rp_pixel_private.copia_pets_trinta enable row level security;
 revoke all on rp_pixel_private.copia_pets_trinta from public,anon,authenticated;
 insert into rp_pixel_private.copia_pets_trinta(nome,def)
 select p.oid::regprocedure::text,pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname='rp_pixel_private' and p.proname in('pet_ficha','passiva_golpe','registrar_usos','custo_morte','premiar','jogo_command')
+ where n.nspname='rp_pixel_private' and p.proname in('pet_ficha','passiva_golpe','registrar_usos','custo_morte','premiar','jogo_command','offline_pagar')
 on conflict(nome) do nothing;
 
 update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{pets}',(valor->'pets')||$cfg${"rato":{"nome":"Rato Coveiro","rank":1,"voa":0,"passiva":"Faro de tumba","ef":{"espolio":5},
@@ -147,13 +147,19 @@ begin
   if modo='caca' and f->'pet' ? 'cofre' and (abates+1)%(f->'pet'->>'cada')::int=0 then cofre:=greatest(1,round(ganho_ouro*(f->'pet'->>'cofre')::numeric/(array[1,1.5,2,3,5])[grau+1]));ganho_ouro:=ganho_ouro+cofre; end if;
   if f->'pet' ? 'manaabate' and st ? 'mp' then st:=st||jsonb_build_object('mp',least((f->>'mp')::numeric,(st->>'mp')::numeric+(f->>'mp')::numeric*(f->'pet'->>'manaabate')::numeric/100)); end if;
   taxa:=taxa*(1+coalesce((f->'pet'->>'drop')::numeric,0)/100);$b$],
-    ['rp_pixel_private.premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)',$a$'serie',serie,'partes',partes);$a$,$b$'serie',serie,'partes',partes)||case when cofre>0 then jsonb_build_object('cofre',cofre) else '{}' end;$b$],
+    ['rp_pixel_private.premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)',$a$'serie',serie,'partes',partes)$a$,$b$'serie',serie,'partes',partes)||case when cofre>0 then jsonb_build_object('cofre',cofre) else '{}' end$b$],
+    ['rp_pixel_private.premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)',$a$      if rp_pixel_private.cheia(c->'bag',i.id,espaco) then ouro:=least(1000000000,ouro+i.venda)$a$,$b$      if f->'pet' ? 'espolio' then i.venda:=floor(rp_pixel_private.espolio_vale(f,i.id,i.venda)+random()::numeric); end if; -- pets-trinta.sql
+      if rp_pixel_private.cheia(c->'bag',i.id,espaco) then ouro:=least(1000000000,ouro+i.venda)$b$],
     ['rp_pixel_private.jogo_command(text,jsonb)',$a$      c:=c||jsonb_build_object('gold',least(1000000000,(c->>'gold')::bigint+i.venda::bigint*vendidas));
       detalhe:=jsonb_build_object('item',i.id,'ganho',i.venda::bigint*vendidas,'quantas',vendidas);$a$,$b$      total:=floor(rp_pixel_private.espolio_vale(f,i.id,i.venda)*vendidas); -- pets-trinta.sql
       c:=c||jsonb_build_object('gold',least(1000000000,(c->>'gold')::bigint+total::bigint));
       detalhe:=jsonb_build_object('item',i.id,'ganho',total,'quantas',vendidas);$b$],
     ['rp_pixel_private.jogo_command(text,jsonb)',$a$(select sum(q) from pedido),coalesce(sum(t.venda),0),$a$,$b$(select sum(q) from pedido),coalesce(floor(sum(rp_pixel_private.espolio_vale(f,t.id,t.venda))),0),$b$],
-    ['rp_pixel_private.jogo_command(text,jsonb)',$a$    select coalesce(sum(t.venda),0),count(*) into golpe,n from jsonb_array_elements(b->'bolsa') e$a$,$b$    select coalesce(floor(sum(rp_pixel_private.espolio_vale(f,t.id,t.venda))),0),count(*) into golpe,n from jsonb_array_elements(b->'bolsa') e$b$]] loop
+    ['rp_pixel_private.jogo_command(text,jsonb)',$a$    select coalesce(sum(t.venda),0),count(*) into golpe,n from jsonb_array_elements(b->'bolsa') e$a$,$b$    select coalesce(floor(sum(rp_pixel_private.espolio_vale(f,t.id,t.venda))),0),count(*) into golpe,n from jsonb_array_elements(b->'bolsa') e$b$],
+    -- Farm offline (farm-offline.sql): o espólio e o baú valem na volta também. Os outros efeitos ou já estão na ficha, ou só servem com a tela aberta.
+    ['rp_pixel_private.offline_pagar(uuid,timestamptz)',$a$coalesce((f->'pet'->>'ouro')::numeric,0)/100)$a$,$b$coalesce((f->'pet'->>'ouro')::numeric,0)/100+coalesce((f->'pet'->>'cofre')::numeric/nullif((f->'pet'->>'cada')::numeric,0),0) /* pets-trinta.sql */)$b$],
+    ['rp_pixel_private.offline_pagar(uuid,timestamptz)',$a$espolio:=espolio+q::bigint*i.venda;$a$,$b$espolio:=espolio+floor(q*rp_pixel_private.espolio_vale(f,i.id,i.venda))::bigint;$b$]] loop
+    if to_regprocedure(t[1]) is null then continue; end if; -- farm offline ainda não instalado
     src:=pg_get_functiondef(t[1]::regprocedure);
     if position(t[3] in src)>0 then continue; end if;
     if array_length(string_to_array(src,t[2]),1) is distinct from 2 then raise exception 'pets-trinta: trecho de % mudou: %',t[1],left(t[2],70); end if;

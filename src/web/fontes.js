@@ -128,7 +128,24 @@ const RPFontes=(()=>{
   r.equip.sort((a,b)=>rankOf(b[0])-rankOf(a[0])||nv(b[0])-nv(a[0]));
   return r
  }
+ // Tudo o que monstro comum e Elite podem soltar numa hunt, para um herói do nível `hl`, sem o que sempre entra na mochila: Lendário, Mítico, pet, peça de
+ // chefe e de Eco, poção. É a lista do filtro da caçada (filtro-caca.js); o servidor tem a mesma regra em filtro_pode (servidor/filtro-de-itens.sql).
+ const podeFicar=i=>!!i&&i.kit&&!i.source&&!i.echoOf&&!i.premium&&!i.pet&&rankOf(i)<=3&&i.group!=='Consumíveis'&&(!i.slot||geral(i));
+ const deElite=['aco-estelar',...SELOS];
+ function naHunt(z,hl=p?.level||1){
+  const r=new Set(['ferro-ritual',...deElite]),ids=[...new Set(z.spawns.map(a=>a[1]))],lv=id=>mt()[id]?.level||1;
+  if(ids.some(id=>lv(id)>=RPDefesas.C.pedra.nivel))r.add(RPDefesas.C.pedra.id);
+  for(const id of ids){for(const [x] of ESPOLIO[id]||[])r.add(x);for(let g=0;g<5;g++)for(const [x,q] of mesa(Math.min(hl+3,Math.max(1,lv(id)+3+3*g))))if(q>0)r.add(x)}
+  for(const i of entries)if(i.joia&&joiaNoMapa(z,i)>0)r.add(i.id);
+  return new Set([...r].filter(x=>podeFicar(book.get(x))))
+ }
+ // Em todas as hunts e dungeons, em qualquer nível.
+ function nasHunts(){
+  const M=mundo(),r=new Set(['ferro-ritual',...deElite,RPDefesas.C.pedra.id]);for(const id of M.onde.keys())if(!deSala(id))for(const [x] of ESPOLIO[id]||[])r.add(x);
+  for(const i of entries)if(geral(i)||i.joia&&M.hunts.some(z=>joiaNoMapa(z,i)>0))r.add(i.id);
+  return new Set([...r].filter(x=>podeFicar(book.get(x))))
+ }
  // Faixa de nível dos monstros que soltam a peça.
  const faixa=l=>{const n=l.filter(o=>o.t==='mob'&&!soDungeon(o.id)).map(o=>mt()[o.id]?.level||0);return n.length?[Math.min(...n),Math.max(...n)]:null};
- return {de,solta,lugares,deSala,soDungeon,mundo,mesa,peca,faixa,geral,vende,nivelHeroi,GRAUS}
+ return {de,solta,naHunt,nasHunts,podeFicar,lugares,deSala,soDungeon,mundo,mesa,peca,faixa,geral,vende,nivelHeroi,GRAUS}
 })();

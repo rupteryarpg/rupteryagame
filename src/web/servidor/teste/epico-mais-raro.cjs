@@ -41,10 +41,10 @@ const NOMES=['Comum','Incomum','Raro','Épico','Lendário','Mítico']
  const agora=await def();for(const v of (process.env.CHANCES||String(R.epicoHunt)).split(',').map(Number)){await sql(`update ${P}cat_config set valor=valor||jsonb_build_object('epicoHunt',$1::numeric) where chave='saque'`,[v]);await b.db.exec(ler('epico-mais-raro.sql'));assert.equal((await regra()).epicoHunt,v);confere(v+'%',await sorteia(),v)}
  assert.equal(await def(),agora)
  // A volta: a função fica palavra por palavra como a de um banco que nunca teve a mudança, e o Épico volta aos 9.
- const z=await criar({url:process.env.RP_PG_URL,ordem:ULTIMOS.filter(f=>f!=='epico-mais-raro')});await z.db.exec(ler('defesas.sql'))/* criar() só a põe com a lista inteira */;const nunca=(await z.sql(DEF))[0].d;await z.fechar()
+ await b.db.exec(ler('desfazer-pets-trinta.sql'));await b.db.exec(ler('desfazer-filtro-de-itens.sql'))/* entra depois */;const z=await criar({url:process.env.RP_PG_URL,ordem:ULTIMOS.filter(f=>f!=='epico-mais-raro'&&f!=='pets-trinta')});await z.db.exec(ler('defesas.sql'))/* criar() só a põe com a lista inteira */;const nunca=(await z.sql(DEF))[0].d;await z.fechar()
  for(let k=0;k<2;k++)await b.db.exec(ler('desfazer-epico-mais-raro.sql'));assert.equal(await def(),nunca);{const {epicoHunt,...antes}=R;assert.deepEqual(await regra(),antes)}
  confere('antes',await sorteia(),9)
- await b.db.exec(ler('epico-mais-raro.sql'));assert.equal(await def(),agora);assert.deepEqual(await regra(),R)
+ for(const f of ['epico-mais-raro','filtro-de-itens','pets-trinta'])await b.db.exec(ler(f+'.sql'));assert.equal(await def(),agora);assert.deepEqual(await regra(),R)
  // Sem o número no banco, vale o de antes: a função sozinha não muda nada.
  await sql(`update ${P}cat_config set valor=valor-'epicoHunt' where chave='saque'`);confere('sem número',await sorteia(),9)
  console.log('Épico mais raro nas hunts OK ·',CASOS.length,'casos ·',N,'abates cada ·',R.epicoHunt+'% das peças · volta conferida');await b.fechar();process.exit(0)

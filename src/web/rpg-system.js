@@ -150,6 +150,7 @@ Object.assign(data.mobs,{
  let avisado={};
  // Saque que o servidor sorteou. Os itens já estão na mochila que veio junto.
  function received(r,at){
+   window.RPFiltro?.recebe(r); // o que ficou no chão pelo filtro da caçada
    for(const id of r.itens){
      const i=Armory.book.get(id);if(!i)continue;
      log('Loot · '+i.name,'good');Brilho.show(i);

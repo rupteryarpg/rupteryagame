@@ -67,7 +67,11 @@ def bau(b): # depot: baú de madeira com cintas e fecho de ouro
  b.poligono([(1,7.4),(1,4.6),(3,2.4),(12,2.4),(14,4.6),(14,7.4)],'madeira',alt=4.4,c=2.4,base=1);b.chapa(1,8,14,6.4,'madeira',alt=3,c=1)
  for x in(3.4,11.6): b.traco([(x,2.8),(x,14)],.9,.9,'ouro',base=4,k=1)
  b.traco([(1,7.6),(14,7.6)],.8,.8,'ferro',base=4,k=1);b.chapa(6,6.4,3.4,4,'ouro',alt=7,c=.8);b.disco(7.5,8.4,.6,'ferro',base=9,k=.2)
-for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro),('caderno',caderno),('chat',balao),('pata',pata),('poeira',poeira),('bau',bau)): ic(n,f)
+def barraca(b): # a loja: toldo listrado, balcão de madeira e a moeda à mostra
+ b.chapa(1,10.6,14,4.6,'madeira',alt=4,c=1);[b.chapa(x,5,2,6,'bronze',alt=3,c=.6) for x in(1.8,12)]
+ for k in range(5): m='carmim' if k%2==0 else 'osso';x=.4+k*3;b.poligono([(1.8+k*2.5,.8),(4.2+k*2.5,.8),(x+3,5),(x+2.6,6.4),(x+1.5,7.2),(x+.4,6.4),(x,5)],m,alt=2.6,c=1.6,base=3 if m=='carmim' else 3.2)
+ b.disco(7.5,11.2,2.7,'ouro',base=7,k=.7)
+for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro),('caderno',caderno),('chat',balao),('pata',pata),('poeira',poeira),('bau',bau),('barraca',barraca)): ic(n,f)
 NOMES=[n for n,_ in I]
 if __name__=='__main__': # icones-quests.py usa os desenhos daqui sem gravar nada
  S=Image.new('RGBA',(N*len(I),N))
