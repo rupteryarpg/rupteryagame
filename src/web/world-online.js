@@ -239,7 +239,7 @@ async function join(nick){
  window.rpAccount.load(profile,skin);
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
  const first=await rpc('sync',{...state(),stellar:true});if(!first.self)throw Error('O servidor não confirmou sua entrada.');
- online=true;lastGood=Date.now();connection(true);apply(first);worldState(first);
+ online=true;lastGood=Date.now();connection(true);apply(first);RPVip.receber(first.vip);worldState(first);
  window.RPCaderno?.receber(result.caderno);hideEntry();go();msg('Conectado ao mundo de Rupterya');for(const r of result.premios||[])award(r);
 }
 nameForm.onsubmit=async e=>{e.preventDefault();if(joining)return;lock(true);try{await join($id('rp-name-input').value)}catch(e){failEntry(e)}finally{lock(false)}};
@@ -402,6 +402,7 @@ $id('rp-reset').onclick=async()=>{
  try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte para a cidade para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
 };
 // @include excluir-heroi.js
+// @include vip.js
 // Lobby: "Excluir personagem" volta o herói ao começo (nível 1, kit inicial, sem abates, itens nem Poeira). Nome e skin ficam; o ouro e o depot são da conta.
 // Quem zera é o servidor (op excluir). Se for o herói em uso, entra de novo com a ficha nova.
 const excluirBtn=document.createElement('button');excluirBtn.type='button';excluirBtn.id='rp-lobby-excluir';excluirBtn.textContent='Excluir personagem';excluirBtn.hidden=true;

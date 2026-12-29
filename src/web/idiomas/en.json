@@ -5090,5 +5090,10 @@
 "Depot e bolsa trancada":"Depot and locked pouch",
 "Casa e guilda":"Home and guild",
 "Recomeça com o kit inicial":"Starts over with the starter kit",
-"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #%. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"From level #, each minute of combat has a #% chance of an Echo appearing. With the whole minute in PvP, the chance rises to #%. All have the same chance. An Echo piece can awaken for # h, for # gold, in Equip → Stardust."
+"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #%. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"From level #, each minute of combat has a #% chance of an Echo appearing. With the whole minute in PvP, the chance rises to #%. All have the same chance. An Echo piece can awaken for # h, for # gold, in Equip → Stardust.",
+"Minha conta é VIP (30 dias, para testar)":"My account is VIP (30 days, for testing)",
+"VIP ligado nesta conta.":"VIP is on for this account.",
+"VIP desligado.":"VIP is off.",
+"Entre no mundo online para mudar o VIP.":"Enter the online world to change VIP.",
+"Não foi possível mudar o VIP.":"Could not change VIP."
 }
