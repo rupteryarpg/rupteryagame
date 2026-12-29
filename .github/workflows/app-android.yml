@@ -38,7 +38,7 @@ jobs:
           python3 -c "import base64,glob,io;from PIL import Image
           for f in sorted(glob.glob('fotos/*.png')):
               try:
-                  i=Image.open(f).convert('RGB');i.thumbnail((900,900));b=io.BytesIO();i.save(b,'JPEG',quality=70);print('FOTO',f[6:-4],base64.b64encode(b.getvalue()).decode())
+                  i=Image.open(f).convert('RGB');i.thumbnail((640,640));b=io.BytesIO();i.save(b,'JPEG',quality=50);print('FOTO',f[6:-4],base64.b64encode(b.getvalue()).decode())
               except Exception as e:print('ruim',f,e)"
       - uses: actions/upload-artifact@v4
         if: always()
