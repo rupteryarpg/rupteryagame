@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>Conferência da barra</title><style>body{margin:6px;background:#777;font:13px system-ui;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}figure{margin:0}iframe{border:0;display:block;background:#000}a{margin-right:8px;color:#fff}nav{flex:1 0 100%}</style><nav id="n"></nav><script>
+const q=new URLSearchParams(location.search),j=q.get('j')||'mochila',p=q.get('p')||'';for(const k of ['mochila','bolsas','depot','venda','loja','altar','bigorna','mercado','pets','caderno','wiki','salas','hunts'])n.insertAdjacentHTML('beforeend','<a href="?j='+k+'">'+k+'</a><a href="?j='+k+'&p=1">'+k+' ›</a>')
+for(const [w,h] of [[360,592],[360,640],[390,763],[412,860],[640,312],[844,342]])document.body.insertAdjacentHTML('beforeend','<figure>'+w+'×'+h+'<iframe width='+w+' height='+h+' src="quadro.html?j='+j+'&p='+p+'"></iframe></figure>')
+</script>
