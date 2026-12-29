@@ -61,7 +61,7 @@ const {leia,...C}=JSON.parse(ler('../offline.json')),H=3600,JOGO=`select pg_get_
   // VIP: doze horas; vale o de quando ele saiu
   const z=await entra('mage',60);await sql(`select ${P}vip_dar($1,30,'teste')`,[z.id]);await caca(z,{[k60]:200});a=(await fora(z,30*H)).o;perto(a.cacou,12*H,5);assert.equal(a.vip,true)
   const y=await entra('mage',60);await sql(`select ${P}vip_dar($1,.05,'teste')`,[y.id]);await caca(y,{[k60]:200});a=(await fora(y,30*H)).o;perto(a.cacou,12*H,5,'o VIP venceu com ele fora: a noite combinada vale');assert.equal(a.vip,false)
-  const x=await entra('mage',60);await caca(x,{[k60]:200});await passa(x,30*H);await sql(`select ${P}vip_dar($1,30,'teste')`,[x.id]);await x.entra();perto((await ultimo(x)).cacou,6*H,5,'virar VIP na volta não estica a noite que passou');caso('com VIP são doze, e vale o de quando ele saiu')}
+  const x=await entra('mage',60);await caca(x,{[k60]:200});await passa(x,30*H);await sql(`select ${P}vip_dar($1,30,'teste')`,[x.id]);await x.entra();perto((await ultimo(x)).cacou,6*H,5,'virar VIP na volta não estica a noite que passou');await sql(`delete from ${P}vip where user_id=$1`,[z.id]);await sql(`update ${P}offline set gasto=43200,em=now()-interval '9 hours' where user_id=$1`,[z.id]);perto(await resta(z),3*H,30,'deixou de ser VIP depois de gastar doze: enche seis em dezoito');caso('com VIP são doze, e vale o de quando ele saiu')}
 
  if(await parte('lugar')){// ---------- quando não paga ----------
   const u=await entra('glad',60),nada=async(m,seg=2*H)=>{const g=(await u.ve()).gold,k=(await u.ve()).kills;await sql(`update ${P}offline set ultimo=null where user_id=$1`,[u.id]);const {o}=await fora(u,seg);assert.equal((await u.ve()).gold,g,m);assert.equal((await u.ve()).kills,k,m);return o}

@@ -11,11 +11,11 @@ const RPOffline=window.RPOffline=(()=>{
  const FIM={estamina:'A estamina acabou.',pocao:'As poções acabaram.'};
  function receber(o,dormiu){
   if(!o)return;guarda(o);enviado=JSON.stringify([...(o.vende||[])].sort());const u=o.ultimo;if(!u)return;
-  RPWorld.doing('offline',{acao:'visto'}).catch(()=>{});
   if(dormiu&&u.livro)window.RPCaderno?.receber({n:u.livro});
-  if(u.cacou>0)return mostra(u);
+  const viu=()=>{RPWorld.doing('offline',{acao:'visto'}).catch(()=>{})}; // só depois de mostrar: o que se perder no caminho volta na próxima entrada
+  if(u.cacou>0){mostra(u);return viu()}
   const t=u.fim==='estamina'?'Farm offline: a estamina tinha acabado, e o herói descansou.':u.fim==='pocao'?'Farm offline: sem poções na mochila, o herói não caçou.':'Farm offline: faltava caçar mais '+hora(u.falta||60)+' no mapa antes de sair.';
-  log(t,'bad');notify(t)
+  log(t,'bad');notify(t);viu()
  }
  const guarda=o=>{E={...E,...o};em=seg();visto=''};
  // ── A volta
@@ -33,7 +33,7 @@ const RPOffline=window.RPOffline=(()=>{
   if(u.nivel?.[1]>u.nivel?.[0])corpo.append(el('p','fo-nivel','Subiu do nível '+u.nivel[0]+' para o '+u.nivel[1]));
   const g=el('div','fo-numeros'),ouro=u.ouro+u.espolio+(u.vendeu?.[1]||0);g.append(linha('fo-xp','XP','+'+num(u.xp)),linha('fo-ouro','Ouro','+'+num(ouro)),linha('','Monstros',num(soma(u.mortes))));if(u.poeira)g.append(linha('','Poeira Estelar','+'+num(u.poeira)));corpo.append(g);
   const notas=[];if(u.vendeu?.[0])notas.push(u.vendeu[0]===1?'1 item vendido, como você marcou em Vender na caçada.':num(u.vendeu[0])+' itens vendidos, como você marcou em Vender na caçada.');
-  const bebeu=soma(u.pocoes);if(bebeu)notas.push(bebeu===1?'Bebeu 1 poção.':'Bebeu '+num(bebeu)+' poções.');
+  const goles=soma(u.pocoes);if(goles)notas.push(goles===1?'Bebeu 1 poção.':'Bebeu '+num(goles)+' poções.');
   for(const id of (u.caderno||[]).slice(0,3))notas.push('Caderno: nova página de '+RPCaderno.nome(id)+'.');
   const itens=ordem(u.itens),guardou=ordem(u.depot);
   if(itens.length){const l=el('div','fo-pecas');l.append(...itens.map(o=>peca(o.id,o.n)).filter(Boolean));corpo.append(el('h4','','Na mochila'),l)}

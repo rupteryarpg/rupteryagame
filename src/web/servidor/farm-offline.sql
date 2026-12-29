@@ -41,7 +41,7 @@ begin
   select s.valor into g from rp_pixel_private.cat_config s where s.chave='offline';
   vip:=rp_pixel_private.eh_vip(conta,quando);limite:=(g->'estamina'->>vip::int)::numeric*3600;volta:=(g->'volta'->>vip::int)::numeric*3600;
   select * into o from rp_pixel_private.offline w where w.user_id=conta;
-  resta:=limite-least(limite,greatest(0,coalesce(o.gasto,0)-case when o.em is null then 0 else greatest(0,extract(epoch from quando-o.em))*limite/greatest(1,volta) end));
+  resta:=limite-greatest(0,least(limite,coalesce(o.gasto,0))-case when o.em is null then 0 else greatest(0,extract(epoch from quando-o.em))*limite/greatest(1,volta) end); -- quem gastou 12 h e deixou de ser VIP enche as 6 no tempo de sempre
 end $$;
 
 -- O ritmo, com o jogo aberto. `off`: a = andar, em = último pedido caçando ali, s = segundos medidos, n = monstros por tipo, p = poções bebidas.
