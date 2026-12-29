@@ -33,7 +33,8 @@ end $$;
 
 create or replace function rp_pixel_private.dungeon_raridade_nova() returns trigger language plpgsql set search_path='' as $$
 begin
-  new.raridade:=case when new.mapa<100 and new.evento is null then rp_pixel_private.dungeon_sorteio(new.mapa,new.janela) end;
+  -- Só o mapa decide: o andar que já serviu a uma ruptura ainda traz o `evento` dela aqui, e quem o limpa (ruptura_vaga) roda depois deste gatilho.
+  new.raridade:=case when new.mapa<100 then rp_pixel_private.dungeon_sorteio(new.mapa,new.janela) end;
   return new;
 end $$;
 drop trigger if exists dungeon_raridade on rp_pixel_private.dungeons;
