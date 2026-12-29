@@ -465,12 +465,9 @@ caso('excluir personagem no Lobby: herói em uso volta ao nível 1 com o kit ini
  await sql(`update ${P}players set last_hit='-infinity',last_hurt='-infinity'`)
  await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2],(data->'characters'->$2)||'{"level":40,"xp":10,"gold":5000,"kills":321,"pots":40}'),rev=rev+1 where user_id=$1`,[conta,h])
  await ate(()=>p.level===40);await p.evaluate(()=>window.rpShowCharacters())
- const aceitar=d=>d.accept();p.on('dialog',aceitar)
- try{
-  await p.evaluate(()=>{const i=classes.findIndex(c=>c.id===p.id);document.querySelector('.rp-roster').children[i].click()})
-  await ate(()=>!document.getElementById('rp-lobby-excluir').hidden);await p.click('#rp-lobby-excluir')
-  await ate(()=>p.level===1&&RPWorld.live()&&document.getElementById('rp-lobby-excluir').hidden)
- }finally{p.off('dialog',aceitar)}
+ await p.evaluate(()=>{const i=classes.findIndex(c=>c.id===p.id);document.querySelector('.rp-roster').children[i].click()})
+ await ate(()=>!document.getElementById('rp-lobby-excluir').hidden);await p.click('#rp-lobby-excluir');await p.waitForTimeout(600);await p.click('#rp-excluir .gd-mal') // excluir-heroi.js
+ await ate(()=>p.level===1&&RPWorld.live()&&document.getElementById('rp-lobby-excluir').hidden)
  const c=(await sql(`select data->'characters'->$2 c from ${P}world_accounts where user_id=$1`,[conta,h]))[0].c,inicio=(await sql(`select inicio from ${P}cat_herois where id=$1`,[h]))[0].inicio
  assert.deepEqual([c.level,c.xp,c.gold,c.kills,c.pots,c.bag],[1,0,5000,0,5,inicio])
  const a=await tela();assert.deepEqual([a.level,a.gold,a.kills,a.bag],[1,5000,0,inicio])

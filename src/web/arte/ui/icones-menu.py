@@ -57,7 +57,17 @@ def caderno(b): # caderno de couro fechado com a caveira na capa e os fechos
  b.disco(8,6.4,3.3,'osso',base=5,k=.7,ry=3);b.chapa(6.4,8.4,4,2.8,'osso',alt=7,c=1);[b.disco(8+s*1.4,6.8,1.05,'rubi',base=9,k=.3,brilho=.1) for s in(-1,1)]
 def balao(b): # balão de fala com duas linhas de escrita
  b.poligono([(1,3.2),(3,1.4),(12,1.4),(14,3.2),(14,9),(12,10.8),(7.8,10.8),(3.8,14.8),(4.4,10.8),(3,10.8),(1,9)],'osso',alt=3,c=1.4,base=1);[b.traco(p,.75,.75,'carmim',base=5,k=.4) for p in([(4,4.6),(11,4.6)],[(4,7.6),(8.6,7.6)])]
-for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro),('caderno',caderno),('chat',balao)): ic(n,f)
+def pata(b): # pets: almofada e quatro dedos
+ b.poligono([(4.2,13.4),(3.4,11),(5.6,8.2),(7.5,7.4),(9.4,8.2),(11.6,11),(10.8,13.4),(7.5,12.8)],'bronze',alt=3.6,c=2.2,base=1)
+ for x,y,rx,ry in((2.4,7.2,1.7,2.1),(5.4,3.6,1.7,2.3),(9.6,3.6,1.7,2.3),(12.6,7.2,1.7,2.1)): b.disco(x,y,rx,'bronze',base=2,k=1,ry=ry)
+def poeira(b): # Poeira Estelar: a estrela de quatro pontas e dois grãos
+ b.poligono([(6.6,.6),(8.2,5.8),(13.2,7.6),(8.2,9.4),(6.6,14.6),(5,9.4),(0,7.6),(5,5.8)],'violeta',alt=4,c=2.6,base=1);b.disco(6.6,7.6,1.8,'safira',base=5,k=.8,brilho=.12)
+ for x,y,r in((12.8,2.6,1.5),(12.4,12.8,1.2)): b.poligono([(x,y-r*1.4),(x+r*1.4,y),(x,y+r*1.4),(x-r*1.4,y)],'safira',alt=3,c=.8,base=1)
+def bau(b): # depot: baú de madeira com cintas e fecho de ouro
+ b.poligono([(1,7.4),(1,4.6),(3,2.4),(12,2.4),(14,4.6),(14,7.4)],'madeira',alt=4.4,c=2.4,base=1);b.chapa(1,8,14,6.4,'madeira',alt=3,c=1)
+ for x in(3.4,11.6): b.traco([(x,2.8),(x,14)],.9,.9,'ouro',base=4,k=1)
+ b.traco([(1,7.6),(14,7.6)],.8,.8,'ferro',base=4,k=1);b.chapa(6,6.4,3.4,4,'ouro',alt=7,c=.8);b.disco(7.5,8.4,.6,'ferro',base=9,k=.2)
+for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro),('caderno',caderno),('chat',balao),('pata',pata),('poeira',poeira),('bau',bau)): ic(n,f)
 NOMES=[n for n,_ in I]
 if __name__=='__main__': # icones-quests.py usa os desenhos daqui sem gravar nada
  S=Image.new('RGBA',(N*len(I),N))
