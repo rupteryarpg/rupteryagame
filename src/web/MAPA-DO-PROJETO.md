@@ -455,6 +455,9 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
   inicial (`cat_herois.inicio`); apaga Poeira (`star_wallets`) e vitórias de chefe do herói. Nome e skin ficam. Mercado, casa, guilda e party são da conta.
   Ficha antiga copiada em `copia_antes_do_reset`; ouro sai no livro-razão como `excluido`. Recusa em combate (`team_locked_in_combat`) e a partir da 4ª exclusão em 24 h (`limite_exclusoes`, revisao-geral.sql).
   Se for o herói em uso, o cliente entra de novo (`join`).
+- A pergunta (29/12/2026, pedido do dono: "preciso melhorar essa tela no laucher do game"): [excluir-heroi.js](excluir-heroi.js) (`RPExcluir.pergunta`, incluído em world-online.js) e [excluir-heroi.css](excluir-heroi.css), no
+  lugar do `confirm` do navegador, que no programa do Windows abria uma janela branca. Mostra o herói, o nível de agora e o 1, o que sai (`SAI`) e o que fica (`FICA`): as listas seguem `excluir_personagem`; mudou a regra no servidor, mude as duas. O foco
+  nasce no Cancelar, o botão vermelho só vale 0,5 s depois de abrir, e Esc, ×, Cancelar e o toque fora não mudam nada. Ícones `pata`, `poeira` e `bau` em [arte/ui/icones-menu.py](arte/ui/icones-menu.py). Teste: `node servidor/teste/excluir-ui.cjs` (e com `CELULAR=1`).
 
 ### Magias saem da arma
 - `RPArte.arma(o, alvo)` ([efeitos.js](efeitos.js), tabela `ARMA`): ponta da arma no quadro do disparo, medida nas folhas de ataque (virado para a direita, a partir do pé): Mago (22, −10) bola do cajado, Pyromancer (24, −21) mão em chamas, Clériga (30, −19) joia do cajado. Tiro básico (`projectile` em game.js), carga na mão, Q e sopro saem dali.

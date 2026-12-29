@@ -5054,5 +5054,16 @@
 "Pelo preço do Ferreiro, com o Auto farm ligado: a cada # minuto, ou antes se a mochila encher.":"按铁匠的价格出售，需开启自动刷怪：每#分钟一次，背包快满时会提前。",
 "Não vende: acima de Raro, com cadeado, com jóia, encantado, forjado, imbuído, de chefe, de preset ou melhor que o seu.":"不会出售：高于稀有、已锁定、镶有宝石、已附魔、已锻造、已灌注、首领掉落、预设中的，或比你现有更好的物品。",
 "Vendido pelo Auto farm":"自动刷怪售出",
-"Farm manager: estilo de caça, venda e poções (tecla Y)":"刷怪管理：狩猎风格、出售和药水（Y键）"
+"Farm manager: estilo de caça, venda e poções (tecla Y)":"刷怪管理：狩猎风格、出售和药水（Y键）",
+"Você perde":"你将失去",
+"Continua com você":"为你保留",
+"Nível, XP, abates e pontos":"等级、经验、击杀和技能点",
+"Itens, equipamentos e jóias":"物品、装备和宝石",
+"Quests, Caderno e runas":"任务、手册和符文",
+"Poeira Estelar e Ecos":"星尘和回响",
+"Nome e skin":"名称和皮肤",
+"Ouro da conta":"账号金币",
+"Depot e bolsa trancada":"仓库和上锁的袋子",
+"Casa e guilda":"家和公会",
+"Recomeça com o kit inicial":"带着初始装备重新开始"
 }

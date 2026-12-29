@@ -5054,5 +5054,16 @@
 "Pelo preço do Ferreiro, com o Auto farm ligado: a cada # minuto, ou antes se a mochila encher.":"At the Blacksmith's price, with Auto farm on: every # minute, or sooner if the backpack fills up.",
 "Não vende: acima de Raro, com cadeado, com jóia, encantado, forjado, imbuído, de chefe, de preset ou melhor que o seu.":"Never sells: above Rare, locked, with a gem, enchanted, forged, imbued, from bosses, in a preset or better than yours.",
 "Vendido pelo Auto farm":"Sold by Auto farm",
-"Farm manager: estilo de caça, venda e poções (tecla Y)":"Farm manager: hunting style, selling and potions (Y key)"
+"Farm manager: estilo de caça, venda e poções (tecla Y)":"Farm manager: hunting style, selling and potions (Y key)",
+"Você perde":"You lose",
+"Continua com você":"You keep",
+"Nível, XP, abates e pontos":"Level, XP, kills and points",
+"Itens, equipamentos e jóias":"Items, equipment and gems",
+"Quests, Caderno e runas":"Quests, Journal and runes",
+"Poeira Estelar e Ecos":"Stardust and Echoes",
+"Nome e skin":"Name and skin",
+"Ouro da conta":"Account gold",
+"Depot e bolsa trancada":"Depot and locked pouch",
+"Casa e guilda":"Home and guild",
+"Recomeça com o kit inicial":"Starts over with the starter kit"
 }

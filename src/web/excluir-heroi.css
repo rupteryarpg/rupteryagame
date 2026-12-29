@@ -1,0 +1,61 @@
+/* A pergunta antes de excluir um personagem (excluir-heroi.js). Moldura, cabeçalho, letras e botões são os das outras janelas (.gd-win, oficina.css). */
+html body #rp-excluir[open]{display:flex;flex-direction:column;width:min(624px,96vw);max-height:96dvh;overflow:hidden;padding:0}
+html body #rp-excluir>header{flex:none;display:flex;align-items:center;justify-content:space-between}
+html body #rp-excluir .ex-corpo{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+/* O herói no santuário do Lobby. */
+html body #rp-excluir .ex-heroi{display:flex;align-items:center;gap:6px;min-height:136px;border-bottom:2px solid #875b3f;box-shadow:inset 0 2px #120e14;image-rendering:pixelated;
+ background:linear-gradient(90deg,#0b0c1200 26%,#0e0f17e0 48%,#0e0f17 70%),url(arte/entrada/santuario.webp) -245px -168px/720px 480px no-repeat #0e0f17}
+html body #rp-excluir .ex-heroi canvas{flex:none;display:block;width:230px;height:136px;image-rendering:pixelated}
+html body #rp-excluir .ex-quem{flex:1;min-width:0;display:grid;justify-items:start;gap:5px;padding:8px 14px 10px 0}
+html body #rp-excluir:not(#rp-nada):not(#rp-nada2) .ex-nome{font:400 30px/1 var(--of-tipo)!important;color:var(--of-ouro);text-shadow:0 2px #07060a,1px 0 #07060a,-1px 0 #07060a;overflow-wrap:anywhere}
+html body #rp-excluir:not(#rp-nada) .ex-classe{font-size:20px;line-height:1;color:var(--of-papel);text-shadow:0 2px #07060a}
+html body #rp-excluir:not(#rp-nada) .ex-quem small{font-size:18px;line-height:1.05;color:var(--of-nevoa);text-shadow:0 2px #07060a}
+html body #rp-excluir:not(#rp-nada) .ex-nivel{display:flex;align-items:center;gap:9px;margin:2px 0 1px}
+html body #rp-excluir:not(#rp-nada) .ex-nivel em{font:400 22px/1 var(--of-tipo)!important;padding:4px 10px 6px;color:#fff6d6;text-shadow:0 2px #1d1f2a;border:2px solid transparent;border-image:var(--of-p-ouro) 4 fill/8px stretch;image-rendering:pixelated}
+html body #rp-excluir:not(#rp-nada) .ex-nivel .ex-um{color:#ffe9d8;border-image-source:var(--of-p-rubro)}
+html body #rp-excluir .ex-seta{width:12px;height:14px;--s:var(--of-papel);background:linear-gradient(var(--s),var(--s)) 0 6px/8px 2px,linear-gradient(var(--s),var(--s)) 6px 2px/2px 10px,linear-gradient(var(--s),var(--s)) 8px 4px/2px 6px,linear-gradient(var(--s),var(--s)) 10px 6px/2px 2px;background-repeat:no-repeat}
+/* O que sai, em rubro, e o que fica, em verde. */
+html body #rp-excluir .ex-listas{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:14px;padding:11px 14px 4px}
+html body #rp-excluir:not(#rp-nada) h3{margin:0 0 6px;font:400 21px/1 var(--of-tipo)!important;color:var(--c);text-shadow:0 2px #07060a}
+html body #rp-excluir .ex-sai{--c:#ff9d8f;--f:#a83236}html body #rp-excluir .ex-fica{--c:var(--of-menta);--f:#4e8a5c}
+html body #rp-excluir ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+html body #rp-excluir:not(#rp-nada) li{display:flex;align-items:center;gap:9px;min-height:36px;box-sizing:border-box;padding:1px 9px 2px 8px;background:#181724;border-left:3px solid var(--f)}
+html body #rp-excluir:not(#rp-nada) li span{min-width:0;font-size:19px;line-height:1;color:var(--of-papel)}
+html body #rp-excluir .ex-i{flex:none;display:block;width:32px;height:32px;background:url(arte/entrada/ferro-icones.webp) calc(var(--i)*-32px) 0/auto 32px;image-rendering:pixelated}
+/* O aviso e os botões ficam sempre à vista. */
+html body #rp-excluir>footer{flex:none;padding:8px 14px 12px}
+html body #rp-excluir:not(#rp-nada) .ex-aviso{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 9px;padding:1px 10px 2px;border:solid #a83236;border-width:1px 0;background:linear-gradient(90deg,#3f0c1700,#5c1220b0 22% 78%,#3f0c1700)}
+html body #rp-excluir:not(#rp-nada) .ex-aviso span{font-size:21px;line-height:1.05;color:#ffd9c8;text-shadow:0 2px #07060a}
+html body #rp-excluir .gd-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+html body #rp-excluir:not(#rp-nada) .gd-acoes button{min-height:44px;font-size:21px}
+@media(max-width:620px){
+ html body #rp-excluir .ex-heroi{min-height:116px;background-position:0 0,-290px -186px}
+ html body #rp-excluir .ex-heroi canvas{width:auto;height:112px;margin:0 -40px 0 -24px}
+ html body #rp-excluir .ex-quem{padding:6px 8px 8px 0}
+ html body #rp-excluir:not(#rp-nada):not(#rp-nada2) .ex-nome{font-size:25px!important}
+ html body #rp-excluir:not(#rp-nada) .ex-nivel em{font-size:20px!important;padding:3px 7px 5px}
+ html body #rp-excluir .ex-listas{gap:8px;padding:9px 8px 2px}
+ html body #rp-excluir:not(#rp-nada) li{gap:6px;min-height:34px;padding:2px 5px 3px 6px}
+ html body #rp-excluir:not(#rp-nada) li span{font-size:17px}
+ html body #rp-excluir .ex-i{width:16px;height:16px;background-size:auto 16px;background-position-x:calc(var(--i)*-16px)}
+ html body #rp-excluir>footer{padding:7px 8px 9px}
+ html body #rp-excluir:not(#rp-nada) .gd-acoes button{font-size:19px;padding:5px 6px 7px}
+}
+/* Celular deitado: o herói à esquerda, as listas ao lado. */
+@media(max-height:480px) and (orientation:landscape){
+ html body #rp-excluir[open]{width:min(800px,98vw)}
+ html body #rp-excluir>header{padding:3px 10px}
+ html body #rp-excluir .ex-corpo{display:grid;grid-template-columns:214px minmax(0,1fr)}
+ html body #rp-excluir .ex-heroi{flex-direction:column;justify-content:flex-end;gap:0;min-height:0;border-bottom:0;border-right:2px solid #875b3f;background:linear-gradient(#0b0c1200 34%,#0e0f17e0 60%,#0e0f17 80%),url(arte/entrada/santuario.webp) 50% -186px/720px 480px no-repeat #0e0f17}
+ html body #rp-excluir .ex-heroi canvas{width:auto;height:104px;margin:0 0 -8px}
+ html body #rp-excluir .ex-quem{flex:none;justify-items:center;text-align:center;gap:3px;padding:0 6px 6px}
+ html body #rp-excluir:not(#rp-nada):not(#rp-nada2) .ex-nome{font-size:23px!important}
+ html body #rp-excluir:not(#rp-nada) .ex-nivel em{font-size:18px!important;padding:2px 7px 4px}
+ html body #rp-excluir .ex-listas{gap:8px;padding:6px 10px 2px}
+ html body #rp-excluir:not(#rp-nada) li{gap:7px;min-height:28px;padding:1px 6px 2px 7px}html body #rp-excluir ul{gap:3px}
+ html body #rp-excluir:not(#rp-nada) li span{font-size:17px}
+ html body #rp-excluir .ex-i{width:16px;height:16px;background-size:auto 16px;background-position-x:calc(var(--i)*-16px)}
+ html body #rp-excluir>footer{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:5px 10px 7px}
+ html body #rp-excluir:not(#rp-nada) .ex-aviso{margin:0}html body #rp-excluir:not(#rp-nada) .ex-aviso span{font-size:18px}
+ html body #rp-excluir:not(#rp-nada) .gd-acoes button{min-height:38px;font-size:19px}
+}
