@@ -239,7 +239,7 @@ async function join(nick){
  window.rpAccount.load(profile,skin);
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
  const first=await rpc('sync',{...state(),stellar:true});if(!first.self)throw Error('O servidor não confirmou sua entrada.');
- online=true;lastGood=Date.now();connection(true);apply(first);RPVip.receber(first.vip);worldState(first);const fora=first.offline;delete first.offline;
+ online=true;lastGood=Date.now();connection(true);apply(first);RPVip.receber(first.vip);window.RPFarm?.recompra(first.recompra);worldState(first);const fora=first.offline;delete first.offline;
  window.RPCaderno?.receber(result.caderno);hideEntry();go();msg('Conectado ao mundo de Rupterya');for(const r of result.premios||[])award(r);RPOffline.receber(fora);
 }
 nameForm.onsubmit=async e=>{e.preventDefault();if(joining)return;lock(true);try{await join($id('rp-name-input').value)}catch(e){failEntry(e)}finally{lock(false)}};

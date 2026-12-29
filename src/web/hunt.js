@@ -701,8 +701,9 @@ function regiao(){
     const l=RPClerig.opcoes(),k=JSON.stringify([RPClerig.escolha(),l]);if(curaEl.dataset.k===k)return;curaEl.dataset.k=k;
     curaEl.replaceChildren(...l.map(([id,nome,nick])=>{const b=document.createElement('button');b.type='button';b.textContent=nome;b.translate=!nick;b.setAttribute('aria-pressed',String(id===RPClerig.escolha()));b.onclick=()=>{RPClerig.escolher(id);pintarCura()};return b}))
   }
+// @include recompra-vip.js
   // Poções: para vida e mana, a % que dispara e o tamanho.
-  const pocoesEl=document.createElement('div');pocoesEl.className='pc';janela.append(pocoesEl);
+  const pocoesEl=document.createElement('div');pocoesEl.className='pc';janela.append(pocoesEl,recompra.painel);
   function pintarPocoes(){
     const g=gestor(),blocos=[],qtd=Object.values(POCOES).flat().map(id=>id==='pocoes'?p.pots:(window.rupteryaRPG?.bag?.()||[]).filter(v=>v===id).length);
     const chave=JSON.stringify([p.id,p.level,g,qtd]);if(pocoesEl.dataset.k===chave)return;pocoesEl.dataset.k=chave;
@@ -738,7 +739,7 @@ function regiao(){
     if(!p)return;const e=estilo();
     setTxt(btnEstilo,'Farm: '+e.nome+(e.tipo==='kite'||e.tipo==='box'?' '+e.juntar:'')+' (Y)');
     if(janela.hidden)return;
-    pintarPocoes();pintarAlvo();pintarCura();window.RPFiltro?.pinta();window.RPVendaCaca?.pinta();if(!offlineEl&&window.RPOffline){offlineEl=RPOffline.painel();opcoesEl.previousElementSibling.before(offlineEl)}window.RPOffline?.pinta();
+    pintarPocoes();recompra.pinta();pintarAlvo();pintarCura();window.RPFiltro?.pinta();window.RPVendaCaca?.pinta();if(!offlineEl&&window.RPOffline){offlineEl=RPOffline.painel();opcoesEl.previousElementSibling.before(offlineEl)}window.RPOffline?.pinta();
     const chave=p.id+e.tipo;if(opcoesEl.dataset.k!==chave){opcoesEl.dataset.k=chave;opcoesEl.replaceChildren(...Object.entries(e.opcoes).map(([tipo,[nome,texto]])=>{
       const b=document.createElement('button'),t=document.createElement('strong'),d=document.createElement('small');b.type='button';t.textContent=nome;d.textContent=texto;b.append(t,d);
       b.setAttribute('aria-pressed',String(tipo===e.tipo));b.onclick=()=>{escolher({tipo});pintarEstilo()};return b}))}
@@ -885,7 +886,10 @@ function regiao(){
   }
   pintar();
   setInterval(pintar, 250);
-  setInterval(()=>window.RPVendaCaca?.tique(F.on&&!!huntArea()&&!huntArea().room),1000);
+  setInterval(()=>{
+    const zona=F.on&&huntArea(),cacando=!!zona&&!zona.room;
+    window.RPVendaCaca?.tique(cacando);recompra.tique(cacando)
+  },1000);
   setInterval(()=>window.RPOffline?.tique(!!huntArea()&&!huntArea().room),1000);
 
   function abrirPainel(abrir) {

@@ -5291,5 +5291,12 @@
 "da XP perdida ao morrer":"de la XP perdida al morir",
 "sem levar golpe já liberam a volta para a cidade, em vez de # s":"sin recibir golpes ya permiten volver a la ciudad, en vez de # s",
 "Baú: +# ouro":"Cofre: +# de oro",
-"Baú Mímico abriu a barriga: +# de ouro.":"El Cofre Mímico abrió la barriga: +# de oro."
+"Baú Mímico abriu a barriga: +# de ouro.":"El Cofre Mímico abrió la barriga: +# de oro.",
+"Recompra VIP":"Reposición VIP",
+"Ligada":"Activada",
+"Sem atalho":"Sin acceso",
+"Ative o VIP na Loja para recomprar.":"Activa el VIP en la Tienda para reponer.",
+"No Auto farm, quando acabar, compra 100 pelo valor indicado.":"Cuando se agoten, el farmeo automático comprará 100 por el precio indicado.",
+"Recompra de poções":"Reposición de pociones",
+"Ative vida e mana no Farm manager. Usa o seu ouro.":"Activa vida y maná en el gestor de farmeo. Se usa tu oro."
 }

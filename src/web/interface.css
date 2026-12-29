@@ -228,6 +228,16 @@ html body #rp-estilo :is(.tm,.al){padding:2px 8px 4px;gap:3px}
 html body #rp-estilo :is(.tm,.al) button{font-size:16px!important;padding:3px 0 5px!important;min-height:28px;letter-spacing:0;white-space:nowrap}
 html body #rp-estilo .qt button{min-width:34px;min-height:28px;padding:0 0 2px!important}
 html body #rp-estilo .pc{padding-bottom:4px}
+/* Recompra VIP ao lado dos controles de poção do Farm manager. */
+html body #rp-recompra{border-top:1px solid #493f3a;padding-bottom:8px}
+html body #rp-recompra .rv-linha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px 8px 0}
+html body #rp-recompra .rv-linha button{display:grid;justify-items:center;gap:2px;min-width:0;padding:6px 2px 8px!important;line-height:1.08;white-space:normal}
+html body #rp-recompra .rv-linha button b{display:flex;align-items:center;justify-content:center;color:#ffaea0}
+html body #rp-recompra .rv-linha button b .kt-icon{width:32px;height:32px;transform:scale(.83);margin:-3px 2px -3px -5px}
+html body #rp-recompra .rv-linha button[data-tipo=mana] b{color:#98d9ff}
+html body #rp-recompra .rv-linha button small{color:#d2c5ac}
+html body #rp-recompra .rv-linha [aria-pressed=true] small:last-child{color:#c5ffa8}
+html body #rp-recompra .pc-nota{color:#c9bd9f}
 /* Vender na caçada (venda-caca.js): três raridades em cima, espólio e jóias embaixo, com quantos há na mochila. */
 html body #rp-estilo #rp-venda{border-top:1px solid #3b3e54;margin-top:2px;padding-bottom:6px}
 html body #rp-estilo .vd-tipos{display:flex;flex-wrap:wrap;gap:3px;padding:4px 8px}

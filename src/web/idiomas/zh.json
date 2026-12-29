@@ -5291,5 +5291,12 @@
 "da XP perdida ao morrer":"死亡损失的经验",
 "sem levar golpe já liberam a volta para a cidade, em vez de # s":"未受击即可返回城镇，原为 # 秒",
 "Baú: +# ouro":"宝箱：+# 金币",
-"Baú Mímico abriu a barriga: +# de ouro.":"宝箱怪张开了肚子：+# 金币。"
+"Baú Mímico abriu a barriga: +# de ouro.":"宝箱怪张开了肚子：+# 金币。",
+"Recompra VIP":"VIP自动补给",
+"Ligada":"开启",
+"Sem atalho":"未设置",
+"Ative o VIP na Loja para recomprar.":"在商店开启VIP来自动补给。",
+"No Auto farm, quando acabar, compra 100 pelo valor indicado.":"自动狩猎时，药水用完后会按显示的价格购买100瓶。",
+"Recompra de poções":"自动购买药水",
+"Ative vida e mana no Farm manager. Usa o seu ouro.":"在狩猎管理中开启生命和法力药水补给。消耗你的金币。"
 }

@@ -8,6 +8,7 @@ const RPVitrine=window.RPVitrine=(()=>{
  // [ícone da folha ferro-icones, nome, explicação, já está no jogo?]
  const DA={offline:[1,'12 horas de farm offline','Sem VIP são 6 horas.',()=>!!window.RPOffline],
   filtro:[0,'Filtro item por item nas caçadas','Você marca o que o herói pega e o que ele deixa no chão.',()=>!!window.RPFiltro],
+  recompra:[10,'Recompra de poções','Ative vida e mana no Farm manager. Usa o seu ouro.',()=>!!window.RPFarm?.recompra],
   deposito:[29,'Depot com 60 espaços','Sem VIP são 30.',()=>true],
   bolsa:[10,'Bolsa trancada de graça','Tirar um item dela não custa ouro.',()=>true]};
  let d=null,loja=null,foco='vip',ocupado=false,fala='',ruim=false,ganhou=false,serie=0,relogio=0,quadro=0;const VISTO='rp-loja-vista';
@@ -47,7 +48,7 @@ const RPVitrine=window.RPVitrine=(()=>{
   st.textContent=fala;st.hidden=!fala;pe.append(st);if(b){b.classList.add('lv-botao');pe.append(b)}const lista=RPJanela.rola(el('div','lv-rola'));lista.append(l);F.replaceChildren(t,lista,pe);d.classList.toggle('lv-vip',!!ativo)
  }
  // ---------- pedidos ----------
- const recebe=r=>{if(!r||!r.produtos)return false;loja={gratis:r.gratis===true,produtos:r.produtos,da:r.da};window.RPVip?.receber(r.vip);return true};
+ const recebe=r=>{if(!r||!r.produtos)return false;loja={gratis:r.gratis===true,produtos:r.produtos,da:r.da};window.RPVip?.receber(r.vip);window.RPFarm?.recompra(r.da?.includes('recompra'));return true};
  async function busca(){
   const s=++serie;ruim=false;fala='';loja=null;pinta();
   try{const r=await RPWorld.api('rp_loja','abrir');if(s!==serie)return;if(!recebe(r))throw 0}catch{if(s!==serie)return;ruim=true;fala='Sem resposta do servidor. Tente de novo.'}
