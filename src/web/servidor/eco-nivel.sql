@@ -5,7 +5,7 @@
 --     muda. A vida é conta daqui (eco_forca); o dano no herói é conta do jogo de cada um, com os mesmos números (ecos.js).
 --  3. Peças Eco e espólios do Eco: pedem o nível 50 (era 68). Os atributos são os mesmos, e nenhuma peça de conta alguma é trocada.
 -- As chances, o ouro e o XP do Eco não mudam. Um Eco que já esteja na luta termina com a vida com que nasceu.
--- Entra por último. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada nem desfaz um número trocado depois. Volta: desfazer-eco-nivel.sql.
+-- Entra por último, e de novo se classes-itens.sql rodar outra vez (traz o 68 escrito). Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada nem desfaz um número trocado depois. Volta: desfazer-eco-nivel.sql.
 create or replace function rp_pixel_private.eco_forca(n int) returns numeric language sql stable set search_path to '' as $$
   select coalesce((select least(1,greatest(e.p,e.p+(1-e.p)*(n-e.de)/greatest(1,e.ate-e.de))) from
     (select (s.valor->'eco'->>'comeca')::numeric p,(s.valor->'eco'->>'nivel')::numeric de,(s.valor->'eco'->>'cheio')::numeric ate from rp_pixel_private.cat_config s where s.chave='salas') e),1)
