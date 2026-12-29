@@ -15,7 +15,9 @@ const RPFiltro=window.RPFiltro=(()=>{
  const quantos=n=>fmt(n)+(n===1?' item':' itens');
  // ── O servidor
  function recebeLista(a,q){vip=!!a.vip;guardado=JSON.stringify(a.deixa||[]);deixa=new Set(a.deixa||[]);de=q;falhou=0;visto=''}
+ let ouve=null; // vip.js entra depois deste arquivo
  async function carrega(){
+  ouve||=window.RPVip?.muda(v=>{if(vip===v||!pronto())return;vip=v;if(aberto())monta();pinta()}); // ganhou ou perdeu o VIP com o jogo aberto
   const q=dono();if(pedindo||!window.RPWorld?.live()||performance.now()-tentou<4000&&falhou)return;pedindo=true;tentou=performance.now();
   try{const a=await RPWorld.doing('filtro',{acao:'ver'});if(a.erro)throw Error(a.erro);if(q===dono()){recebeLista(a,q);chao=new Map()}}
   catch{falhou=1}finally{pedindo=false;visto='';if(aberto())monta();pinta()}
