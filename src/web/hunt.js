@@ -39,7 +39,7 @@
       maiorGolpe: 0,
       maiorGolpeEm: "",
     };
-    window.RPVendaCaca?.zera();
+    window.RPVendaCaca?.zera();window.RPFiltro?.zera();
   }
   novaSessao();
 
@@ -729,13 +729,14 @@ function regiao(){
     const nota=document.createElement('small');nota.className='pc-nota';nota.textContent=RPPocao.config()?'Vale também para a tecla H. A escolhida vai para o atalho. Se acabar, usa a que tiver. Se apanhar muito, bebe antes.':'Vale também para a tecla H. A poção escolhida vai para o atalho, com quantas restam. Se acabar, usa a que tiver.';
     pocoesEl.replaceChildren(...blocos,nota)
   }
-  // Vender na caçada: a escolha e o que já foi vendido (venda-caca.js).
+  // O que pegar, item por item, só VIP (filtro-caca.js). Depois, vender na caçada: a escolha e o que já foi vendido (venda-caca.js).
+  if(window.RPFiltro)pocoesEl.before(RPFiltro.painel());
   if(window.RPVendaCaca)pocoesEl.before(RPVendaCaca.painel());
   function pintarEstilo(){
     if(!p)return;const e=estilo();
     setTxt(btnEstilo,'Farm: '+e.nome+(e.tipo==='kite'||e.tipo==='box'?' '+e.juntar:'')+' (Y)');
     if(janela.hidden)return;
-    pintarPocoes();pintarAlvo();pintarCura();window.RPVendaCaca?.pinta();
+    pintarPocoes();pintarAlvo();pintarCura();window.RPFiltro?.pinta();window.RPVendaCaca?.pinta();
     const chave=p.id+e.tipo;if(opcoesEl.dataset.k!==chave){opcoesEl.dataset.k=chave;opcoesEl.replaceChildren(...Object.entries(e.opcoes).map(([tipo,[nome,texto]])=>{
       const b=document.createElement('button'),t=document.createElement('strong'),d=document.createElement('small');b.type='button';t.textContent=nome;d.textContent=texto;b.append(t,d);
       b.setAttribute('aria-pressed',String(tipo===e.tipo));b.onclick=()=>{escolher({tipo});pintarEstilo()};return b}))}
