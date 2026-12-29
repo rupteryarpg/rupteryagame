@@ -640,6 +640,7 @@ Regra do dono, nas palavras dele: "os itens gerais eles eram pra ir do level 1 a
 
 ### Pets (24/12/2026)
 - **Tabela:** `pets.json` (22 pets que caem e 3 de quest: nome, raridade, efeitos `ef`, onde caem e 1 em quantos). O jogo e o servidor (`cat_config` 'pets') usam a mesma; mudou, rode `npm run catalogo` e aplique o catálogo.
+- **Teto por raridade (dono, 29/12/2026: "se for 6 ele deveer no minimo mitico"):** 6% ou mais na chance de cair item só do Mítico para cima. O Filhote de Grifo (Épico) baixou de 6 para 3.
 - **Item:** `pets-itens.js` cria `pet-<id>` no livro de itens, com os textos. Cai na mochila, vai para a coleção em Adotar, volta para a mochila para vender no Mercado. A venda de espólio não leva pet.
 - **Servidor:** `servidor/pets.sql` (volta: `desfazer-pets.sql`; só o bônus de drop nos chefes: `desfazer-pets-chefes.sql`; teste: `servidor/teste/pets.cjs`). Sorteia a queda (hunt, sala de chefe, Eco e Baú do Premier; Elite multiplica), guarda `c.pets = {tem, ativo}` e conta ouro, XP, drop, dano, crítico, mana e dano verdadeiro.
 - **No jogo:** `pets.js` cuida do companheiro na tela, da janela (`#rp-pets`) e dos efeitos de vida e movimento: cura, escudo, esquiva, redução, latido e ressuscitar. Só contra monstros. Nível 20. A distância do herói está em `LONGE` (parado 72 px, andando 60; quem voa, 74 e 59; Fênix, 70 e 48); `lugar` não deixa o pet entrar em parede nem sair do mapa: encostado, ele troca de lado ou desce uma linha.
