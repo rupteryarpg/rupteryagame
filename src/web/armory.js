@@ -110,9 +110,21 @@ function normalize(saved,id,level){
    const i=book.get(k);if(!i)continue;
    if(!ringSlot(key,i)||reason(i,id,level,eq))held.push(k);else eq[key]=k
  }
- if(Array.isArray(saved?.bag))for(const k of saved.bag)if(book.has(k))bag.push(k);
- bag.push(...held);
- return {equipment:eq,bag}
+ // Uma aba antiga pode não conhecer um item novo. Guarde a posição de cada cópia na ficha
+ // antes de filtrar: duas peças iguais podem ter marcas (e jóias ou cadeados) diferentes.
+ const original=Array.isArray(saved?.bag)?saved.bag:[];
+ let posicoes=null;
+ for(const [n,k] of original.entries()){
+   if(!book.has(k)){posicoes??=[];continue}
+   if(posicoes)posicoes[bag.length]=n;
+   bag.push(k)
+ }
+ // abrir_bolsa acrescenta os equipamentos que saíram do corpo no final da mochila.
+ for(const [n,k] of held.entries()){
+   if(posicoes)posicoes[bag.length]=original.length+n;
+   bag.push(k)
+ }
+ return {equipment:eq,bag,posicoes}
 }
 function next(state,id,level,op,key,target=''){
  const eq={...state.equipment},bag=state.bag.slice();
