@@ -76,7 +76,7 @@ function rangeSQM(c){return ['arch','mage','pyro','clerig'].includes(c.id)?3:1}
 // Monstro também não pisa na casa dos outros jogadores (luta-junta.js). Herói passa pelo outro, como sempre.
 function occupied(gx,gy,self){const em=o=>o&&o!==self&&!o.dead&&!(self===p&&o.id==='cat')&&((o.gx===gx&&o.gy===gy)||(o.step&&o.step.fgx===gx&&o.step.fgy===gy));return !!em(p)||monsters.some(em)||self!==p&&!!window.RPLuta?.vizinhos().some(em)}
 // `sobe`: quantas linhas acima de onde nasce o bicho pode ir. É do chefe alto que, na linha do fundo, ficaria com o rosto atrás da barra de vida.
-function canStep(o,gx,gy,dx,dy){return !!(dx||dy)&&!(o!==p&&portalAt(gx+dx,gy+dy))&&terrainStep(gx,gy,dx,dy)&&!(o.cfg?.sobe!=null&&o.home&&gy+dy<o.home.gy-o.cfg.sobe)&&!occupied(gx+dx,gy+dy,o)}
+function canStep(o,gx,gy,dx,dy){return !!(dx||dy)&&!(o!==p&&Frontier.porta(gx+dx,gy+dy))&&terrainStep(gx,gy,dx,dy)&&!(o.cfg?.sobe!=null&&o.home&&gy+dy<o.home.gy-o.cfg.sobe)&&!occupied(gx+dx,gy+dy,o)}
 function place(o,gx,gy){Object.assign(o,center(gx,gy));o.step=null;o.moving=false}
 function settle(o){if(o.step)place(o,o.gx,o.gy)}
 function nearestFree(o,wanted){let t=atCell(wanted),best=null,dist=Infinity;if(walkable(t.gx,t.gy)&&!occupied(t.gx,t.gy,o))return center(t.gx,t.gy);const hz=Frontier.huntAt(t);for(let y=hz?.base||0;y<(hz?hz.base+48:ROWS);y++)for(let x=0;x<(hz?64:COLS);x++)if(walkable(x,y)&&!occupied(x,y,o)){let d=(x-t.gx)**2+(y-t.gy)**2;if(d<dist){best=center(x,y);dist=d}}return best}
@@ -101,7 +101,7 @@ function pathfind(o,b,range=0,closest=false){const dest=atCell(b),start=atCell(o
   if(h<bestH||(h===bestH&&score.get(cur)<score.get(best))){bestH=h;best=cur}
   if(goal(cur))return result(cur);closed.add(cur);
   for(let [dx,dy] of DIRS){if(!canStep(o,t.gx,t.gy,dx,dy))continue;
-  if(o===p&&portalAt(t.gx+dx,t.gy+dy)&&(t.gx+dx!==dest.gx||t.gy+dy!==dest.gy))continue;let ni=idx(t.gx+dx,t.gy+dy);if(closed.has(ni))continue;let cost=score.get(cur)+(dx&&dy?DIAGONAL_DELAY:1);if(cost<(score.get(ni)??Infinity)){score.set(ni,cost);prev.set(ni,cur);if(!open.includes(ni))open.push(ni)}}
+  if(o===p&&Frontier.desvia(t.gx+dx,t.gy+dy,start,range?null:dest))continue;let ni=idx(t.gx+dx,t.gy+dy);if(closed.has(ni))continue;let cost=score.get(cur)+(dx&&dy?DIAGONAL_DELAY:1);if(cost<(score.get(ni)??Infinity)){score.set(ni,cost);prev.set(ni,cur);if(!open.includes(ni))open.push(ni)}}
  }return closest?result(best):[]
 }
 function follow(o,pts,speed){if(o.step)return true;while(pts.length&&same(o,pts[0]))pts.shift();if(!pts.length)return false;let t=pts[0],dx=t.gx-o.gx,dy=t.gy-o.gy;if(Math.abs(dx)>1||Math.abs(dy)>1||!startStep(o,dx,dy,speed))return false;pts.shift();return true}
@@ -354,7 +354,9 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
   if(golpePedido){const {k,ate}=golpePedido;if(worldTime>=ate||p.samDash)golpePedido=null;else if(!p.step){golpePedido=null;if(k==='a')attack();else skill(k);firma(.2)}}
   if(keys[' ']&&!p.step)attack();
   if(podeAndar()){
-   if(manual||pendingDir){let d=manual?dir:pendingDir;pendingDir=null;auto=false;path=[];clickMark=null;startStep(p,d.dx,d.dy,p.c.speed)}
+   if(manual||pendingDir){let d=manual?dir:pendingDir;pendingDir=null;auto=false;path=[];clickMark=null;
+    // Torto contra a beira do chão, segue por ela em vez de travar.
+    if(!startStep(p,d.dx,d.dy,p.c.speed)&&d.dx&&d.dy&&!terrainStep(p.gx,p.gy,d.dx,d.dy))startStep(p,d.dx,0,p.c.speed)}
    else if(auto&&target&&!target.dead){
     if(tileDistance(p,target)>rangeSQM(p.c)||(target.cfg.front&&(Frontier.locate(p)?.id!==target.cfg.zone||!Frontier.sight(p,target)))||Frontier.sheltered(p)){
      if(worldTime>=(p.nextChase||0)||!path.length){path=pathfind(p,target,Frontier.sheltered(p)?1:target.cfg.front&&(Frontier.locate(p)?.id!==target.cfg.zone||!Frontier.sight(p,target))?1:rangeSQM(p.c));p.nextChase=worldTime+.3}
@@ -698,7 +700,12 @@ function paint(){
   }
  }
 }
-const gate=(x,y)=>doors.get(y*64+x);
+// Passagens (MAPA, "Pisou na seta, passou"). `porta`: a última coluna. `gate`: também as casas das setas, para o herói.
+const porta=(x,y)=>doors.get(y*64+x);
+function gate(x,y){const o=porta(x,y);if(o||x>7&&x<56)return o;const d=x>31?1:-1,n=d>0?63-x:x;return n<Lateral.casasDaSeta(d,viewport.width,viewport.height)?porta(d>0?63:0,y):undefined}
+const mesma=(a,b)=>!!a&&!!b&&a.gx===b.gx&&Math.abs(a.gy-b.gy)<Lateral.linhas;
+// Caminho, Auto e empurrão não pisam nas setas, a não ser que o destino (`ate`) seja elas; quem já está nelas (`de`) só não chega mais perto da ponta.
+function desvia(x,y,de,ate){const g=gate(x,y);return !!g&&!(ate&&mesma(g,gate(ate.gx,ate.gy)))&&!(mesma(g,gate(de.gx,de.gy))&&Math.abs(x-g.gx)>=Math.abs(de.gx-g.gx))}
 // Só a casa é área segura. Imune por 5 s só quem chega a uma hunt com o PvP ligado, e a próxima só 1 min 30 s depois; bateu em
 // qualquer coisa, acabou. Quem decide é o servidor (servidor/pvp-batalha.sql) e o jogo só mostra: world-online.js → apply (self.imune).
 // nearGate guarda a regra antiga de posição, usada só para não criar Ecos e monstros de teste em cima das entradas.
@@ -707,7 +714,7 @@ function nearGate(o){const z=huntAt(o);return !z?.id||z.safe.some(([x,y])=>Math.
 const pools=new Map();
 let poolID=0;
 function populateHunts(){
- pools.clear();poolID=0;lastDoor=null;
+ pools.clear();poolID=0;chegada=null;
  for(const z of special)bando(z);
  monsters=pools.get(0);syncButton()
 }
@@ -1044,8 +1051,10 @@ RAW.w_hunt=units.w_hunt;
 MOB_TYPES.w_hunt={front:true,passive:true,name:'Casa de Caça',hp:1,range:0,xp:0,gold:0,dmg:0,speed:0,zone:-1,bar:55};
 MOB_TYPES.w_depot={...MOB_TYPES.w_hunt};MOB_TYPES.w_quests={...MOB_TYPES.w_hunt};
 for(const h of hosts)Object.assign(MOB_TYPES[h.id],{name:h.name,bar:h.bar,town:true});
-let lastDoor=null,espera=null; // espera: a passagem fechada em que o herói está parado; quando ela abre, ele atravessa
-function travel(point,name){
+// chegada: setas em que ele está sem ter andado até elas; só atravessa se for para a ponta. espera: passagem fechada em que ele está; abriu, atravessa.
+let chegada=null,espera=null;
+function chegou(){const o=gate(p.gx,p.gy);chegada=o?{o,gx:p.gx}:null;espera=null}
+function travel(point,name,de){
  if(!ready||p.dead)return;
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
  if(!Lateral.de(huntAt(center(...point)))){point=START;name='Praça Central'} // andar vago: vai para a cidade
@@ -1056,17 +1065,18 @@ function travel(point,name){
  const q=nearestFree(p,center(...point));if(!q)return;
  clearSam();keys={};target=null;auto=false;path=[];walkGoal=clickMark=pendingDir=null;
  shots=[];particles=[];floaters=[];p.pendingHit=null;p.slowUntil=0;place(p,q.gx,q.gy);
- lastDoor=gate(q.gx,q.gy);espera=null;portalLock=worldTime+.35;
+ chegou();portalLock=worldTime+.35;
  window.RPClassFX?.teleport(q.x,q.y);
- window.dispatchEvent(new CustomEvent('rp-hunt-travel',{detail:q}));
+ window.dispatchEvent(new CustomEvent('rp-hunt-travel',{detail:de?{...q,de}:q}));
  syncButton();updateCamera(0,true);updateUI();notify(name);log(name,'good')
 }
 function cross(){
  if(!p||p.dead||p.step||p.samDash)return;
- const o=gate(p.gx,p.gy);if(!o){lastDoor=espera=null;return}
- if(worldTime<portalLock||lastDoor===o&&espera!==o)return;
- if(window.RPDungeon?.barra(o,espera===o)){lastDoor=espera=o;return}
- travel(o.dest,o.label)
+ const o=gate(p.gx,p.gy);if(!o){chegada=espera=null;return}
+ if(worldTime<portalLock||mesma(chegada?.o,o)&&Math.abs(p.gx-o.gx)>=Math.abs(chegada.gx-o.gx))return;
+ if(window.RHUNT?.sozinho?.()){chegada={o,gx:p.gx};return}
+ if(window.RPDungeon?.barra(o,mesma(espera,o))){espera=o;return}
+ travel(o.dest,o.label,{x:p.x,y:p.y})
 }
 // Letreiro em pixel art: miolo com o tijolo do tileset das ruínas, moldura de pedra areia com luz de cima,
 // pregos dourados e uma gema na cor do destino. Fica guardado por texto, cor e tamanho.
@@ -1732,7 +1742,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {limpaChao:m=>{hazards=hazards.filter(h=>h.m!==m)},enterRoom,dropRoom,noNivel,repovoar,renivelar,travel,cena:pintaCena,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {limpaChao:m=>{hazards=hazards.filter(h=>h.m!==m)},enterRoom,dropRoom,noNivel,repovoar,renivelar,travel,cena:pintaCena,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,porta,desvia,chegou,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.

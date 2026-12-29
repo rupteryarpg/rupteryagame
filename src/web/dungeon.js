@@ -241,7 +241,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   const z=Frontier.huntAt(p),q=entrada?center(entrada.x,z.base+Lateral.faixa(z,p).y0+1):center(Math.floor(lugarBau().x/T),z.base+L[3]+1)
   indo={ate:worldTime+20,x:q.gx};Frontier.routeStep(q)
  }
- // Descer só com o andar limpo (o servidor confere). Subir é livre. `calado`: o herói já está na ponta e já foi avisado (cross, em game.js).
+ // Descer só com o andar limpo (o servidor confere). Subir é livre. `calado`: já foi avisado.
  function barra(o,calado){
   const n=andar(o);if(n<0||n>2||o.gx!==63)return false;if(!corrida)return !!calado
   if(doEvento()){if(RPRuptura.passa(n))return false;if(!calado)notify(RPRuptura.porque(n,vivos));return true}

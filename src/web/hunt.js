@@ -194,8 +194,10 @@ function regiao(){
     return null
   }
   const vazio = () => naDungeon() ? window.RPRuptura?.esperaHorda() ? 'Esperando a próxima horda' : 'Andar limpo · siga para a descida' : 'Esperando monstros nascerem';
+  // O ponto de caça nunca fica em cima das setas do chão.
+  function foraDaSeta() { let gx = p.gx; while (portalAt(gx, p.gy)) gx += gx > 31 ? -1 : 1; return { gx, gy: p.gy }; }
   function setAnchor() {
-    F.anchor = { gx: p.gx, gy: p.gy };
+    F.anchor = foraDaSeta();
     F.region = regiao();
   }
   function farmOn() {
@@ -339,7 +341,7 @@ function regiao(){
     path = pathfind(p, destino, 0, true);
   }
 
-  const passo=(gx,gy,dx,dy)=>canStep(p,gx,gy,dx,dy)&&!portalAt(gx+dx,gy+dy);
+  const passo=(gx,gy,dx,dy)=>canStep(p,gx,gy,dx,dy)&&!Frontier.desvia(gx+dx,gy+dy,{gx,gy});
   function andar(d){
     auto=false;path=[];walkGoal=null;
     if(d&&podeAndar()&&startStep(p,d[0],d[1],p.c.speed))F.ultimoPasso=d;
@@ -392,7 +394,7 @@ function regiao(){
       }
       F.fase='lutar'
     }
-    F.anchor={gx:p.gx,gy:p.gy};
+    F.anchor=foraDaSeta();
     // 2. Kite: com o golpe pronto, para e bate; enquanto ele recarrega, anda se alguém está perto demais. Da área marcada sai antes de tudo.
     if(kite){
       const marcado=atras.some(m=>m.bite?.big&&tileDistance(m.bite.at,p)<=1||m.wind?.cells.some(c=>same(c,p)));
@@ -457,7 +459,7 @@ function regiao(){
     if (!l) { if (F.seguindo) { F.seguindo = null; setAnchor(); log("Auto farm: caçando por conta própria.", ""); } return false; }
     if (F.seguindo !== l.id) { F.seguindo = l.id; log("Auto farm: seguindo " + l.nick + " (líder da party).", "good"); }
     const pos = casa(l), dLider = tileDistance(p, pos);
-    F.anchor = { gx: p.gx, gy: p.gy };
+    F.anchor = foraDaSeta();
     let alvo = Number.isInteger(l.alvo) ? monsters.find((m) => m.index === l.alvo && !m.dead && !m.passive && sente(m)) : null;
     // O alvo do líder chega com até meio segundo de atraso: enquanto isso, ajuda com quem está colado nele.
     if (!alvo) alvo = monsters.filter((m) => !m.dead && !m.passive && sente(m) && tileDistance(m, pos) <= 2).sort((a, b) => tileDistance(a, pos) - tileDistance(b, pos))[0] || null;
@@ -950,7 +952,7 @@ function regiao(){
     },
     versao: "hunt-3",reward,
     sessao: () => JSON.parse(JSON.stringify(S)),
-    farm: () => ({ on: F.on, status: F.status, anchor: F.anchor, region: F.region, fase: F.fase }),estilo:()=>estilo(),escolher,
+    farm: () => ({ on: F.on, status: F.status, anchor: F.anchor, region: F.region, fase: F.fase }),sozinho:()=>F.on&&!F.andandoManual,estilo:()=>estilo(),escolher,
     ligar: farmOn,
     desligar: () => farmOff(null),
   };

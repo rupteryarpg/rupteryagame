@@ -175,11 +175,15 @@ const Lateral=(()=>{
   const ponto=(i,j,q)=>{g.fillStyle=q;g.fillRect(d>0?i:24-i,j,1,1)},tem=(i,j)=>{const m=j>=0&&j<27?13-abs(13-j):-1;return m>=0&&i>=m&&i<m+9}
   for(let j=-1;j<28;j++)for(let i=-1;i<24;i++)if(tem(i,j)){const m=13-abs(13-j);ponto(i+1,j+1,i===m+8||j===0?luz:j<14?cor:i===m?sombra:j>24?sombra:(i+j)%7?cor:sombra)}else if(tem(i-1,j)||tem(i+1,j)||tem(i,j-1)||tem(i,j+1))ponto(i+1,j+1,'#17100c')
   return prontas[k]=c}
- // Onde ficam as setas de cada ponta da faixa. O desenho e o toque (naPassagem) usam a mesma conta.
+ // As setas de cada ponta da faixa, para o desenho e o toque.
  const nomes={} // largura de cada nome de trecho, medida ao desenhar
+ // Do fim do chão ao meio das setas. No celular deitado os botões e o painel ficam nas pontas.
+ const recuo=(d,vw,vh)=>vw>vh&&document.body.classList.contains('rp-touch')?(d>0?112:78):46
+ // Quantas casas de cada ponta têm o meio em cima das setas (30 px para cada lado): pisar nelas atravessa.
+ api.casasDaSeta=(d,vw,vh)=>floor((recuo(d,vw,vh)+30-T/2)/T)+1
  function pontas(z,f,vw,vh){
-  const Z=de(z),deitado=vw>vh&&document.body.classList.contains('rp-touch') // no celular deitado os botões e o painel ficam nas pontas
-  return (Z.passagens||[]).filter(q=>q.y0===f.y0).map(q=>{const d=q.x>31?1:-1,fora=deitado?(d>0?112:78):46
+  const Z=de(z)
+  return (Z.passagens||[]).filter(q=>q.y0===f.y0).map(q=>{const d=q.x>31?1:-1,fora=recuo(d,vw,vh)
    return {q,d,x:f.x0*T+(d>0?(f.x1-f.x0+1)*T-fora:fora),nome:(q.zona?q:Z.faixas.find(g=>q.para[1]>=g.y0&&q.para[1]<g.y0+LINHAS)).nome}})
  }
  function setas(c,z,f,cx,vw,vh,t){
@@ -190,8 +194,7 @@ const Lateral=(()=>{
    c.globalAlpha=1;c.font='13px Jersey,monospace';c.textAlign=d>0?'right':'left';c.lineWidth=3;c.strokeStyle='#1c1410';const tx=x+d*30,ty=yh+68
    nomes[nome]=c.measureText(nome).width;c.strokeText(nome,tx,ty);c.fillStyle=fechada?'#b3a99c':d>0?'#ffe2a0':'#cfe9ff';c.fillText(nome,tx,ty)}
  }
- // Tocar ou clicar nas setas, no nome do trecho ou depois do fim do chão leva pela passagem: devolve a casa dela, na linha do herói. A passagem é só a
- // última coluna e as setas ficam antes; sem isto, quem tocava nelas parava a uma ou duas casas de atravessar.
+ // Tocou nas setas, no nome do trecho ou depois do fim do chão: a casa da passagem, na linha do herói.
  api.naPassagem=(z,foco,o,vw,vh)=>{
   if(!de(z))return null;const f=api.faixa(z,foco),yh=(z.base+f.y0)*T,Y=o.y-yh;if(lar(f))return null
   for(const {q,d,x,nome} of pontas(z,f,vw,vh)){

@@ -268,7 +268,7 @@ function bate(m,h,f,i){
 function leva(gx,gy,dur,max=12){
  if(p.dead||p.samDash||worldTime<(p.immune||0))return false;
  const n=Math.max(Math.abs(gx-p.gx),Math.abs(gy-p.gy));if(!n)return false;let fim=null;
- for(let k=1;k<=Math.min(n,max);k++){const q=center(p.gx+Math.round((gx-p.gx)*k/n),p.gy+Math.round((gy-p.gy)*k/n));if(!walkable(q.gx,q.gy)||gate(q.gx,q.gy))break;if(!occupied(q.gx,q.gy,p))fim=q}
+ for(let k=1;k<=Math.min(n,max);k++){const q=center(p.gx+Math.round((gx-p.gx)*k/n),p.gy+Math.round((gy-p.gy)*k/n));if(!walkable(q.gx,q.gy)||Frontier.desvia(q.gx,q.gy,p))break;if(!occupied(q.gx,q.gy,p))fim=q}
  if(!fim)return false;
  p.step={fx:p.x,fy:p.y,fgx:p.gx,fgy:p.gy,tx:fim.x,ty:fim.y,elapsed:0,duration:dur};p.gx=fim.gx;p.gy=fim.gy;p.moving=true;path=[];pendingDir=null;walkGoal=null;clickMark=null;
  p.samLock=Math.max(p.samLock||0,worldTime+dur+.04);return true
