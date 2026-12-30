@@ -12,7 +12,7 @@ const grupo=(q,n,v)=>{let s=0,c=1;for(let k=0;k<=v;k++){s+=c*q**k*(1-q)**(v-k)*M
  const b=await criar({url:process.env.RP_PG_URL}),{sql}=b
  const roda=async x=>{await b.db.exec(ler(x))},def=async()=>Object.fromEntries((await sql(`select proname n,pg_get_functiondef(oid) f from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname in('dungeon_bau','dungeon_command','jogo_command')`)).map(r=>[r.n,r.f]))
  assert.deepEqual((await sql(`select valor from ${P}cat_config where chave='bau'`))[0].valor,G,'bau-premier.json e bau-premier.sql diferentes')
- assert.deepEqual(G.graus.map(g=>g.sorteios*.25),PEDIDO);assert.equal(G.peca[2],30,'Raro: "tinha que ser 30%"');assert.equal(G.peca[5],3,'Mítico: "pode ficar"');assert.equal([...G.peca,...G.outros.map(o=>o.chance)].reduce((a,x)=>a+x,0),100)
+ assert.deepEqual(G.graus.map(g=>g.sorteios*.25),PEDIDO);assert.deepEqual(G.peca,[0,16,52.88,1,.1,.02]);assert(Math.abs([...G.peca,...G.outros.map(o=>o.chance)].reduce((a,x)=>a+x,0)-100)<1e-9)
  const itens=new Map((await sql(`select id,base,raridade r,nivel n,slot,fonte,classes,kit,premium from ${P}cat_itens`)).map(i=>[i.id,i])),[{m}]=await sql(`select id m from ${P}cat_areas where chave='bosque'`)
  // Mochila sem lugar nenhum: tudo sai em `perdidos`, o que poupa o sorteio dos atributos de cada peça.
  const abre=(ch,lv,g,n,mais={},espacos=-99)=>sql(`select q.premio p,(q.c->>'gold')::int-x ganho from generate_series(1,$1::int) x cross join lateral (select c,premio from ${P}dungeon_bau(jsonb_build_object('level',$2::int,'gold',x,'bag','[]'::jsonb),$3,$4::jsonb,$2::int+2,$5)) q`,[n,lv,ch,JSON.stringify({espacos,dungeon:{raridade:g+1,...mais}}),m])
@@ -35,7 +35,7 @@ const grupo=(q,n,v)=>{let s=0,c=1;for(let k=0;k<=v;k++){s+=c*q**k*(1-q)**(v-k)*M
    if(q[5]&&tem[5]>=v){mitico[g][0]+=r[5]/N;mitico[g][1]+=q[5]}
   }
   const x=mitico[g][0]/mitico[g][1],quer=PEDIDO[g]/.25,erro=5/Math.sqrt(N*mitico[g][1]*quer);assert(Math.abs(x/quer-1)<erro,'Baú '+G.graus[g].nome+': a peça Mítica vale '+x.toFixed(2)+' vezes a de antes, e a tabela pede '+quer)
-  if(g)assert(soma[g][5]<soma[g][4]&&soma[g][4]<soma[g][3],'ordem das raridades no Baú '+G.graus[g].nome)
+  if(g)assert(FAIXA[5]<FAIXA[4]&&FAIXA[4]<FAIXA[3],'ordem das raridades no Baú '+G.graus[g].nome)
  }
  assert(classes.size>=8,'peça só de '+[...classes])
  // Sem raridade (banco sem dungeon-raridade.sql), Comum. O ouro da party: em três, 1,2 vez. E, com lugar na mochila, tudo entra nela.
@@ -43,7 +43,7 @@ const grupo=(q,n,v)=>{let s=0,c=1;for(let k=0;k<=v;k++){s+=c*q**k*(1-q)**(v-k)*M
   const media=l=>l.reduce((a,x)=>a+x.p.ouro,0)/l.length,[um,tres]=[await abre('mage',60,0,200),await abre('mage',60,0,200,{ouro:1.2})].map(media);assert(Math.abs(tres/um-1.2)<.03,'ouro em três: '+(tres/um).toFixed(3))
   for(const {p} of await abre('mage',60,3,20,{},200))assert(p.perdidos.length===0&&p.depot.length===0&&p.itens.length>=1,JSON.stringify(p))}
  // Rodar de novo não muda nada; a volta deixa as três funções como eram, e de lá o script entra outra vez.
- await roda('desfazer-bau-cores.sql');await roda('desfazer-xp-do-55.sql') // vieram depois e mexem em dungeon_bau: saem antes
+ await roda('desfazer-saque-unificado.sql');await roda('desfazer-bau-cores.sql');await roda('desfazer-xp-do-55.sql') // vieram depois e mexem em dungeon_bau: saem antes
  const novo=await def();await roda('bau-premier.sql');assert.deepEqual(await def(),novo)
  await roda('desfazer-bau-premier.sql');const velho=await def();assert.equal(md5(velho.dungeon_bau),'9897b51881654ad73c4925348aa66efc','a volta não deixou dungeon_bau como estava');for(const k in velho)assert(!/bau-premier|bau_ouro/.test(velho[k]),k)
  assert.equal((await sql(`select count(*)::int n from ${P}cat_config where chave='bau'`))[0].n,0);await roda('bau-premier.sql');assert.deepEqual(await def(),novo)

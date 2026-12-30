@@ -3,13 +3,10 @@
 //  de(item, nível do herói) → [{t, id|z|d, ch}] da maior chance para a menor; `ate`: a peça não cai no nível dele, e as chances são desse nível. t: mob, mapa, bau, baus, eco, ecos, chefes, elite, abates, fusao, quest, loja
 //  solta(monstro, nível)    → o que ele dá. lugares(monstro) → onde ele vive.
 const RPFontes=(()=>{
- // Comum a Mítico. Hunt e elite de dungeon param no teto de saque.json (Épico), que leva a parte das raridades de cima; chefe de sala, Premier da
- // dungeon e o baú dele soltam todas (servidor/saque-e-dungeon.sql). Na hunt, só `epicoHunt` de cada 100 peças são Épicas: o resto da parte dele cai
- // como Raro (servidor/epico-mais-raro.sql).
- const RAR=[.5,.28,.13,.06,.025,.005],RAR_PREMIER=[0,.56,.26,.12,.05,.01];
- const ate=D=>D.map((q,r)=>r<SAQUE.tetoHunt?q:r>SAQUE.tetoHunt?0:D.slice(r).reduce((a,b)=>a+b)),RAR_HUNT=ate(RAR),RAR_DUNGEON=ate(RAR_PREMIER);
- {const sai=Math.max(0,RAR_HUNT[3]-(SAQUE.epicoHunt??9)/100);RAR_HUNT[3]-=sai;RAR_HUNT[2]+=sai}
- const POR_ABATE=[.08,.12,.16,.2,.24],DE_CHEFE=.2,SELOS=['selo-comum','selo-incomum','selo-raro','selo-arcano'],GRAUS=['Branco','Azul','Vermelho','Premier'];
+ // Chefes de sala usam a tabela completa. A hunt e a DG compartilham a tabela por abate.
+ const RAR=[.5,.28,.13,.06,.025,.005],epico=(SAQUE.epicoHunt??.125)/100;
+ const RAR_HUNT=[.5,.28,.22-epico,epico,0,0];
+ const POR_ABATE=RPPetsDados.C.elite.map(x=>.08*Math.min(1.25,x)),DE_CHEFE=.2,SELOS=['selo-comum','selo-incomum','selo-raro','selo-arcano'],GRAUS=['Branco','Azul','Vermelho','Premier'];
  const nv=i=>i.level||i.minLevel||1,geral=i=>!!(i.kit&&i.slot&&!retired.has(i.slot)&&!i.source&&!i.premium&&!i.echoOf);
  const mt=()=>rupteryaRPG.monsterTypes;
  let todas=null;const mesas=new Map();
@@ -37,7 +34,6 @@ const RPFontes=(()=>{
   return mapa={onde,hunts,dungeons,chefes,rupturas}
  }
  const lugares=id=>mundo().onde.get(id)||[],deSala=id=>['sala','ruptura'].includes(lugares(id)[0]?.t),soDungeon=id=>{const l=lugares(id);return l.length>0&&l.every(o=>o.t==='dungeon')};
- const vezes=id=>soDungeon(id)?1.5:1; // o saque melhor da dungeon, para quem só vive nela
  // Chance por abate de uma peça comum do jogo cair do monstro `id`, para um herói de nível `hl`.
  function peca(id,i,hl){
   const L=lugares(id),lv=mt()[id]?.level||1;if(!L.length)return 0;
@@ -46,7 +42,7 @@ const RPFontes=(()=>{
   // Só de dungeon: todos vêm no nível do herói mais alto (aqui, este), na parte de cada andar (dungeon.json → niveis), e a entrada só abre no
   // nível mínimo. `grau` é o da queda: a chance de cada andar é a mesma em toda raridade de dungeon (servidor/dungeon-raridade.sql).
   const G=window.RPDungeon.G,g=Math.max(...L.map(o=>o.grau)),a=g===4?4:Math.max(...L.map(o=>o.andar));hl=Math.max(G.nivelMin,hl);
-  return POR_ABATE[g]*vezes(id)*(mesa(Math.min(hl+3,Math.round(hl*G.niveis[a]/100)+15),g===4?RAR_PREMIER:RAR_DUNGEON).get(i.id)||0)
+  return POR_ABATE[g]*(mesa(Math.min(hl+3,Math.round(hl*G.niveis[a]/100)+15),RAR_HUNT).get(i.id)||0)
  }
  // Jóias: a cor depende da região do mapa (na caçada sem região, qualquer cor; no baú, a de `bau`); as universais entram nos dois primeiros tamanhos.
  const grupoJoia=(chave,tier,bau)=>{const C=RPJoias.C;return [...(C.regioes[C.areas[chave]||bau&&C.bau[chave]]||(bau?[]:Object.keys(C.cores))),...(tier<=C.universalAte?C.universal:[])]};
@@ -95,7 +91,7 @@ const RPFontes=(()=>{
    for(const d of M.dungeons)poeBau(d,hl);
    if(i.joia.tier>1)l.push({t:'fusao'})
   }
-  for(const [id,lista] of Object.entries(ESPOLIO))if(M.onde.has(id))for(const [item,q] of lista)if(item===i.id)poe('mob',q*vezes(id),{id});
+  for(const [id,lista] of Object.entries(ESPOLIO))if(M.onde.has(id))for(const [item,q] of lista)if(item===i.id)poe('mob',q,{id});
   const g=SELOS.indexOf(i.id);
   if(!i.slot&&!i.joia&&!i.pet)for(const d of M.dungeons)poeBau(d,hl);
   if(i.id==='ferro-ritual')l.push({t:'abates',n:5});
@@ -114,7 +110,7 @@ const RPFontes=(()=>{
  }
  // O que um monstro dá: espólio dele, peças de chefe e do Eco, jóias e pets dos mapas onde vive e o equipamento para `ch`.
  function solta(id,hl=p?.level||1,ch=p?.id){
-  const L=lugares(id),it=x=>book.get(x),r={espolio:(ESPOLIO[id]||[]).map(([x,q])=>[it(x),Math.min(1,q*vezes(id))]).filter(([i])=>i),chefe:[],eco:[],mapa:[],equip:[]};
+  const L=lugares(id),it=x=>book.get(x),r={espolio:(ESPOLIO[id]||[]).map(([x,q])=>[it(x),Math.min(1,q)]).filter(([i])=>i),chefe:[],eco:[],mapa:[],equip:[]};
   const sala=deSala(id),soma=new Map(),junta=(i,q)=>{if(i&&q>0)soma.set(i,Math.max(soma.get(i)||0,q))};
   if(sala)for(const i of entries)if(!retired.has(i.slot)){if(i.source===id)r.chefe.push([i,+i.chance]);else if(i.source==='eco-'+id.slice(2))r.eco.push([i,+i.chance])}
   for(const i of entries){

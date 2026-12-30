@@ -1,6 +1,6 @@
 {
  "versao": 3,
- "peca": [0, 16, 30, 15, 6, 3],
+ "peca": [0, 16, 52.88, 1, 0.1, 0.02],
  "outros": [
   {"item": ["aco-estelar"], "quantos": 3, "chance": 14},
   {"item": ["selo-comum", "selo-incomum", "selo-raro", "selo-arcano"], "quantos": 2, "chance": 12},

@@ -97,7 +97,11 @@ const {leia,...C}=JSON.parse(ler('../offline.json')),H=3600,JOGO=`select pg_get_
   const x=await entra('glad',60),capa=Object.values(itens).find(i=>i.slot==='bag'?false:i.slot&&i.raridade===0).id;await x.poe({bag:Array(await espacos(x)).fill(capa)});await caca(x,noite);o=(await fora(x,6*H)).o;assert(Object.keys(o.itens).every(i=>/^pet-/.test(i)),J(o.itens));assert(Object.keys(o.depot).length>0);assert(Object.keys(o.depot).every(i=>itens[i].slot===null||itens[i].raridade>=3),J(o.depot))
   assert(o.perdeu>0);assert.equal((await x.ve()).bag.length,await espacos(x)+Object.values(o.itens).reduce((a,q)=>a+q,0),'só pet passa do limite')
   // o filtro de itens do VIP (filtro-de-itens.sql)
+  // Testa o filtro com uma amostra enriquecida no banco descartável. Um épico em seis horas não é garantido.
+  const anterior=(await um(`select valor->>'epicoHunt' ep from ${P}cat_config where chave='saque'`)).ep
+  await sql(`update ${P}cat_config set valor=jsonb_set(valor,'{epicoHunt}','9') where chave='saque'`)
   const y=await entraB('glad',60);await sql(`select ${P}vip_dar($1,30,'teste')`,[y.id]);const deixa=Object.values(itens).filter(i=>i.slot&&i.raridade<3).map(i=>i.id);{const r=await y.jogo('filtro',{acao:'gravar',class_id:'glad',deixa});assert(r.deixa?.length>50,J(r).slice(0,300)+deixa.length)};await caca(y,noite);o=(await fora(y,6*H)).o;assert(!Object.keys(o.itens).some(i=>itens[i].slot&&itens[i].raridade<3),'o que ele deixa no chão não vem');assert(Object.keys(o.itens).some(i=>itens[i].slot&&itens[i].raridade===3));assert(o.espolio>0);assert.equal(o.perdeu<900,true)
+  await sql(`update ${P}cat_config set valor=jsonb_set(valor,'{epicoHunt}',$1::jsonb) where chave='saque'`,[anterior])
   // excluiu o herói que estava caçando: o que nasce no lugar não recebe nada
   const e=await entra('glad',60);await caca(e,noite);await passa(e,3*H);await e.jogo('excluir',{class_id:'glad'});await e.entra();assert.equal((await e.ve()).kills,0);assert.equal((await e.ve()).level,1)
   // o selo de raridade das jóias soltas e das peças com encaixe segue guardado

@@ -1,6 +1,6 @@
 // De onde cai o quê, no sorteio de verdade do servidor (premiar e dungeon_bau): cada hunt, chefe de sala, Eco e dungeon, milhares de vezes, e
-// nenhuma peça fora da regra do dono (24/12/2026): hunt até Épico; Lendário e Mítico só de chefe de sala, Eco, chefe da dungeon e o baú dele; a
-// peça de um chefe só dele e do Eco dele; dungeon no nível do mais alto da party, com a chance de cada andar igual à de antes de todos virarem Premier.
+// nenhuma peça fora da regra do dono (24/12/2026): hunt até Épico; Lendário e Mítico só de chefe de sala, Eco e baú da dungeon; a
+// peça de um chefe só dele e do Eco dele; dungeon no nível do mais alto da party, com os mesmos multiplicadores das hunts.
 // Uso: node servidor/teste/saque.cjs   ·   VEZES=2000 sorteios por monstro   ·   TABELA=1 mostra a conta de cada lugar
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{criar}=require('./banco.cjs'),P='rp_pixel_private.'
@@ -32,15 +32,16 @@ const NOMES=['Comum','Incomum','Raro','Épico','Lendário','Mítico']
  // 3. Dungeons, com heróis de vários níveis: elites, Premier e baú. 4. Ruptura de quest: os monstros dela seguem a regra das hunts.
  for(const [mapa,M] of Object.entries(G.mapas))for(const hl of [30,60,100,180]){
   M.especies.forEach((l,andar)=>{for(const id of new Set(l))caso('Dungeon, Elite','dungeon '+mapa+' andar '+(andar+1)+' · '+id,()=>abates(id,21,4,'caca',hl,nivelDe(hl,andar),Math.min(3,andar+1)),daHunt(hl))})
-  caso('Dungeon, Premier','dungeon '+mapa+' · Premier',()=>abates(M.premier,21,4,'caca',hl,hl,4),i=>i.fonte?'peça de chefe de sala':i.n>hl+3?'acima do nível do herói':'')
+  caso('Dungeon, Premier','dungeon '+mapa+' · Premier',()=>abates(M.premier,21,4,'caca',hl,hl,4),daHunt(hl))
   for(const classe of ['viking','mage'])caso('Dungeon, baú','dungeon '+mapa+' · baú nível '+hl,()=>baus(classe,hl,hl,+mapa),i=>i.fonte?'peça de chefe de sala':i.r<1?'abaixo de Incomum':i.n>hl+3?'acima do nível do herói':'')
  }
  for(const [mapa,M] of Object.entries(ler('quests.json').mapas))for(const id of new Set(M.monstros.map(q=>q[1])))caso('Ruptura de quest','ruptura '+mapa+' · '+id,()=>abates(id,21,0,'caca',20,null),daHunt(20))
  for(let i=0;i<casos.length;i+=LIMITE)await Promise.all(casos.slice(i,i+LIMITE).map(f=>f()))
  // As raridades de cima continuam caindo de onde devem, na mesma chance de antes.
  const pc=(g,...rs)=>rs.reduce((a,r)=>a+total[g].r[r],0)/total[g].sorteios,perto=(nome,veio,quer,n)=>assert(Math.abs(veio-quer)<=5*Math.sqrt(quer*(1-quer)/n)+1e-9,nome+': esperado '+(quer*100).toFixed(2)+'%, veio '+(veio*100).toFixed(2)+'%')
- for(const g of ['Chefe de sala','Dungeon, Premier','Dungeon, baú'])assert(total[g].r[4]>0&&total[g].r[5]>0||N<1000,g+': Lendário e Mítico não caíram')
- perto('hunt solta equipamento',pc('Hunt',0,1,2,3),.08,total.Hunt.sorteios);perto('chefe de sala solta equipamento',pc('Chefe de sala',0,1,2,3,4,5),.2,total['Chefe de sala'].sorteios);perto('Premier solta equipamento',pc('Dungeon, Premier',0,1,2,3,4,5),.36,total['Dungeon, Premier'].sorteios)
+ assert.equal(total['Dungeon, Premier'].r[4]+total['Dungeon, Premier'].r[5],0)
+ for(const g of ['Chefe de sala'])assert(total[g].r[4]>0&&total[g].r[5]>0||N<1000,g+': Lendário e Mítico não caíram')
+ perto('hunt solta equipamento',pc('Hunt',0,1,2,3),.08,total.Hunt.sorteios);perto('chefe de sala solta equipamento',pc('Chefe de sala',0,1,2,3,4,5),.2,total['Chefe de sala'].sorteios);perto('Premier solta equipamento',pc('Dungeon, Premier',0,1,2,3,4,5),.10,total['Dungeon, Premier'].sorteios)
  if(process.env.TABELA)for(const [g,t] of Object.entries(total))console.log(g.padEnd(18),String(t.sorteios).padStart(7),'sorteios ·',NOMES.map((n,r)=>n+' '+(100*t.r[r]/t.sorteios).toFixed(2)+'%').join(' · '),'· do próprio chefe '+(100*t.proprias/t.sorteios).toFixed(1)+'%'+(t.niveis.length?' · nível '+Math.min(...t.niveis)+' a '+Math.max(...t.niveis):''))
  console.log('Quedas OK ·',casos.length,'lugares ·',Object.values(total).reduce((a,t)=>a+t.sorteios,0),'sorteios · nenhuma peça fora da regra');await b.fechar();process.exit(0)
 })().catch(e=>{console.error(e.message.slice(0,900));process.exit(1)})

@@ -1,3 +1,4 @@
+// Regressão histórica da migração anterior. Para a regra atual, veja saque-unificado.cjs.
 // Épico mais raro nas hunts (servidor/epico-mais-raro.sql), no sorteio de verdade do servidor: na hunt, `epicoHunt` de cada 100 peças são Épicas e o que sai
 // dele cai como Raro, sem mudar quantas peças caem; dungeon, Premier, ruptura, chefe e Eco ficam como estavam; a volta deixa a função igual à de antes.
 // Uso: node servidor/teste/epico-mais-raro.cjs   ·   VEZES=40000 abates por caso   ·   TABELA=1 mostra a conta   ·   CHANCES=4.5,6,3 testa outros números
@@ -20,7 +21,7 @@ const CASOS=[
  ['Eco','w_dragon','',0,'eco',60,60,null,false,0]]
 const NOMES=['Comum','Incomum','Raro','Épico','Lendário','Mítico']
 ;(async()=>{
- const b=await criar({url:process.env.RP_PG_URL}),{sql}=b
+ const b=await criar({url:process.env.RP_PG_URL,ordem:ULTIMOS}),{sql}=b
  const caso=async(o,[nome,quem,area,grau,modo,hl,nivel,queda,risco])=>{
   // Só as peças comuns do jogo: a peça própria do chefe e a do Eco têm chance delas.
   const r=await sql(`select t.raridade r,count(*)::int n from generate_series(1,$1::int) g cross join lateral (select premio from ${P}premiar(jsonb_build_object('level',$2::int,'xp',0,'gold',0,'kills',g*5+1,'pots',0,'bag','[]'::jsonb),'{}'::jsonb,'clerig','{"espacos":90,"mp":100}'::jsonb||$8::jsonb,$3,
