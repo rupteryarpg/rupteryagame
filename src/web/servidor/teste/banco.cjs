@@ -40,6 +40,7 @@ async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,o
   await db.exec(ler('../pets-hunt-cinco.sql'))
   if(camadas)await db.exec(ler('../saque-camadas.sql'))
   if(camadas)await db.exec(ler('../saque-mapas.sql'))
+  if(camadas&&faixas)for(const f of ['pets-ecos-faixas','pets-hunts-chefes','pets-epicos-hunts','fenix-bau-dg'])await db.exec(ler('../'+f+'.sql'))
   if(camadas&&faixas)for(const f of ['pets-ecos-faixas','pets-hunts-chefes','pets-epicos-hunts'])await db.exec(ler('../'+f+'.sql'))
   if(camadas&&faixas&&varkhun)await db.exec(ler('../varkhun.sql')) // embrulha fazer_ficha e gvg_command: roda por último
  }
