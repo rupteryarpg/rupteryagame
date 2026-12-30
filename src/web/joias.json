@@ -425,6 +425,10 @@
   "ossario": "bosque",
   "bazar": "ruinas"
  },
+ "bau": {
+  "olimpo": "ceus",
+  "legacy": "descida"
+ },
  "universal": [
   "prisma"
  ],

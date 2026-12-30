@@ -48,8 +48,8 @@ const RPFontes=(()=>{
   const G=window.RPDungeon.G,g=Math.max(...L.map(o=>o.grau)),a=g===4?4:Math.max(...L.map(o=>o.andar));hl=Math.max(G.nivelMin,hl);
   return POR_ABATE[g]*vezes(id)*(mesa(Math.min(hl+3,Math.round(hl*G.niveis[a]/100)+15),g===4?RAR_PREMIER:RAR_DUNGEON).get(i.id)||0)
  }
- // Jóias: a cor depende da região do mapa; as universais entram nos dois primeiros tamanhos.
- const grupoJoia=(chave,tier)=>{const C=RPJoias.C;return [...(C.regioes[C.areas[chave]]||[]),...(tier<=C.universalAte?C.universal:[])]};
+ // Jóias: a cor depende da região do mapa (na caçada sem região, qualquer cor; no baú, a de `bau`); as universais entram nos dois primeiros tamanhos.
+ const grupoJoia=(chave,tier,bau)=>{const C=RPJoias.C;return [...(C.regioes[C.areas[chave]||bau&&C.bau[chave]]||(bau?[]:Object.keys(C.cores))),...(tier<=C.universalAte?C.universal:[])]};
  function joiaNoMapa(z,i){
   const C=RPJoias.C,{tier,tipo}=i.joia,g=grupoJoia(z.key,tier);
   if(!C.chancePor100[tier-1]||!g.includes(tipo)||!z.spawns.some(a=>(mt()[a[1]]?.level||0)>=C.nivelMin))return 0;
@@ -67,7 +67,7 @@ const RPFontes=(()=>{
  function noBau(d,i,hl){
   const G=window.RPDungeon.G,lv=hl=Math.max(G.nivelMin,hl);
   if(geral(i)){const M=mesa(Math.min(hl+3,lv+15),RAR_BAU),um=M.get(i.id);if(!um)return null;let n=0;for(const id of M.keys())if(rankOf(book.get(id))===rankOf(i))n++;return noGrau(v=>emSorteios(um*n,n,v))}
-  if(i.joia&&lv>=35){const {tier,tipo}=i.joia,z=mundo().hunts.find(z=>window.RPDungeon.G.mapas[z.id]===d);if(tier>3||!z)return null;const g=tier===3?grupoJoia(z.key,9):grupoJoia(z.key,1);return g.includes(tipo)?noGrau(v=>emSorteios([.75,.21,.04][tier-1],g.length,v)):null}
+  if(i.joia&&lv>=35){const {tier,tipo}=i.joia,z=mundo().hunts.find(z=>window.RPDungeon.G.mapas[z.id]===d);if(tier>3||!z)return null;const g=grupoJoia(z.key,tier===3?9:1,true);return g.includes(tipo)?noGrau(v=>emSorteios([.75,.21,.04][tier-1],g.length,v)):null}
   if(BAU.outros.some(o=>o.item.includes(i.id)))return noGrau((v,k)=>1-(1-BAU.outros.reduce((a,o)=>a+(doGrau(o,k)===i.id?o.chance:0),0)/100)**v);
   return i.id==='ferro-ritual'&&lv<35?{ch:1}:null
  }

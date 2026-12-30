@@ -706,6 +706,11 @@ html body.rp-touch #rp-idas button{font-size:17px;min-width:118px}
 @media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-idas{right:114px}}
 /* A menor de todas: a linha sobe para o canto, em cima de Alvo e PvP. No lugar de antes ela tapava o rosto da Cartógrafa e o de quem está na gaiola. */
 @media(orientation:landscape) and (max-width:700px) and (min-height:370px) and (max-height:384px){html body.rp-touch #rp-idas{right:8px;bottom:calc(100% - 158px)}}
+/* Toda janela <dialog> do jogo. Fechada, não aparece nunca, mesmo que a classe dela peça display: a das jóias fechada continuava na tela, com a vida, os
+   botões e as magias por cima (celular em pé, 29/12/2026). Aberta, fica na frente de tudo; se o navegador a tirar da camada de cima, continua na frente. */
+html body dialog:not([open]){display:none!important}
+html body dialog[open]:not(#rp-nada){z-index:2147482000!important}
+html body dialog[open]:not(:modal):not(#rp-nada){position:fixed;inset:0;margin:auto;box-shadow:0 0 0 200vmax #060716c7}
 /* Ofícios da casa (oficios.js): janela da forja, das jóias e da Encantadora; brilho na tela depois de uma melhoria. */
 html body #kt-encanto.of-janela{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
 html body #kt-encanto.of-janela .of-lista{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
