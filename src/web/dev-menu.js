@@ -1,4 +1,4 @@
-// Menu DEV (F4): dungeons e rupturas de teste, monstros locais, nível e itens do próprio herói, e chefes de sala a qualquer hora. O servidor autoriza dungeons, rupturas, nível, itens e chefes.
+// Menu DEV (F4): dungeons e rupturas de teste, monstros locais, nível, Poeira Estelar e itens do próprio herói, e chefes de sala a qualquer hora. O servidor autoriza dungeons, rupturas, nível, Poeira, itens e chefes.
 // Só aparece para a conta do dono (comparada pelo SHA-256 do id da conta, sem guardar o id aqui).
 // Os monstros de teste não vão para o servidor e não dão XP, ouro, Poeira nem itens. Quem está na mesma party vê os de
 // teste dos outros (cópias que seguem o dono pelo status da party, a cada 0,5 s) e pode bater neles: o golpe vai para o dono,
@@ -30,7 +30,7 @@ const DevMenu=(()=>{
   if(btn)return
   const mapa=document.getElementById('worldMap');if(!mapa)return
   btn=document.createElement('button');btn.className='small';btn.id='rp-dev-menu';btn.hidden=!allowed
-  btn.title='Menu DEV · Dungeons, rupturas, monstros, nível, itens e chefes (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
+  btn.title='Menu DEV · Dungeons, rupturas, monstros, nível, Poeira, itens e chefes (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
   btn.onclick=toggle;mapa.before(btn)
  }
  // ---------- onde aparece ----------
@@ -168,6 +168,7 @@ const DevMenu=(()=>{
 #kt-dev .dv-salas button{white-space:normal}
 #kt-dev input[type=search]{width:100%;box-sizing:border-box;background:#0f0f15;color:#efe3c4;border:1px solid #6f5c36;padding:4px 6px;font:12px system-ui}
 #kt-dev .dv-nivel{width:52px;box-sizing:border-box;background:#0f0f15;color:#efe3c4;border:1px solid #6f5c36;padding:3px 4px;font:13px system-ui;text-align:center;appearance:textfield;-moz-appearance:textfield}
+#kt-dev .dv-quanta{width:78px}
 #kt-dev .dv-nivel::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 #kt-dev label{display:flex;gap:6px;align-items:center;color:#d9ccaa}
 #kt-dev .dv-say{min-height:16px;color:#9fe0b0}#kt-dev .dv-say.bad{color:#ff9a8a}
@@ -213,6 +214,7 @@ const DevMenu=(()=>{
   const B=win.body
   B.innerHTML='<form class="dv-row dv-meu-nivel" novalidate><span>Meu nível</span><button type="button" class="dv" data-passo="-10">−10</button><button type="button" class="dv" data-passo="-1">−1</button>'+
    '<input type="number" class="dv-nivel" min="1" max="200" step="1" inputmode="numeric" aria-label="Meu nível, de 1 a 200"><button type="button" class="dv" data-passo="1">+1</button><button type="button" class="dv" data-passo="10">+10</button><button type="submit" class="dv">Mudar</button></form>'+
+   '<form class="dv-row dv-poeira" novalidate><span>Poeira Estelar</span><input type="number" class="dv-nivel dv-quanta" min="1" max="100000" step="1" value="100" inputmode="numeric" aria-label="Poeira Estelar, de 1 a 100.000"><button type="submit" class="dv">Adicionar</button></form>'+
    '<div class="dv-say dv-diz" role="status" hidden></div><label><input type="checkbox" class="dv-vip"> Minha conta é VIP (30 dias, para testar)</label><div class="dv-row"><span>Farm offline: simular</span><button type="button" class="dv" data-ausente="6">6 h</button><button type="button" class="dv" data-ausente="12">12 h</button></div><button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
    '<div class="dv-dungeons"></div><div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
    '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
@@ -259,6 +261,20 @@ const DevMenu=(()=>{
    // Formulário: o Enter chega por ele, porque moba.js segura as teclas digitadas em qualquer campo.
    B.querySelector('.dv-meu-nivel').onsubmit=e=>{e.preventDefault();muda()}
    for(const b of B.querySelectorAll('[data-passo]'))b.onclick=()=>{campo.value=certo((+campo.value||p.level)+ +b.dataset.passo);clearTimeout(espera);espera=setTimeout(muda,250)}
+  }
+  // Poeira Estelar: soma o número digitado ao saldo do herói em uso (Enter ou Adicionar). Quem soma é o servidor, só nas contas DEV (servidor/dev-poeira.sql).
+  B.querySelector('.dv-poeira').onsubmit=async e=>{
+   e.preventDefault()
+   const campo=B.querySelector('.dv-quanta'),b=e.target.querySelector('[type=submit]'),n=campo.value.trim()?+campo.value:NaN,diz=(t,ruim)=>{const n=B.querySelector('.dv-diz');n.hidden=false;n.textContent=t;n.classList.toggle('bad',!!ruim)}
+   if(b.disabled)return
+   if(!window.RPWorld?.live())return diz('Entre no mundo online para adicionar Poeira Estelar.',true)
+   if(!Number.isInteger(n)||n<1||n>1e5)return diz('Digite uma quantidade de 1 a 100.000.',true)
+   b.disabled=true
+   try{
+    const a=await RPWorld.doing('dev_poeira',{quantas:n})
+    if(a.erro)diz(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':'Não foi possível adicionar a Poeira Estelar.',true)
+    else diz('Poeira Estelar: '+a.detalhe.saldo.toLocaleString('pt-BR')+' neste herói.')
+   }catch{diz('Sem resposta do servidor. Confira o saldo antes de tentar de novo.',true)}finally{b.disabled=false}
   }
   // VIP de teste: só na própria conta, e quem liga é o servidor (servidor/vip.sql).
   B.querySelector('.dv-vip').onchange=async e=>{

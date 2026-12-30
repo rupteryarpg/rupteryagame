@@ -5298,5 +5298,12 @@
 "Ative o VIP na Loja para recomprar.":"在商店开启VIP来自动补给。",
 "No Auto farm, quando acabar, compra 100 pelo valor indicado.":"自动狩猎时，药水用完后会按显示的价格购买100瓶。",
 "Recompra de poções":"自动购买药水",
-"Ative vida e mana no Farm manager. Usa o seu ouro.":"在狩猎管理中开启生命和法力药水补给。消耗你的金币。"
+"Ative vida e mana no Farm manager. Usa o seu ouro.":"在狩猎管理中开启生命和法力药水补给。消耗你的金币。",
+"Poeira Estelar, de # a #":"星尘，# 到 #",
+"Entre no mundo online para adicionar Poeira Estelar.":"请先进入在线世界再添加星尘。",
+"Digite uma quantidade de # a #.":"请输入 # 到 # 的数量。",
+"Não foi possível adicionar a Poeira Estelar.":"无法添加星尘。",
+"Poeira Estelar: # neste herói.":"星尘：此英雄有 #。",
+"Sem resposta do servidor. Confira o saldo antes de tentar de novo.":"服务器没有响应。请先查看余额再重试。",
+"Adicionar":"添加"
 }
