@@ -5,9 +5,11 @@
 -- peças não muda. Sem o número, vale o de antes. Só nas hunts (monstro comum e Elite, mapa normal ou PvP): dungeon, baú, chefe, Eco, ruptura, espólio,
 -- jóia, selo, material e pet ficam iguais.
 -- Mudar depois, só no banco (e em saque.json, para a wiki): update rp_pixel_private.cat_config set valor=valor||'{"epicoHunt":3}' where chave='saque';
+-- 30/12/2026, dono: "quero que demore a montar os sets epicos bons  coloca um a cada 3000 por enquanto". Monstro comum solta peça em 8% dos abates, então
+-- 1 a cada 3.000 abates é 0.4167 de cada 100 peças. Antes, no ar em 29/12, era 4.5 (1 a cada 278).
 -- Não mexe em conta, herói nem item. Entra por último, e de novo se um script recriar `premiar` ou o cat_config 'saque'. Rodar de novo não muda nada, nem o
 -- número já calibrado. Se o trecho não bater, nada é aplicado. Volta: desfazer-epico-mais-raro.sql.
-update rp_pixel_private.cat_config set valor='{"epicoHunt":4.5}'::jsonb||valor where chave='saque';
+update rp_pixel_private.cat_config set valor='{"epicoHunt":0.4167}'::jsonb||valor where chave='saque';
 do $migration$
 declare src text;
   a constant text:='      select t.id into achado from rp_pixel_private.cat_itens t
