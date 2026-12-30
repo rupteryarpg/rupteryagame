@@ -1339,8 +1339,13 @@ caso('venda em lote: só as peças da lista, no lugar em que o jogador viu; tran
 caso('bolsa trancada: com a mochila cheia, peça Épica ou melhor vai para ela; tirar custa 30 mil, e nada com Premium',async()=>{
  const cheio=Array(24).fill('espada-da-vigilia'),u=await entrar('glad',{level:60,gold:100000,bag:cheio}),raro=async id=>(await b.sql(`select raridade r from ${P}cat_itens where id=$1`,[id]))[0].r
  const guardado=async()=>(await b.sql(`select itens,trancados from ${P}deposito where user_id=$1`,[u.id]))[0]||{itens:[],trancados:[]}
- // Muitos abates de verdade com a mochila cheia: só cai peça Épica ou melhor, e só na bolsa trancada; na mochila não entra nada de vestir.
- const [{r}]=await b.como(u,`select jsonb_agg(q.premio) r from generate_series(1,2500) g cross join lateral (select premio from ${P}premiar(jsonb_build_object('level',60,'xp',0,'gold',0,'kills',g*5+1,'pots',0,'bag',to_jsonb(array_fill('espada-da-vigilia'::text,array[24]))),'{}'::jsonb,'glad','{"espacos":20}'::jsonb,'w_asterio',(select id from ${P}cat_areas where chave='olimpo'),0,1,false,'caca',null)) q`)
+ // Isola o destino da peça da frequência de épicos. Com 1 em 10.000, 2.500 abates podem dar zero.
+ const [{ep}]=await b.sql(`select valor->>'epicoHunt' ep from ${P}cat_config where chave='saque'`)
+ const ajusta=chance=>b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{epicoHunt}',$1::jsonb) where chave='saque'`,[chance])
+ let r
+ try{
+  await ajusta('9')
+  ;[{r}]=await b.como(u,`select jsonb_agg(q.premio) r from generate_series(1,2500) g cross join lateral (select premio from ${P}premiar(jsonb_build_object('level',60,'xp',0,'gold',0,'kills',g*5+1,'pots',0,'bag',to_jsonb(array_fill('espada-da-vigilia'::text,array[24]))),'{}'::jsonb,'glad','{"espacos":20}'::jsonb,'w_asterio',(select id from ${P}cat_areas where chave='olimpo'),0,1,false,'caca',null)) q`) }finally{await ajusta(ep)}
  const caiu=r.flatMap(p=>p.depot),perdeu=r.flatMap(p=>p.perdidos);let g=await guardado();assert(caiu.length>0,'nada caiu');assert.equal(r.flatMap(p=>p.itens).filter(i=>!/^pet-/.test(i)).length,0)
  for(const [id,m,n,d] of g.trancados){assert(await raro(id)>=3,id);assert.equal(n,1);if(m){assert.match(m,/^[0-9a-f]{24}$/);assert.deepEqual(d.j.p,[])}}
  for(const [id,m] of g.itens)if(m)assert(await raro(id)<3,'peça valiosa no depot: '+id);assert(g.trancados.length>0&&g.trancados.length<=100);for(const id of perdeu)assert(await raro(id)>=0)
