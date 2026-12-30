@@ -22,11 +22,11 @@ const CHEGADAS=[...G.CHEGADAS.matchAll(/\((\d+),(\d+)\)/g)].map(m=>[+m[1],+m[2]]
  const poe=async(x,y)=>b.sql(`update ${P}players set x=$2,y=$3,updated_at=now()-interval '1 second' where user_id=$1`,[u.id,x,y]),vai=async(x,y)=>{await u.jogo('sync',{class_id:'glad',x,y,dir:3});const r=await um(`select x,y from ${P}players where user_id=$1`,[u.id]);return Math.abs(r.x-x)<40&&Math.abs(r.y-y)<40}
  for(const [fx,fy,tx,ty] of PASSAGENS){await poe(fx,fy);assert(await vai(tx,ty),'passagem '+[fx,fy,tx,ty]);await poe(1040,fy);assert(!await vai(tx,ty),'do meio não passa '+[tx,ty])}
  for(const [x,y] of CHEGADAS){await poe(1040,784);assert(await vai(x,y),'chegada pela Casa de Caça '+[x,y])}
- // A afinidade no golpe do servidor é a da tabela do dono: 150, 100, 60 e 0% (com a mesma defesa).
+ // A afinidade no golpe do servidor é a da tabela do dono: 115, 100, 60 e 0% (com a mesma defesa).
  const golpe=async(id,tipo)=>Number((await um(`select sum(v*100/(100+case when k in('slash','pierce','blunt','physical') then c.def else c.mdef end)*(1-greatest(-100,least(100,coalesce((c.resist->>k)::numeric,0)))/100)) d from ${P}cat_criaturas c,(values($2::text,1000::numeric)) q(k,v) where c.id=$1`,[id,tipo])).d)
  const FIS=['slash','pierce','blunt'],MAG=['magic','fire','ice','holy','dark','nature','poison'],c0=async id=>um(`select def,mdef from ${P}cat_criaturas where id=$1`,[id])
  for(const [id,q] of Object.entries(MONSTROS)){const d=await c0(id),tem=(l,k)=>l.includes(k)||l.includes('fisico')&&FIS.includes(k)||l.includes('magia')&&MAG.includes(k)
-  for(const k of [...FIS,...MAG]){const vale=tem(q.imune,k)?0:tem(q.fraco,k)?1.5:tem(q.resiste,k)?.6:1,base=100000/(100+Number(FIS.includes(k)?d.def:d.mdef));assert(Math.abs(await golpe(id,k)-base*vale)<1,id+' '+k+' '+vale)}}
+  for(const k of [...FIS,...MAG]){const vale=tem(q.imune,k)?0:tem(q.fraco,k)?1.15:tem(q.resiste,k)?.6:1,base=100000/(100+Number(FIS.includes(k)?d.def:d.mdef));assert(Math.abs(await golpe(id,k)-base*vale)<1,id+' '+k+' '+vale)}}
  if(ARQ==='hunts-novas')for(const id of ['pd_pera','pd_flor','pd_tronco'])assert(MONSTROS[id].fraco.includes('fire'),'planta carnívora fraca a fogo: '+id)
  // Do 33 em diante é caçada: cópia só do herói, lugar de hunt para a party, abate com XP e saque de hunt. Dungeon continua do 21 ao 32.
  if(ARQ==='hunts-60-a-100'){

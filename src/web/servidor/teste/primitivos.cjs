@@ -47,7 +47,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     await sql(`update ${P}combate set estado=estado||'{"luta":0}' where user_id=$1`,[u.id]);const r=await u.jogo('equipar',{posicao:0,item:id,slot:i.slot}).catch(e=>({erro:e.message}));const e=(await eu(u,heroi)).equipment?.[i.slot]
     assert.equal(base(e||'')===id,vale,`${id} em ${heroi} ${nivel}: ${JSON.stringify(r).slice(0,200)}`)
     if(vale&&id==='garra-do-rex-rubro'){await muda(u,heroi,{bag:[id,...SAQUE],gold:0,equipment:{},starKeys:{},joias:{}});await u.jogo('sync',{class_id:heroi,x:1040,y:784,dir:3});const v=await u.jogo('vender_lote',{pecas:[id,...SAQUE].map((x,n)=>[n,x])});assert(v.ok,JSON.stringify(v).slice(0,200));assert.equal(+(await eu(u,heroi)).gold,G.venda+135000)}}}
-  const f=await sql(`select id,forja,forja_custo from ${P}cat_itens where base='garra-do-rex-rubro' order by length(id),id`);assert.equal(f.length,11);assert.equal(f[0].forja,'garra-do-rex-rubro~1');assert.equal(+f[0].forja_custo,(10+750)*4);assert.equal(f[10].forja,null);caso('cada peça só entra no herói dela e a partir do 75; forja até +10 e vende pelo preço')}
+  const f=await sql(`select id,forja,forja_custo from ${P}cat_itens where base='garra-do-rex-rubro' order by length(id),id`);assert.equal(f.length,13);assert.equal(f[0].forja,'garra-do-rex-rubro~1');assert.equal(+f[0].forja_custo,(10+750)*4);assert.equal(f[12].forja,null);caso('cada peça só entra no herói dela e a partir do 75; forja até +12 e vende pelo preço')}
 
  {// o troféu é um item: da mochila para a parede da casa, e de volta. Um por casa
   const T='trofeu-do-t-rex',u=await b.usuario();await u.jogo('join',{class_id:'viking',nick:'Trofeu 1'})

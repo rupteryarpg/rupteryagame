@@ -20,7 +20,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=
   const bolsa=['ferro-ritual','botas-de-trilha~7','ferro-ritual','ferro-ritual','aco-estelar','selo-raro','selo-raro','selo-lendario','selo-comum']
   await sql(`update rp_pixel_private.world_accounts set data=jsonb_set(data,'{characters,viking}',(data->'characters'->'viking')||$1::jsonb),rev=rev+1 where user_id=$2`,
    [JSON.stringify({level:60,xp:0,gold:200000,equipment:{weapon:'machado-de-freixo~4'},starKeys:{equipment:{weapon:'f'.repeat(24)},bag:{}},bag:bolsa}),j.contas[0].id])
-  await sql(`insert into rp_pixel_private.star_wallets(owner_id,hero,dust) values($1,'viking',90) on conflict(owner_id,hero) do update set dust=90`,[j.contas[0].id])
+  await sql(`insert into rp_pixel_private.star_wallets(owner_id,hero,dust) values($1,'viking',220) on conflict(owner_id,hero) do update set dust=220`,[j.contas[0].id])
   const volta=async()=>{await p.evaluate(()=>{document.getElementById('kt-encanto')?.close();document.querySelector('#rp-logout').click()});await p.waitForSelector('body[data-cover]');await j.entrar(p,'viking')};await volta()
   await ate(()=>p.level===60&&rupteryaRPG.bag().length===9)
 
@@ -84,12 +84,14 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=
    await p.evaluate(()=>document.getElementById('kt-encanto').close())
 
    // ── mesa da Alquimista
+   const antesOuro=(await heroi()).gold
    await abre('poeira');await foto('mesa-vazia')
    await p.locator('#kt-encanto .of-peca').first().click();await p.waitForSelector('#kt-encanto .of-imb');await foto('mesa-peca')
+   assert.match(await p.locator('#kt-encanto .of-custo').innerText(),/100\s*5\.000/)
    if(tela==='pc'){
     await p.locator('#kt-encanto .of-imb').nth(1).click();await p.locator('#kt-encanto .of-acao:not(.of-guarda .of-acao)').click()
     await p.waitForSelector('.of-brilho');await p.waitForTimeout(400);await foto('mesa-imbuiu')
-    const w=await carteira(),m=Object.values(w.marks).find(v=>v.choice);assert.equal(Number(w.dust),70,'gasta 20 de Poeira');assert.equal(m.choice,'critical');assert.equal(m.resta,43200,'12 h de caça')
+    const w=await carteira(),m=Object.values(w.marks).find(v=>v.choice);assert.equal(Number(w.dust),120,'gasta 100 de Poeira');assert.equal((await heroi()).gold,antesOuro-5000);assert.equal(m.choice,'critical');assert.equal(m.resta,43200,'12 h de caça')
     await p.mouse.click(10,10);await p.waitForTimeout(700)
     // renovar cobra de novo e volta para 12 h; nos últimos 30 minutos o relógio fica rubro
     await sql(`update rp_pixel_private.star_wallets set marks=(select jsonb_object_agg(key,value||'{"resta":1500}') from jsonb_each(marks)) where owner_id=$1 and hero='viking'`,[j.contas[0].id])
@@ -97,12 +99,12 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=
     await foto('mesa-acabando')
     assert.equal(await p.locator('#kt-encanto .of-acao:not(.of-guarda .of-acao)').textContent(),'Renovar')
     await p.locator('#kt-encanto .of-acao:not(.of-guarda .of-acao)').click();await p.waitForSelector('.of-brilho');await p.mouse.click(10,10)
-    const w2=await carteira();assert.equal(Number(w2.dust),50);assert.equal(Object.values(w2.marks).find(v=>v.choice).resta,43200,'renovar volta para 12 h')
+    const w2=await carteira();assert.equal(Number(w2.dust),20);assert.equal((await heroi()).gold,antesOuro-10000);assert.equal(Object.values(w2.marks).find(v=>v.choice).resta,43200,'renovar volta para 12 h')
    }else{
     await p.evaluate(()=>RPWorld.doing('estrelas'));await abre('poeira');await p.locator('#kt-encanto .of-peca').first().click();await p.waitForTimeout(200);await foto('mesa-acabando')
    }
    await p.evaluate(()=>document.getElementById('kt-encanto').close())
   }
-  assert.deepEqual(j.erros,[]);console.log('OK bigorna: arrasta e toca a peça, materiais acesos e apagados, forja do corpo, imbuimento de 20 Poeira por 12 h, renovação e aviso do fim')
+  assert.deepEqual(j.erros,[]);console.log('OK bigorna: arrasta e toca a peça, materiais acesos e apagados, forja do corpo, imbuimento de 100 Poeiras e 5.000 de ouro por 12 h, renovação e aviso do fim')
  }catch(e){await foto('erro');throw e}finally{await j.fechar()}
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -4,6 +4,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),{criar}=require('./banco.cjs'),arq=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),P='rp_pixel_private.',C=JSON.parse(arq('../passivas.json')),K=JSON.parse(arq('../calibragem.json')),H=JSON.parse(arq('../hunts.json')),J=JSON.stringify
 ;(async()=>{const b=await criar({}),{sql}=b,ids=Object.keys(H.monstros)
  try{
+  // Testa a migração anterior com o catálogo que existia antes de ritmo-cais.
+  await b.db.exec(arq('desfazer-ritmo-cais.sql'))
   const tudo=async()=>J([await sql(`select chave,valor from ${P}cat_config where chave in('passivas','calibragem') order by 1`),await sql(`select * from ${P}cat_criaturas order by id`),await sql(`select i,kind,maxhp from ${P}olimpo_spawns order by i`)]),F=async()=>J(await sql(`select proname,md5(prosrc) h from pg_proc where pronamespace='rp_pixel_private'::regnamespace order by 1,2`)),novo=await tudo(),fun=await F()
   await b.db.exec(arq('desfazer-ajuste-sets-e-hunts.sql'));const velho=await tudo();assert.notEqual(velho,novo)
   const v=async(q)=>(await sql(q))[0].v,pas=await v(`select valor v from ${P}cat_config where chave='passivas'`);assert.equal(pas.teto,30);assert.equal(pas.grupos.viking.v.at(-1),25);assert.equal(await v(`select vida v from ${P}cat_criaturas where id='fs_golem'`),2376);assert.equal((await v(`select valor v from ${P}cat_config where chave='calibragem'`)).nivel.abaixo,undefined)
