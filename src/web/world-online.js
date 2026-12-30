@@ -766,10 +766,20 @@ function award(r){
  window.rupteryaRPG.received(r,m||p);window.RHUNT.shared(m||{cfg:{name:MOB_TYPES[r.criatura]?.name||'Criatura'}},r);
  if(r.partes>1)log('Party · recompensa dividida entre '+r.partes+' jogadores','good')
 }
+// A interface usa posições da lista visível. Só os pedidos da mochila usam as posições da ficha.
+// A bolsa trancada e os troféus da casa têm listas próprias. Nunca procure outra cópia pelo nome.
+function pedidoMochila(op,data){
+ const pos=window.rupteryaRPG.posicaoMochila;
+ if((op==='vender_lote'||op==='vender_caca')&&Array.isArray(data.pecas))
+  return {...data,pecas:data.pecas.map(([n,...resto])=>[pos(n),...resto])};
+ if(Number.isInteger(data.posicao)&&data.item&&!op.startsWith('trancada_'))
+  return {...data,posicao:pos(data.posicao)};
+ return data
+}
 // Ação avulsa: mochila, loja, forja, poção, descanso. Sempre termina com a ficha do servidor.
 async function doing(op,data={}){
  if(!online||!p)throw Error('offline');
- const hero=p,stamp=serial,r=await rpc(op,data);
+ const hero=p,stamp=serial,r=await rpc(op,pedidoMochila(op,data));
  if(stamp!==serial||hero!==p||!online)throw Error('session_replaced');
  progress(r);return r
 }
