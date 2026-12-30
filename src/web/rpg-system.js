@@ -109,6 +109,7 @@ Object.assign(data.mobs,{
    // Cadeados (servidor): {marca ou '#id': true}. Item trancado não vende, não é jogado fora nem anunciado.
    if('locks' in saved||'gold' in saved)p.locks=saved.locks&&typeof saved.locks==='object'?saved.locks:{};
    // Pets do herói (servidor): {tem: [...], ativo}.
+   if('petXP' in saved||'gold' in saved)p.petXP=saved.petXP||{}
    if('pets' in saved||'gold' in saved)p.pets=saved.pets&&typeof saved.pets==='object'?saved.pets:null;
    if('runas' in saved||'gold' in saved)p.runas=saved.runas&&typeof saved.runas==='object'?saved.runas:null;
    const checked=Armory.normalize(saved,p.id,p.level);
@@ -175,9 +176,10 @@ Object.assign(data.mobs,{
  // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.
  function sync(c,force){
    if(!ensure())return;
-   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,c.pets,c.runas,c.presets,p.id]);
+   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,c.pets,c.petXP,c.runas,c.presets,p.id]);
    if(!force&&kit===lastKit&&lastOwner===p){updateUI();return}
-   lastKit=kit;restore(c);updateUI()
+   const mudouXP=JSON.stringify(p.petXP)!==JSON.stringify(c.petXP||{})
+   lastKit=kit;restore(c);if(mudouXP)window.RPPets?.atualizar();updateUI()
  }
  function change(op,key,quantas=1){
    if(!ensure()||p.dead)return 'Personagem indisponível.';

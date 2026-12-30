@@ -17,7 +17,7 @@ window.RPRecargas=(()=>{
   if(!a||!p)return
   if(heroi!==p.id){ultimo=-1;heroi=p.id;cura=0}
   if(a.t<=ultimo)return
-  ultimo=a.t
+  ultimo=a.t;window.RPPets?.relogio(a)
   const agora=performance.now()/1000
   ate=agora+Math.max(0,(a.p||0)-a.t);n=a.id
   runas=Object.entries(a.r).filter(([k])=>cores[k]).map(([k,v])=>[k,agora+(v-a.t)])
@@ -30,6 +30,7 @@ window.RPRecargas=(()=>{
   const linhas=[]
   if(passiva)linhas.push([passiva[0],ativa?Math.ceil(ate-agora)+'s':'Pronta',ativa?'#d8acff':'#ffdc89'])
   if(mesmo)for(const [k,t] of runas)if(t>agora)linhas.push([window.RPRunas?.T[k]?.[0]||k,Math.ceil(t-agora)+'s',cores[k]])
+  const pet20=window.RPPets?.aviso20();if(pet20)linhas.push(pet20)
   if(!linhas.length)return
   ctx.save();ctx.font='12px Jersey,monospace';ctx.textAlign='left';ctx.textBaseline='middle'
   const filas=[[]],limite=Math.min(w-4,280)

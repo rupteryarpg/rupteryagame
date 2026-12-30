@@ -1,0 +1,277 @@
+{
+ "trilhas": {
+  "gosma": {
+   "ouro": 3
+  },
+  "morcego": {
+   "cura": 1
+  },
+  "raposa": {
+   "drop": 2
+  },
+  "corvo": {
+   "crit": 1
+  },
+  "gato": {
+   "esquiva": 2
+  },
+  "lebre": {
+   "vida": 2
+  },
+  "mariposa": {
+   "mana": 1
+  },
+  "camaleao": {
+   "adapta": 1
+  },
+  "lobo": {
+   "dano": 2
+  },
+  "javali": {
+   "reducao": 4
+  },
+  "fogo": {
+   "mana": 3
+  },
+  "jabuti": {
+   "escudo": 4
+  },
+  "rato": {
+   "espolio": 6
+  },
+  "jacare": {
+   "fraca": 8
+  },
+  "ourico": {
+   "perto": 6
+  },
+  "fantasma": {
+   "longe": 6
+  },
+  "caranguejo": {
+   "defesa": 6
+  },
+  "tatu": {
+   "aperto": 10
+  },
+  "broto": {
+   "manaabate": 1.5
+  },
+  "escorpiao": {
+   "penetra": 4
+  },
+  "aranha": {
+   "morte": 20
+  },
+  "burrico": {
+   "espacos": [
+    3,
+    5,
+    8
+   ]
+  },
+  "foca": {
+   "hpmax": 4
+  },
+  "pombo": {
+   "voltar": [
+    2.5,
+    2,
+    1.5
+   ]
+  },
+  "castor": {
+   "pocao": 10
+  },
+  "sapo": {
+   "males": 25
+  },
+  "capivara": {
+   "calmo": 1.5
+  },
+  "panda": {
+   "xpparty": 3
+  },
+  "coruja": {
+   "xp": 4
+  },
+  "carneiro": {
+   "ouro": 10
+  },
+  "cervo": {
+   "move": 8,
+   "crit": 2
+  },
+  "serpente": {
+   "verdadeiro": 3
+  },
+  "olho": {
+   "drop": 6
+  },
+  "salamandra": {
+   "fogo": 6
+  },
+  "macaco": {
+   "ritmo": 4
+  },
+  "ossos": {
+   "elite": 6
+  },
+  "abelha": {
+   "uso": 1
+  },
+  "livro": {
+   "habilidade": 5
+  },
+  "cavalomarinho": {
+   "custo": 10
+  },
+  "gargula": {
+   "firmeza": 8
+  },
+  "escaravelho": {
+   "recarga": 5
+  },
+  "mamute": {
+   "critdano": 10
+  },
+  "mimico": {
+   "cofre": [
+    5,
+    8,
+    12
+   ]
+  },
+  "urubu": {
+   "roubo": 1
+  },
+  "arara": {
+   "resist": 5
+  },
+  "axolote": {
+   "regen": 0.4
+  },
+  "alien": {
+   "chao": 35
+  },
+  "cerbero": {
+   "dano": 4,
+   "corta": 40
+  },
+  "leao": {
+   "reducao": 8,
+   "crit": 2
+  },
+  "touro": {
+   "verdadeiro": 5,
+   "escudo": 6
+  },
+  "grifo": {
+   "crit": 4,
+   "drop": 6
+  },
+  "pegaso": {
+   "move": 10,
+   "mana": 8
+  },
+  "fenix": {
+   "ressuscita": 40,
+   "cura": 3
+  },
+  "dragao": {
+   "verdadeiro": 8,
+   "dano": 4
+  },
+  "quimera": {
+   "ouro": 15,
+   "drop": 12,
+   "xp": 8
+  },
+  "trex": {
+   "sangra": 10
+  }
+ },
+ "especiais": {
+  "cerbero": [
+   "Guarda do Estige",
+   "Ao cair para 35% de vida ou menos, recebe um escudo de 15% da vida máxima por 6 s.",
+   90,
+   "vida",
+   "escudo",
+   15,
+   6
+  ],
+  "leao": [
+   "Rugido de Nemeia",
+   "Ao sofrer um golpe de pelo menos 12% da vida máxima, reduz os próximos danos em 20% por 5 s.",
+   75,
+   "golpe",
+   "reducao",
+   20,
+   5
+  ],
+  "touro": [
+   "Baluarte de bronze",
+   "Quando um golpe rompe o escudo, absorve mais 10% da vida máxima por 5 s.",
+   60,
+   "quebra",
+   "escudo",
+   10,
+   5
+  ],
+  "grifo": [
+   "Olhar real",
+   "O primeiro crítico contra elite, Eco ou chefe concede +20% de dano crítico por 8 s.",
+   60,
+   "critico",
+   "critdano",
+   20,
+   8
+  ],
+  "pegaso": [
+   "Segundo fôlego",
+   "Ao gastar mana e ficar com 25% ou menos, restaura 20% da mana máxima.",
+   60,
+   "mana",
+   "mana",
+   20,
+   0
+  ],
+  "fenix": [
+   "Brasa vital",
+   "Ao cair para 25% de vida ou menos, recupera 20% da vida máxima ao longo de 5 s. Não evita um golpe fatal.",
+   120,
+   "vida",
+   "cura",
+   20,
+   5
+  ],
+  "dragao": [
+   "Sopro rubro",
+   "Ao acertar uma habilidade, causa mais 120% do ataque em dano verdadeiro ao alvo. Contra chefes e Ecos, 60%.",
+   75,
+   "habilidade",
+   "verdadeiro",
+   120,
+   0
+  ],
+  "quimera": [
+   "Banquete da sorte",
+   "Ao abater um elite, Eco ou chefe, recebe +20% de ouro e +10% de XP de monstros por 15 s.",
+   90,
+   "abate",
+   "farm",
+   20,
+   15
+  ],
+  "trex": [
+   "Frenesi ancestral",
+   "Ao causar sangramento, ganha +15% de velocidade de ataque por 8 s. Contra chefes e Ecos, +8%.",
+   60,
+   "sangra",
+   "ritmo",
+   15,
+   8
+  ]
+ }
+}
