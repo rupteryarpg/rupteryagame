@@ -62,7 +62,7 @@ const RPPetsDados=window.RPPetsDados=(()=>{
  }
  const texto=id=>linhas(id).map(l=>l[1]+' '+l[2]).join(' · ');
  const nivel=id=>LISTA[id].nivel||C.nivel,origem=id=>LISTA[id].missao?'Prêmio de quest':LISTA[id].loja?'Só na loja':'Cai em: '+quedas(id).join(' ou ');
- const quedas=id=>LISTA[id].quedas.map(([o,um])=>ONDE[o]+' · '+(Number.isInteger(um)?'1 em '+mil(um):n(Math.round(1000/um)/10)+'% de chance'));
+ const quedas=id=>LISTA[id].quedas.map(([o,um])=>ONDE[o]+' · '+(Number.isInteger(um)?'1 em '+mil(um):n(Math.round(100000/um)/1000)+'% de chance'));
  function entradas(entries,rarities,classes){
   for(const [id,L] of Object.entries(LISTA))entries.push({id:'pet-'+id,name:L.item||L.nome,group:'Pets',subtype:'Pet',slot:null,classes:classes.slice(),allowed:classes.slice(),
    minLevel:nivel(id),level:nivel(id),rarity:rarities[L.rank].name,rank:L.rank,hands:0,stats:{},values:{},element:null,weight:1,stackLimit:100,enchantSlots:0,
