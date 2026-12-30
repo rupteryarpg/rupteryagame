@@ -106,7 +106,7 @@ let habAtual=null;
 const LIBERA={q:1,e:5,r:15,f:20};
 function grau(k){return Math.max(1,Math.min(10,(p?.graus?.[k]|0)||1))}
 function grausGastos(){return ['q','e','r','f'].reduce((a,k)=>a+grau(k)-1,0)}
-function pontosLivres(){return p?Math.floor(p.level/5)-grausGastos():0}
+function pontosLivres(){return window.RPVarkhun?.preparo()?0:p?Math.floor(p.level/5)-grausGastos():0}
 function podeAprender(k){return !!p&&!p.dead&&pontosLivres()>0&&grau(k)<10&&p.level>=LIBERA[k]}
 function fatorGrau(k=habAtual){return k&&LIBERA[k]?1+.06*(grau(k)-1):1}
 function comGrau(k,fn){const a=habAtual;habAtual=k;try{return fn()}finally{habAtual=a}}

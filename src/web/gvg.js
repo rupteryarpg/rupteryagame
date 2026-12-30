@@ -144,12 +144,12 @@ function resultado(){
 function janela(){
  let d=by('gv-janela');if(d)return d;
  d=document.createElement('dialog');d.id='gv-janela';d.className='gd-win';
- d.innerHTML='<header><b>GvG 5×5</b><button data-fechar aria-label="Fechar">×</button></header><div class="gd-corpo"></div>';
+ d.innerHTML='<header><b>GvG</b><button data-fechar aria-label="Fechar">×</button></header><div class="gd-corpo"></div>';
  d.querySelector('[data-fechar]').onclick=()=>d.close();d.addEventListener('keydown',e=>e.stopPropagation());
  document.body.append(d);return d;
 }
 function pintar(){
- const d=by('gv-janela');if(!d?.open)return;const c=d.querySelector('.gd-corpo'),s=el('section');c.replaceChildren(s);
+ const d=by('gv-janela');if(!d?.open)return;const c=d.querySelector('.gd-corpo'),s=el('section');c.replaceChildren(...(window.RPVarkhun?[RPVarkhun.cartao()]:[]),s);s.append(el('h3','GvG 5×5'));
  const g=window.RPGuilda?.estado()?.guilda;
  s.append(el('p','Todo dia das '+(st?.abre||'19:00').slice(0,5)+' às '+(st?.fecha||'20:00').slice(0,5)+' (Brasília). Times de 5 da mesma guilda. Modo sorteado: tomar o ponto, deathmatch ou empurrar o carrinho. Partida de até 6 min.'));
  s.append(el('p',st?.aberta?'● Aberta agora'+(st.sempre?' (modo de teste: sempre aberta)':'')+' · '+st.filas+' guilda(s) na fila':'○ Fechada agora'));
@@ -182,8 +182,11 @@ async function status(){
  if(st.partida&&!st.partida.vencedor&&st.eu&&!run)entrar(st);
  pintar();
 }
-async function abrir(){
+// Na prévia de teste (cat_config varkhun → teste.direto) o botão GvG já abre a batalha do Varkhun com os 30 bots; `janelaMesmo` abre esta janela assim mesmo.
+async function abrir(janelaMesmo=false){
  if(!W()?.live()){aviso('Entre no mundo primeiro.');return}
+ if(vk()){aviso('Você já está na batalha.');return}
+ if(!janelaMesmo&&await window.RPVarkhun?.direto())return;
  const d=janela();if(!d.open)d.showModal();d.querySelector('.gd-corpo').replaceChildren(el('section','Carregando…'));
  await window.RPGuilda?.status();await status();
 }
@@ -195,8 +198,10 @@ setInterval(()=>{
 },2000);
 setTimeout(function instalar(){
  const r=by('gd-rank');if(!r){setTimeout(instalar,500);return}
- if(by('gv-open'))return;const b=el('button','GvG','small');b.id='gv-open';b.onclick=abrir;r.after(b);
+ if(by('gv-open'))return;const b=el('button','GvG','small');b.id='gv-open';b.onclick=()=>abrir();r.after(b);
  status();
 },600);
-window.RPGvg={active:()=>!!run,sync,golpe,podeBater,draw,abrir,sair,lado:()=>run?.eu?.lado};
+// Contra o Varkhun (varkhun.js) o mundo também para e quem fala com o servidor é a batalha: a mesma porta serve às duas.
+const vk=()=>!!window.RPVarkhun?.active();
+window.RPGvg={active:()=>!!run||vk(),sync:()=>vk()?RPVarkhun.sync():sync(),golpe:q=>vk()?null:golpe(q),podeBater,draw,abrir,sair,lado:()=>run?.eu?.lado};
 })();

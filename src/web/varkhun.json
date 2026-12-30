@@ -1,0 +1,42 @@
+{
+ "versao": 1,
+ "fuso": "America/Sao_Paulo",
+ "horarios": [],
+ "entradaMin": 10,
+ "limiteSeg": 300,
+ "vagas": 10,
+ "vidaPorGuilda": 95000,
+ "colunas": 17,
+ "linhas": 5,
+ "ciclo": {"total": 25000, "salva": [3000, 5250], "sopro": [6700, 8750], "eco": [8750, 10250], "onda": [10250, 12350], "selos": [13700, 19600], "aberto": [19600, 25000]},
+ "marcas": 3,
+ "ilhas": [[2, 5], [11, 14]],
+ "ilhaLinhas": [1, 3],
+ "selo": {"porIlha": 5, "seguraMs": 500, "primeiro": 0.02, "dobro": 2},
+ "heroi": {"golpeArea": 34, "caidoMs": 4000, "volta": [8, 4], "saltoMs": 8000, "nivel": 100, "mana": 600, "manaSeg": 30, "sumiuMs": 10000},
+ "bicho": {"vida": 260, "primeiraMs": 1000, "cadaMs": 15000, "chegaMs": 2600, "mordeMs": 1200, "mordida": 4, "enfraquece": 0.65},
+ "classes": {
+  "glad": {"dano": 44, "ritmo": 0.72, "longe": false},
+  "cent": {"dano": 59, "ritmo": 0.82, "longe": false},
+  "viking": {"dano": 56, "ritmo": 1.02, "longe": false},
+  "sam": {"dano": 41, "ritmo": 0.61, "longe": false},
+  "dwarf": {"dano": 58, "ritmo": 0.88, "longe": false},
+  "monk": {"dano": 34, "ritmo": 0.66, "longe": false},
+  "arch": {"dano": 35, "ritmo": 0.7, "longe": true},
+  "mage": {"dano": 53, "ritmo": 0.83, "longe": true},
+  "pyro": {"dano": 48, "ritmo": 0.92, "longe": true},
+  "clerig": {"dano": 55, "ritmo": 0.9, "longe": true}
+ },
+ "apoio": {
+  "glad": {"e": {"guarda": 3000}},
+  "cent": {"e": {"guarda": 3000}, "r": {"guarda": 5000}, "f": {"guarda": 3000}},
+  "dwarf": {"r": {"guarda": 4000, "cura": 12}},
+  "sam": {"e": {"guarda": 650}},
+  "clerig": {"q": {"cura": 4}, "e": {"cura": 18, "todos": 18, "raio": 7}, "r": {"cura": 15, "todos": 15, "raio": 3}, "f": {"cura": 35, "todos": 35, "raio": 17, "guarda": 4000, "guardaTodos": 4000}}
+ },
+ "guarda": {"area": 0.5, "mordida": 0.34},
+ "bots": {"completam": true, "dano": 39, "classes": ["glad", "viking", "arch", "mage", "pyro", "clerig", "dwarf", "monk"]},
+ "ritmoMs": {"base": 500, "de": 40, "porLutador": 6, "maximo": 1500, "preparo": 1500},
+ "bonus": {"dano": 10, "defesa": 10, "horas": 48},
+ "teste": {"ligado": false, "premia": false, "todos": false, "direto": false, "preparoSeg": 10, "robos": 30, "comigo": 9, "rivais": ["Corvos", "Aurora", "Brasas"]}
+}

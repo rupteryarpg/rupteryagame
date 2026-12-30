@@ -34,7 +34,7 @@ const tracks=[
  ['chefes/abismo','Trono da Fenda','O trono do abismo',144,'vorgath','fenda'],
  ['chefes/abismo','Salão da Rainha','O trono do abismo',144,'vorgath','rainha']];
 // Mundos das rupturas (quests.json) e hunts do 55 ao 100 (hunts.json): tocam a de um lugar parecido; os três mundos de pesadelo têm a sua.
-const MUNDO={cais:'nerethis',fundicao:'vorgath',pomar:'bosque',salinas:'nerethis',mosteiro:'cursed',caravana:'gvg',geleira:'nerethis',piche:'vorgath',teatro:'eter',jardimossos:'cursed',estacao:'nerethis',barragem:'vorgath',enxame:'eter',mangueolhos:'bosque',arquivo:'vorgath',recife:'eter',invertida:'coroa',poco:'vorgath',ossario:'cnossos',bazar:'gvg',ruptura:'eter',dino:'bosque',rx_gosma:'esgoto',rx_ambar:'bosque',rx_pedra:'cnossos',rx_opera:'eter',rx_sol:'gvg',rx_mar:'nerethis',rx_luas:'cursed',rx_lago:'lago',rx_tear:'tear',rx_serra:'serra'};
+const MUNDO={varkhun:'tear',cais:'nerethis',fundicao:'vorgath',pomar:'bosque',salinas:'nerethis',mosteiro:'cursed',caravana:'gvg',geleira:'nerethis',piche:'vorgath',teatro:'eter',jardimossos:'cursed',estacao:'nerethis',barragem:'vorgath',enxame:'eter',mangueolhos:'bosque',arquivo:'vorgath',recife:'eter',invertida:'coroa',poco:'vorgath',ossario:'cnossos',bazar:'gvg',ruptura:'eter',dino:'bosque',rx_gosma:'esgoto',rx_ambar:'bosque',rx_pedra:'cnossos',rx_opera:'eter',rx_sol:'gvg',rx_mar:'nerethis',rx_luas:'cursed',rx_lago:'lago',rx_tear:'tear',rx_serra:'serra'};
 const linhaDe=cena=>tracks.findIndex(q=>(q[5]||q[4])===cena),ENTRADA=linhaDe('entrada'),CIDADE=linhaDe('cidade');
 const fundo=q=>'ambientes/'+q[4]+'.mp3',MUSICA=/^(musicas|mapas|chefes|suspense)\//;
 // Laços novos levam 0,2 s de sobra em cada ponta: repete só o miolo. Nos ambientes (ferramentas/som-ambientes.py) ele tem segundos inteiros.

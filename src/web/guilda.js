@@ -97,7 +97,7 @@ function pintar(){
  }
  s.append(lista);
  const pe=el('div',null,'gd-acoes');
- pe.append(botao('GvG',()=>{d.close();window.RPGvg?.abrir()}),botao('Rankings',()=>{d.close();window.RPRanking?.abrir('gvg_guildas')}),
+ pe.append(botao('GvG',()=>{d.close();window.RPGvg?.abrir(true)}),botao('Rankings',()=>{d.close();window.RPRanking?.abrir('gvg_guildas')}),
   botao(g.cargo==='lider'&&g.membros.length===1?'Desfazer guilda':'Sair da guilda',()=>{if(confirm(g.cargo==='lider'&&g.membros.length===1?'Desfazer a guilda '+g.nome+'? O ouro não volta.':'Sair da guilda '+g.nome+'?'))return acao('sair',{},'Você saiu da guilda')},'gd-mal'));
  s.append(pe,el('p','Para convidar: dois cliques no jogador → “Convidar para a guilda”.'));
  const m=el('p');m.id='gd-msg';s.append(m);

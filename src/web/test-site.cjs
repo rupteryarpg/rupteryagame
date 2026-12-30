@@ -65,7 +65,8 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,64 MB com o filtro de itens (filtro-caca.js e .css, cerca de 17 KB) e a Loja do VIP (vitrine.js e .css, cerca de 17 KB), com os textos.
 // 2,66 MB com os 30 pets da lista de 29/12/2026 (a tabela, as medidas das folhas, as passivas e os textos nas cinco línguas: cerca de 18 KB); os desenhos são baixados só quando o pet aparece.
 // 2,67 MB com a barra ‹ 2/3 › que passa os slots no celular (passa.js e passa.css, cerca de 9 KB).
-assert(start < 2.67e6, 'O código inicial passou de 2,67 MB: '+start)
+// 2,75 MB com a batalha de guildas contra o Varkhun (varkhun*.js, cerca de 78 KB com os textos nas cinco línguas); a arena e o chefe (1 MB) só são baixados por quem entra.
+assert(start < 2.75e6, 'O código inicial passou de 2,75 MB: '+start)
 // WebP com menos de 30 bytes não abre no Safari/WebKit: uma imagem vazia dessas deixava a praça inteira sem cenário.
 for (const f of fs.readdirSync('.').filter(f => f.endsWith('.js'))) for (const m of fs.readFileSync(f, 'utf8').matchAll(/data:image\/webp;base64,([A-Za-z0-9+/=]{4,60})(?![A-Za-z0-9+/=])/g))
   assert(Buffer.from(m[1], 'base64').length >= 30, f + ': WebP de menos de 30 bytes; use PNG')

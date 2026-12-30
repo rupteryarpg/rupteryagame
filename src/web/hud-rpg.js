@@ -66,7 +66,7 @@ let ocupado=false;
 function aviso(t,c='#d9cfb4'){if(P()&&typeof float==='function')float(p.x,p.y-48,t,c)}
 const curando=id=>{const m=RPPocao.espera(id);if(m)aviso(m.replace(/\.$/,''));return !!m};
 async function usar(n){
- if(!P()||!pronto()||p.dead||ocupado)return;const id=atual(n);
+ if(!P()||!pronto()||p.dead||ocupado)return;if(window.RPVarkhun?.active())return aviso('Sem poção aqui');const id=atual(n);
  if(id==='pocoes'){if(p.pots<=0)return aviso('Sem poções');if(p.hp>=p.maxhp)return aviso('Vida cheia');if(curando(id))return;potion('pocoes');updateUI();return}
  const bag=window.rupteryaRPG?.bag?.()||[],k=bag.indexOf(id);if(k<0)return aviso('Sem '+nome(id));
  const v=item(id)?.values||{};

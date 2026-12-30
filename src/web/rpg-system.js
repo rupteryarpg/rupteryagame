@@ -62,9 +62,10 @@ Object.assign(data.mobs,{
  function itemDescription(item){let a=[item.name,(item.slot?"Nv. "+item.level+" · "+(label[item.slot]||item.slot):item.group||"Material")+" · "+item.rarity];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}const cs=label[item.slot]&&item.allowed?classes.filter(c=>item.allowed.includes(c.id)):[];if(cs.length&&cs.length<classes.length)a.push("Classe: "+cs.map(c=>c.name).join(", "));if(item.joia)a.push(RPJoias.descricao(item));const jo=RPJoias.texto(item);if(jo)a.push("Jóias "+jo);return a.join(" · ");}
  let encantos={};setInterval(()=>{if(Object.keys(encantos).length)recalc()},60000);
  // A simulação usa as mesmas regras sem vestir itens, curar ou gastar recursos.
- function calcular(base,nivel,pecas,simular){
+ // `limpo`: sem pet nem runa, para a batalha em que todos entram com o mesmo preparo (varkhun.js).
+ function calcular(base,nivel,pecas,simular,limpo){
   const s=stats(base,nivel,pecas,data);
-  Armory.applyTraining(s,p.id);Armory.stars.apply(s,pecas,simular);RPJoias.aplicar(s,pecas);window.RPPets?.aplicar(s,base);window.RPRunas?.aplicar(s);
+  Armory.applyTraining(s,p.id);Armory.stars.apply(s,pecas,simular);RPJoias.aplicar(s,pecas);if(!limpo){window.RPPets?.aplicar(s,base);window.RPRunas?.aplicar(s)}
   // Encantamento: resistência a físico vale para corte, perfuração e impacto; vida por segundo soma à das estrelas.
   if(s.resist.physical)for(const k of ['slash','pierce','blunt'])s.resist[k]=(s.resist[k]||0)+(s.resistFisica||0);
   if(s.vidaseg&&s.star)s.star.life=(s.star.life||0)+s.vidaseg;
@@ -83,7 +84,10 @@ Object.assign(data.mobs,{
  function recalc(){
   if(!p)return;
   const base=classes.find(c=>c.id===p.id);if(!base)return;
-  s=calcular(base,p.level,gear,false);
+  const pronto=window.RPVarkhun?.preparo();
+  s=pronto?calcular(base,pronto.nivel,{},false,true):calcular(base,p.level,gear,false);
+  if(pronto){s.mp=pronto.mana;s.rate=pronto.ritmo;s.speed=pronto.passo}
+  else{const b=window.RPVarkhun?.bonus();if(b){s.star.power*=b.dano;s.def*=b.defesa;s.mdef*=b.defesa}} // guilda que venceu o Varkhun (servidor: varkhun_ficha)
   const oldHp=p.maxhp,oldMp=p.maxmp;
   p.maxhp=s.hp;p.maxmp=s.mp;
   if(!p.dead){p.hp=Math.max(1,Math.min(p.maxhp,p.hp));p.mp=Math.max(0,Math.min(p.maxmp,p.mp));}

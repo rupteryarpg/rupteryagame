@@ -216,7 +216,7 @@ const DevMenu=(()=>{
    '<input type="number" class="dv-nivel" min="1" max="200" step="1" inputmode="numeric" aria-label="Meu nível, de 1 a 200"><button type="button" class="dv" data-passo="1">+1</button><button type="button" class="dv" data-passo="10">+10</button><button type="submit" class="dv">Mudar</button></form>'+
    '<form class="dv-row dv-poeira" novalidate><span>Poeira Estelar</span><input type="number" class="dv-nivel dv-quanta" min="1" max="100000" step="1" value="100" inputmode="numeric" aria-label="Poeira Estelar, de 1 a 100.000"><button type="submit" class="dv">Adicionar</button></form>'+
    '<div class="dv-say dv-diz" role="status" hidden></div><label><input type="checkbox" class="dv-vip"> Minha conta é VIP (30 dias, para testar)</label><div class="dv-row"><span>Farm offline: simular</span><button type="button" class="dv" data-ausente="6">6 h</button><button type="button" class="dv" data-ausente="12">12 h</button></div><button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
-   '<div class="dv-dungeons"></div><div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
+   '<div class="dv-varkhun"></div><div class="dv-dungeons"></div><div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
    '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
    '<h4>Monstros de teste</h4><p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
    '<div class="dv-row"><span>Grau (elite)</span>'+GRADES.map((g,i)=>'<button type="button" class="dv" data-grade="'+i+'">'+g+'</button>').join('')+'</div>'+
@@ -227,6 +227,10 @@ const DevMenu=(()=>{
    '<h4>Ecos</h4><div class="dv-list dv-echo"></div>'+
    '<h4>Todos os monstros</h4><input type="search" class="dv-q" placeholder="Buscar pelo nome"><div class="dv-list dv-all"></div>'+
    '<div class="dv-foot"><button type="button" class="dv dv-clear">Remover os de teste</button></div>'
+  // Batalha de guildas contra o Varkhun com 30 bots (varkhun.js): cada bot é um lutador de verdade para o servidor, para medir quanto o jogo aguenta.
+  {const s=el('section','rup-teste'),b=el('button','dv');b.type='button';b.append(el('b','','Batalha do Varkhun com 30 bots'),el('small','','9 na sua guilda e 21 em três rivais'));
+   b.onclick=()=>{if(!window.RPWorld?.live())return say('Entre no mundo online para abrir a batalha.',true);Armory.hide(win);RPVarkhun.teste()}
+   s.append(el('h3','','Guilda contra guilda'),b,el('p','','Começa 10 segundos depois do toque. No fim aparece quantos pedidos por segundo o jogo aguentou.'));B.querySelector('.dv-varkhun').append(s)}
   // Dungeons: a lista é a de dungeon.json (RPDungeon.testes), então dungeon nova aparece aqui sozinha. A entrada abre ao lado do herói; quem abre é o servidor.
   // A raridade escolhida vale para a próxima que abrir: Comum, Incomum, Rara ou Épica, com os bichos e o chefe dela.
   {const s=el('section','rup-teste'),g=el('div','rup-mundos'),linha=el('div','dv-row dv-rar');let raridade=1

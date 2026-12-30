@@ -106,6 +106,7 @@ const Lateral=(()=>{
   // Salas de chefe (salas.js troca a cena e o nome na entrada) e arena da GvG (gvg.js). Uma faixa só, sem passagem; `origem` é a coluna onde
   // começa a cena, que é mais larga que o chão. As colunas da GvG são as que o servidor aceita (gvg_piso).
   boss_room:{passo:4,chegada:[15,24],faixas:[{y0:22,x0:12,x1:51,origem:0,cena:'cume1',nome:'Sala de chefe'}],vagas:[]},
+  varkhun_arena:{passo:3,chegada:[8,27],faixas:[{y0:23,x0:0,x1:16,cena:'varkhun',nome:'Arena do Varkhun'}],vagas:[]}, // cenário, câmera e escala em varkhun.js
   gvg_arena:{passo:3,chegada:[10,24],faixas:[{y0:22,x0:8,x1:55,origem:0,cena:'gvg1',nome:'Arena da GvG'}],vagas:[]}
  }
  const api={zonas:ZONAS,linhas:LINHAS}
@@ -135,9 +136,10 @@ const Lateral=(()=>{
   return null}
  // Altura do que se vê, em pixels do jogo: mais perto que na visão de cima, para o herói não ficar pequeno.
  // Em tela em pé, garante 9 casas de largura.
- api.escala=(larg,alt,zoom)=>max(VISTA/alt,290/larg)*100/min(180,max(90,zoom))
+ const varkhun=f=>f.cena==='varkhun'
+ api.escala=(larg,alt,zoom)=>window.RPVarkhun?.escala(larg,alt)??max(VISTA/alt,290/larg)*100/min(180,max(90,zoom))
  // Onde a câmera deve ficar: horizonte a 40% da altura. Se o chão não couber nos 60% de baixo, desce com o herói.
- api.camera=(z,foco,vw,vh)=>{const f=api.faixa(z,foco),yh=(z.base+f.y0)*T,x0=f.x0*T,x1=(f.x1+1)*T
+ api.camera=(z,foco,vw,vh)=>{const f=api.faixa(z,foco);if(varkhun(f))return RPVarkhun.camera(z,foco,vw,vh);const yh=(z.base+f.y0)*T,x0=f.x0*T,x1=(f.x1+1)*T
   const cima=yh-round(vh*.4),baixo=yh+LINHAS*T+14-vh
   const y=(baixo<=cima?cima:max(cima,min(baixo,foco.y-round(vh*.64))))+max(0,min(30,foco.y-yh-88)) // nas linhas da frente sobe um pouco: a barra de habilidades não cobre o herói
   // Folga nas pontas: os painéis da tela não cobrem quem está encostado na parede. No celular eles são maiores.
@@ -204,6 +206,7 @@ const Lateral=(()=>{
  // Cenário da faixa onde o herói está. O contexto já vem deslocado pela câmera (coordenadas do mundo).
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{
   const f=api.faixa(z,foco),x0=origem(f),yh=(z.base+f.y0)*T;c.save();c.imageSmoothingEnabled=false
+  if(varkhun(f)){RPVarkhun.pinta(c,z,x0,yh,cx,cy,vw,vh,t);c.restore();return}
   LateralCenas.fundo(c,f.cena,x0,yh,cx,cy,vw,vh,t,f.tinta)
   if(!lar(f))setas(c,z,f,cx,vw,vh,t)
   if(de(z).moradores){if(lar(f))window.RPCasa?.desenha(c,x0,yh,cx,cy,vw,vh,t);servicos(c,z,f,cx,cy,vw,vh,t)}
@@ -212,6 +215,7 @@ const Lateral=(()=>{
   c.restore()}
  // Por cima dos personagens: o primeiro plano da cena.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{const f=api.faixa(z,foco),x0=origem(f);c.save();c.imageSmoothingEnabled=false
+  if(varkhun(f)){RPVarkhun.frente(c,z,x0,(z.base+f.y0)*T,worldTime);c.restore();return}
   LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,cx,cy,vw,vh,worldTime);c.restore()}
  // Mapa grande (M): as faixas uma embaixo da outra, sem vazio entre elas. `quadro` dá o tamanho em px; `noQuadro` leva um ponto do mundo para lá
  // (de 0 a 1) e `doQuadro` devolve a casa tocada. `mini` pinta o cenário e devolve false enquanto falta arte de alguma faixa. `foco` é um ponto do
@@ -226,6 +230,7 @@ const Lateral=(()=>{
  api.mini=(c,z,foco)=>{const q=api.quadro(z,foco);let ok=true;c.fillStyle='#131116';c.fillRect(0,0,q.w,q.h)
   for(const [n,f] of doMapa(z,foco).entries()){c.save();c.translate(0,n*(ALTO+VAO)+CEU);c.beginPath();c.rect(0,-CEU,q.w,ALTO);c.clip()
    c.translate(origem(f)-esq(f),0)
+   if(varkhun(f)){const im=RPVarkhun.cena();if(im)c.drawImage(im,544,0,544,430,0,-CEU-60,q.w,430);c.restore();ok=!!im&&ok;continue}
    const tem=LateralCenas.mini(c,f.cena,0,0);ok=tem&&ok
    // A casa vai inteira, com a paisagem da janela.
    if(tem&&lar(f)){LateralCenas.fundo(c,f.cena,0,0,0,-CEU,q.w,ALTO,worldTime);window.RPCasa?.desenha(c,0,0,0,-CEU,q.w,ALTO,worldTime)}

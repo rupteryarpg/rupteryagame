@@ -543,7 +543,7 @@ window.addEventListener('rp-habilidade',e=>{
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&alvoPvp){soltarPvp();notify('Alvo solto')}})
 $id('rp-hit').onclick=hit;hud.onclick=hit;$id('rp-save').onclick=()=>msg(online?'O servidor já guarda cada passo seu.':'Entre para jogar');
 const prevRespawn=$id('respawn').onclick;$id('respawn').onclick=async e=>{if(online&&self?.hp===0){try{const r=await rpc('respawn');apply(r);if(self.hp===0){notify('Aguarde 8 segundos para renascer');return}}catch(err){msg(err.message);return}}prevRespawn(e);if(online)doing('renascer').then(a=>{const d=a?.detalhe;if(d?.perdeu){const m='Morte: −'+d.perdeu.toLocaleString('pt-BR')+' de XP'+(d.bencao?' (bênção usada)':'')+(d.nivel<p.level?' · nível '+d.nivel:'');notify(m);log(m,'bad')}}).catch(()=>{})};
-cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();const twice=e.button===0&&lastTap.id===v.id&&performance.now()-lastTap.t<450;lastTap={id:v.id,t:performance.now()};chosen=v.id;display();if(twice)return peerMenuOpen(v,e);if(!prenderPvp(v.id))notify(v.nick+' selecionado');if(e.button===2)hit();return}
+cv.addEventListener('pointerdown',e=>{if(!online||paused||window.RPVarkhun?.active()||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();const twice=e.button===0&&lastTap.id===v.id&&performance.now()-lastTap.t<450;lastTap={id:v.id,t:performance.now()};chosen=v.id;display();if(twice)return peerMenuOpen(v,e);if(!prenderPvp(v.id))notify(v.nick+' selecionado');if(e.button===2)hit();return}
  // Dois cliques em si mesmo: sair da party.
  if(e.button===0&&p&&partyState?.party_id&&Math.abs(p.x-o.x)<20&&o.y>p.y-48&&o.y<p.y+8){const twice=lastTap.id==='eu'&&performance.now()-lastTap.t<450;lastTap={id:'eu',t:performance.now()};if(twice){e.preventDefault();e.stopImmediatePropagation();peerMenuOpen(null,e)}}},true);
 // Clique duplo num jogador: menu com as ações de party.
@@ -661,7 +661,7 @@ function monstroDoGolpe(o,alvo){
 function myTarget(){try{return target&&!target.dead&&!target.cfg?.room&&Number.isInteger(target.index)?target.index:null}catch{return null}}
 // De quanto em quanto tempo pergunta pela party: com monstro de teste na tela, meio segundo; todos por perto e no canal ao vivo, 1,5 s.
 const ritmoParty=()=>{const l=partyState?.party_id&&partyState.members;return !l?2500:window.RPDev?.lista?.()?.length||l.some(m=>m.dev?.length)?0:noCanal()&&l.every(m=>m.id===self?.id||peers.has(m.id))?1450:950};
-setInterval(()=>{if(online){const t=performance.now(),direto=t<semCarona||!!window.RPGvg?.active();if(t-partyAt>=(direto?Math.max(450,ritmoParty()):Math.max(3000,partyVista-partyAt+3000))){partyAt=t;partyRequest('status',partyPacote())}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
+setInterval(()=>{if(online){if(window.RPVarkhun?.active())return;const t=performance.now(),direto=t<semCarona||!!window.RPGvg?.active();if(t-partyAt>=(direto?Math.max(450,ritmoParty()):Math.max(3000,partyVista-partyAt+3000))){partyAt=t;partyRequest('status',partyPacote())}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
 
 // Vida de um jogador por perto, em %: a que ele mandou na luta (luta-junta.js) ou, na sala de chefe, a da sala. Fora disso não se sabe por aqui.
 const vidaViva=v=>!v?null:v.vp!=null&&performance.now()-(v.lutaEm||0)<2500?v.vp:Salas.active()?v.hp:null;
@@ -833,6 +833,8 @@ Object.assign(window.RPWorld,{
  // Ficha de um herói da conta (nível, ouro…), para o Lobby mostrar o nível em cada cartão.
  ficha:id=>profile?.characters?.[id]||null,
  aoVivo:()=>Vivo.estado(),classesPerto:()=>[...new Set([...peers.values()].map(v=>v.class_id))],
+ // Para varkhun.js, que manda os próprios golpes: [[tecla, ms atrás]], e quantos deles o servidor já recebeu.
+ usos:()=>aged(usos),usosFoi:n=>{usos.splice(0,n)},
  peerActors,drawPeer,doing,passa,registerHit,mirror,room,fraco,mediu,basicoMonge:()=>used('a'),
  // Para luta-junta.js: os jogadores por perto, os monstros pelo número, o relógio do servidor e o pedido adiantado.
  pares:()=>[...peers.values()],par:id=>peers.get(id),monstro:i=>lookup.get(i),monstroDe:monstroDoGolpe,relogio:serverNow,eu:()=>self?.id||session?.user?.id,daParty:isPartyMember,adianta,cobra,
@@ -887,7 +889,8 @@ const calmo=()=>(!peers.size||noCanal()&&!RPLuta.quente())&&!pending.length&&!us
 // Mais de 3 s sem resposta boa: tenta uma vez por segundo, em vez de insistir 8 vezes por segundo num servidor cheio ou sem rede.
 // Na cidade e em casa ninguém luta: duas perguntas por segundo bastam, e cabem cinco vezes mais jogadores na praça (medido em 24/12/2026).
 // Na Ruptura Ativa são até 10 juntos por 25 minutos: um pedido só a cada passo do evento, para caber no limite de dados (rupturas.json, ritmoMs).
-const ritmo=()=>window.RPRuptura?.ritmo(peers.size)||0;
+// Contra o Varkhun o servidor diz de quanto em quanto tempo quer o pedido, conforme quantos estão lutando (varkhun.json, ritmoMs).
+const ritmo=()=>window.RPVarkhun?.ritmo()||window.RPRuptura?.ritmo(peers.size)||0;
 // Party inteira no canal, fora de sala de chefe, GvG e viagem: um pedido completo a cada 240 ms, o mesmo passo de quem está sozinho. O meu golpe não
 // espera por ele (apressa), e o golpe de outro que ainda falta confirmar também não (cobra). Assim o pedido só sai mais cedo quando tem o que dizer.
 const PASSO_CANAL=240,temGolpe=()=>pending.length+usos.length+ecoHits.length>0;
@@ -917,5 +920,10 @@ pulse();display();
 // @include segue-lider.js
 // @include guilda.js
 // @include ranking.js
+// @include varkhun-regras.js
+// @include varkhun-robos.js
+// @include varkhun-arte.js
+// @include varkhun-chefe.js
+// @include varkhun.js
 // @include gvg.js
 // @include relatos.js
