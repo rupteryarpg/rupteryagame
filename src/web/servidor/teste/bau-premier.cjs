@@ -43,7 +43,7 @@ const grupo=(q,n,v)=>{let s=0,c=1;for(let k=0;k<=v;k++){s+=c*q**k*(1-q)**(v-k)*M
   const media=l=>l.reduce((a,x)=>a+x.p.ouro,0)/l.length,[um,tres]=[await abre('mage',60,0,200),await abre('mage',60,0,200,{ouro:1.2})].map(media);assert(Math.abs(tres/um-1.2)<.03,'ouro em três: '+(tres/um).toFixed(3))
   for(const {p} of await abre('mage',60,3,20,{},200))assert(p.perdidos.length===0&&p.depot.length===0&&p.itens.length>=1,JSON.stringify(p))}
  // Rodar de novo não muda nada; a volta deixa as três funções como eram, e de lá o script entra outra vez.
- await roda('desfazer-saque-unificado.sql');await roda('desfazer-bau-cores.sql');await roda('desfazer-xp-do-55.sql') // vieram depois e mexem em dungeon_bau: saem antes
+ await roda('desfazer-dg-tentativa.sql');await roda('desfazer-saque-unificado.sql');await roda('desfazer-bau-cores.sql');await roda('desfazer-xp-do-55.sql') // vieram depois e mexem em dungeon_bau: saem antes
  const novo=await def();await roda('bau-premier.sql');assert.deepEqual(await def(),novo)
  await roda('desfazer-bau-premier.sql');const velho=await def();assert.equal(md5(velho.dungeon_bau),'9897b51881654ad73c4925348aa66efc','a volta não deixou dungeon_bau como estava');for(const k in velho)assert(!/bau-premier|bau_ouro/.test(velho[k]),k)
  assert.equal((await sql(`select count(*)::int n from ${P}cat_config where chave='bau'`))[0].n,0);await roda('bau-premier.sql');assert.deepEqual(await def(),novo)

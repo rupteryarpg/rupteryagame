@@ -57,11 +57,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
    for(let k=0;k<40&&Math.abs((await onde())[2]-ey)>3;k++){await p.evaluate(([x,y,b])=>{if(p.step)return;target=null;auto=false;walkGoal=center(x,b+y);path=pathfind(p,walkGoal,0,true)},[x,y,base]);await p.waitForTimeout(250)}
    await p.waitForTimeout(1200);o=await onde();s=await jogador();assert(Math.abs(o[1]-ex)<5&&Math.abs(o[2]-ey)<4&&Math.abs(s.y/32-base-o[2])<3,'descida '+(n+1)+': '+o+' '+JSON.stringify(s));await foto('andar'+(n+2))
    if(n)continue
-   // sai do jogo no meio da corrida: volta em casa e, pela mesma entrada, cai na mesma dungeon com os elites que restavam
-   await p.evaluate(()=>{p.batalhaEm=null;document.querySelector('#rp-logout').click()});await p.waitForSelector('body[data-cover]');await j.entrar(p,'monk');assert.equal((await onde())[0],'inicial')
-   await p.evaluate(()=>Frontier.go(12));await ate(()=>RPDungeon.estado().entrada?.foi===false);await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await p.click('#rp-dg');await p.click('#rp-dg-janela .dg-vai')
-   await ate(()=>RPDungeon.estado().corrida&&monsters.length===28);assert.equal((await onde())[0],'dg'+v)
-   await ate(()=>RPDungeon.vivos(0)===0&&RPDungeon.vivos(1)===8);assert.equal(await p.evaluate(()=>Lateral.faixa(Frontier.huntAt(p),p).cena),'dg_nox1')
+   await ate(()=>RPDungeon.vivos(0)===0&&RPDungeon.vivos(1)===8);assert.equal(await p.evaluate(()=>Lateral.faixa(Frontier.huntAt(p),p).cena),'dg_nox2')
   }
   // o baú não abre de longe nem enquanto o Premier vive
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'longe_bau')
@@ -80,7 +76,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   // subir para a hunt com o PvP ligado dá os 5 s, se a última foi há mais de 1 min 30 s
   await sql(`update rp_pixel_private.players set hunt_pvp=true,team='red',imune_ganho=null where user_id=$1`,[j.contas[0].id])
   await p.evaluate(()=>{p.batalhaEm=null});await p.click('#rp-dg');await ate(()=>Frontier.huntAt(p).key==='bosque');await ate(()=>p.level<50||p.immune>worldTime,null,4000);assert.equal(await imune(),await p.evaluate(()=>p.level>=50));await p.waitForTimeout(900)
-  o=await onde();assert(Math.abs(o[1]-e.x)<4,'volta '+o);await sql(`update rp_pixel_private.dungeons set fecha=now()-interval '1 second'`);await ate(()=>RPDungeon.estado().entrada?.foi===true);await foto('explorada')
+  o=await onde();assert(Math.abs(o[1]-e.x)<4,'volta '+o);await ate(()=>RPDungeon.estado().entrada===null&&document.querySelector('#rp-dg').hidden);await foto('explorada')
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'entrar'}))).erro,'ja_foi')
   assert.deepEqual(j.erros,[]);console.log('dungeon: ok · baú Épico',novos.join(', '))
  }catch(e){await foto('erro');throw e}finally{await j.fechar()}

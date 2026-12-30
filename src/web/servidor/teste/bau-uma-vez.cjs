@@ -35,9 +35,18 @@ const assert=require('node:assert/strict'),{criar}=require('./banco.cjs'),G=requ
  }
  caso(abertos+' baús em '+lugares.length+' dungeons, quatro raridades, 1 a 3 pessoas: cada um abre o seu uma vez, e entra o que a resposta diz')
 
- {// entrar de novo (recarregar a página) antes e depois de abrir, pela mesma entrada
-  await limpa();await regra(4,false);await grupo(1);const u=gente[0];await bolsa(u,[]);let v=await desce(u,2);await vence(v);await covil(u,v);await u.entra();const s=await u.sync();console.log('   recarregou no covil:',JSON.stringify(s.dg),(await um(`select floor(y/2048)::int a from ${P}players where user_id=$1`,[u.id])).a)
-  assert.equal(await desce(u,2),v);await covil(u,v);assert.equal((await u.sync()).dg.bau,false);const p=await abre(u,4,1,'depois de recarregar');await u.entra();assert.equal(await desce(u,2),v);assert.equal((await u.sync()).dg.bau,true);await covil(u,v);assert.equal((await u.dg('bau')).erro,'vazio');caso('recarregar antes não perde o baú; depois, ele segue aberto')}
+ {// Sair do jogo gasta a tentativa mesmo sem abrir o baú. Depois de abrir, não permite outra coleta.
+  for(const abriu of [false,true]){
+   await limpa();await regra(4,false);await grupo(1);const u=gente[0];await bolsa(u,[])
+   const v=await desce(u,2);await vence(v);await covil(u,v)
+   if(abriu)await abre(u,4,1,'antes de sair')
+   const antes=await u.tem();await u.entra();await poe(u,...await portaDe(2))
+   assert.equal((await u.sync()).dg,undefined)
+   assert.equal((await u.dg('entrar')).erro,'ja_foi')
+   assert.equal((await u.dg('bau')).erro,'fora')
+   assert.equal((await u.tem()).livro,antes.livro)
+  }
+  caso('sair antes ou depois do baú não dá outra entrada')}
 
  {// mochila cheia: nada some sem aviso. O que não coube está no depot ou na bolsa trancada, ou dito como perdido
   const u=gente[0],guardado=async()=>JSON.stringify([await sql(`select * from ${P}deposito where user_id=$1`,[u.id]).catch(e=>e.message)]);let foraDaBolsa=0,perdidos=0
@@ -47,5 +56,5 @@ const assert=require('node:assert/strict'),{criar}=require('./banco.cjs'),G=requ
 
  {// o mesmo dono com outro herói, na mesma dungeon da party, com o baú já aberto
   await limpa();await regra(4,false);await grupo(2);const [u,m]=gente;await bolsa(u,[]);const v=await desce(u,2);await desce(m,2);await vence(v);await covil(u,v);await u.dg('bau');const nick='Outro 1';await u.jogo('join',{class_id:'viking',nick});await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters','viking','level'],to_jsonb(60)),rev=rev+1 where user_id=$1`,[u.id]);await u.jogo('join',{class_id:'viking',nick})
-  await poe(u,...await portaDe(2));const e=await u.jogo('dungeon',{acao:'entrar'});if(e.ok)await covil(u,e.dungeon.v);const r=await u.jogo('dungeon',{acao:'bau'});console.log('   outro herói da mesma conta:',JSON.stringify({entrou:e.ok||e.erro,mesma:e.dungeon?.v===v,bau:r.bau?'PAGOU':r.erro}))}
+  await poe(u,...await portaDe(2));const e=await u.jogo('dungeon',{acao:'entrar'});assert.equal(e.erro,'ja_foi');const r=await u.jogo('dungeon',{acao:'bau'});console.log('   outro herói da mesma conta:',JSON.stringify({entrou:e.ok||e.erro,mesma:e.dungeon?.v===v,bau:r.bau?'PAGOU':r.erro}))}
  console.log('   ouro no nível 60, por raridade e gente:',JSON.stringify(ouro));console.log('Baú uma vez só OK');await b.fechar();process.exit()})().catch(e=>{console.error(e);process.exit(1)})

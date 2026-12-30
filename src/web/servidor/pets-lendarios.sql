@@ -7,7 +7,7 @@ begin
   select valor into strict original from rp_pixel_private.cat_config where chave='pets' for update;
   cfg := original;
   for r in select * from (values
-      ('fenix','bau',250,13321),
+      ('fenix','bau',250,2284),
       ('dragao','hades',150000,874650),
       ('dragao','hades2',120000,699720),
       ('quimera','coroa',150000,874650)

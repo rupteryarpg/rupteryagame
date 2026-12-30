@@ -8,7 +8,7 @@ const {criar}=require('./banco.cjs'),config=require('../../pets.json'),P='rp_pix
   const aplicar=(volta=false)=>db.exec(fs.readFileSync(path.join(__dirname,'..',(volta?'desfazer-':'')+'pets-lendarios.sql'),'utf8'))
   const tabela=async()=>(await sql("select valor from rp_pixel_private.cat_config where chave='pets'"))[0].valor
   const anterior=structuredClone(config)
-  const alvos=[['fenix','bau',250,13321],['quimera','coroa',150000,874650],['dragao','hades',150000,874650],['dragao','hades2',120000,699720]]
+  const alvos=[['fenix','bau',250,2284],['quimera','coroa',150000,874650],['dragao','hades',150000,874650],['dragao','hades2',120000,699720]]
   for(const [id,origem,de,para] of alvos){
    const par=anterior.pets[id].quedas.find(q=>q[0]===origem)
    assert.equal(par[1],para)
@@ -41,8 +41,8 @@ const {criar}=require('./banco.cjs'),config=require('../../pets.json'),P='rp_pix
   const elite=[.92,.05,.02,.008,.002].reduce((v,p,i)=>v+p*config.elite[i],0)
   const hunt=1-[[78500,'quimera','coroa'],[69200,'dragao','hades'],[36900,'dragao','hades2']].reduce((x,[n,id,k])=>x*(1-elite*taxa(id,k))**n,1)
   const dg=totais=>1-totais.reduce((x,n,i)=>x*(1-pesos[i]*taxa('fenix','bau'))**n,1)
-  const chances=[hunt,dg([1054,417,203,45]),dg([185,77,29,9])].map(x=>(100*x).toFixed(2))
-  assert.deepEqual(chances,['19.99','19.99','3.75'])
+  const chances=[hunt,dg([185,77,29,9])].map(x=>(100*x).toFixed(2))
+  assert.deepEqual(chances,['19.99','19.99'])
   console.log('OK · catálogo, reversão, conflitos, limites de pets e 300 h (%)',chances)
  }finally{await b.fechar()}
 })().catch(e=>{console.error(e.message.slice(0,650),e.stack?.slice(-360));process.exit(1)})
