@@ -249,13 +249,22 @@ const RPPets=window.RPPets=(()=>{
   s.append(E('p','O pet ativo recebe 1 XP por minuto de combate. O progresso fica com o personagem por espécie, mesmo ao guardar ou vender.'))
   if(livre())s.append(E('p','Aqui fora do mundo online, todos estão livres para experimentar.'));
   else if(!meus.length)s.append(E('p','Os pets caem de monstros, de chefes e do Baú do Premier. Quando um cair, toque nele na mochila e em Adotar.'));
-  const ordem=Object.keys(LISTA).sort((a,b)=>meus.includes(b)-meus.includes(a)||LISTA[a].rank-LISTA[b].rank);
+  const ordem=Object.keys(LISTA).sort((a,b)=>(b===on)-(a===on)||meus.includes(b)-meus.includes(a)||LISTA[a].rank-LISTA[b].rank);
   for(const id of ordem){
    const L=LISTA[id],tenho=meus.includes(id),l=E('div',null,'gd-linha rp-pet-linha'+(tenho?'':' rp-pet-falta')),t=E('span'),n=E('b',L.nome);n.style.color=COR[L.rank];
    const pontos=xp(id),lv=nv(pontos),esp=cfg.especiais[id]
    n.textContent+=' · Nv. '+lv
-   if(tenho)t.append(E('small',lv===20?'Nível máximo':(pontos-limite(lv))+' / '+(12*lv)+' XP para o próximo nível'))
-   t.append(n,E('em',NOME[L.rank]+' · '+L.passiva));for(const [,v,x] of RPPetsDados.linhas(id)){const k=E('small');k.append(E('b',v),' '+x);t.append(k)}
+   t.append(n)
+   if(tenho){
+    const cheio=lv===20,meta=cheio?limite(20):limite(lv+1)-limite(lv),feito=cheio?meta:Math.max(0,pontos-limite(lv))
+    const xpPet=E('div',null,'rp-pet-xp'),texto=E('small'),barra=E('progress')
+    const falta=cheio?'Nível máximo':(meta-feito===1?'Falta 1 XP':'Faltam '+(meta-feito)+' XP')+' até o nível '+(lv+1)
+    texto.append(E('b',feito+' / '+meta+' XP'),E('span',falta,'rp-xp-falta'))
+    barra.max=meta;barra.value=feito;barra.setAttribute('aria-label','Experiência de '+L.nome)
+    barra.setAttribute('aria-valuetext',feito+' de '+meta+' XP. '+falta)
+    xpPet.append(barra,texto);t.append(xpPet)
+   }
+   t.append(E('em',NOME[L.rank]+' · '+L.passiva));for(const [,v,x] of RPPetsDados.linhas(id)){const k=E('small');k.append(E('b',v),' '+x);t.append(k)}
    t.append(E('small',L.missao||L.loja?RPPetsDados.origem(id):(tenho&&!livre()?'Também cai em: ':'Cai em: ')+RPPetsDados.quedas(id).join(' ou '),'rp-pet-onde'));
    if(esp){const info=E('small',(lv===20?'Ativa':'Nv. 20')+' · '+esp[0]+' · '+esp[1]+' CD '+esp[2]+' s · PvE');info.style.color=lv===20?'#ffda85':'#baadd1';t.append(info)}
    const atos=E('div',null,'rp-pet-atos');
