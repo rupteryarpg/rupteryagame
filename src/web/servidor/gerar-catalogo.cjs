@@ -2,6 +2,7 @@
 // Uso: npm run build && npm run catalogo. Gera servidor/catalogo.sql. Rode de novo sempre que mudar item, criatura, classe ou mapa.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const forja=require('../forja.json'),graus=forja.chance.length-1
 const por=JSON.parse(fs.readFileSync(path.join(__dirname,'habilidades.json'),'utf8'))
 const P='rp_pixel_private.',ESQUEMA=['id','base','slot','nivel','classes','maos','kit','premium','eco','eco_de','fonte','chance','raridade','grupo','loja','preco','venda','forja','forja_custo','mana','atributos']
 // Roda dentro da página do jogo.
@@ -47,12 +48,12 @@ select l[1],l[1],nullif(l[2],''),l[3]::int,g.c,coalesce(nullif(l[5],'')::int,0),
  case when l[6] like '%c%' then 'Consumíveis' end,case l[8] when 'c' then 'catalogo' when 'e' then 'encantadora' end,l[9]::int,coalesce(nullif(l[10],'')::int,l[9]::int/2),null,null,nullif(l[11],'')::int,coalesce(nullif(l[15],''),'{}')::jsonb
 from regexp_split_to_table($itens$${texto}$itens$,E'\\n') x cross join lateral string_to_array(x,'|') l
 left join (values ${grupos.map((g,i)=>"('"+(i+1)+"','{"+g+"}'::text[])").join(',')}) g(n,c) on g.n=l[4];
--- Forja: dez graus no primeiro atributo da lista. Cada grau soma 4% dele (no mínimo +1; +5 em vida e mana). Custo = (10 + 10 × nível) × grau² × (1 + raridade/2).
+-- Forja: curva de forja.json no atributo principal, com afixos por exemplar em atributos_peca. Custo = (10 + 10 × nível) × grau² × (1 + raridade/2).
 insert into ${P}cat_itens(${ESQUEMA.join(',')})
 select i.id||'~'||j,i.id,i.slot,i.nivel,i.classes,i.maos,i.kit,i.premium,i.eco,i.eco_de,i.fonte,i.chance,i.raridade,i.grupo,null,i.preco,i.venda,
- case when j<10 then i.id||'~'||(j+1) end,case when j<10 then round((10+10*i.nivel)*(j+1)*(j+1)*(1+.5*i.raridade)) end,i.mana,
- i.atributos||jsonb_build_object(k.k,(i.atributos->>k.k)::numeric+greatest(j*case when k.k in('hp','mp') then 5 else 1 end,floor((i.atributos->>k.k)::numeric*.04*j+.5)))
-from ${P}cat_itens i cross join generate_series(1,10) j
+ case when j<${graus} then i.id||'~'||(j+1) end,case when j<${graus} then round((10+10*i.nivel)*(j+1)*(j+1)*(1+.5*i.raridade)) end,i.mana,
+ i.atributos||jsonb_build_object(k.k,(i.atributos->>k.k)::numeric+greatest(j*case when k.k in('hp','mp') then 5 else 1 end,floor((i.atributos->>k.k)::numeric*(case when k.k in ('hp','def','mdef') then array[${forja.protecao.slice(1)}] else array[${forja.principal.slice(1)}] end)[j]/100+.5)))
+from ${P}cat_itens i cross join generate_series(1,${graus}) j
 cross join lateral (select k from unnest(array['atk','def','mdef','hp','mp','crit']) with ordinality u(k,o) where coalesce((i.atributos->>k)::numeric,0)<>0 order by o limit 1) k
 where i.kit and i.slot is not null and not i.premium and not i.eco;
 update ${P}cat_itens i set forja=i.id||'~1',forja_custo=round((10+10*i.nivel)*(1+.5*i.raridade)) from ${P}cat_itens g where g.id=i.id||'~1';

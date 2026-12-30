@@ -195,7 +195,7 @@ begin
   return jsonb_build_object('atk',h.dano+3*n+coalesce(s.atk,0),'def',h.def+floor(.25*n)+coalesce(s.def,0),'mdef',h.mdef+floor(.8*n)+coalesce(s.mdef,0),
     'kind',coalesce(s.kind,h.tipo),'hp',h.hp+10*n+coalesce(s.hp,0),'mp',h.mp+12*n+coalesce(s.mp,0),
     'ritmo',greatest(.45,h.ritmo/(1+least(40,coalesce(s.haste,0))/100)),'espacos',19+coalesce(s.cap,0),
-    'crit',least(100,coalesce(s.crit,0)+3*s.critical),'poder',1+.05*s.power,'regen',3.4+4*s.mana,
+    'crit',least(100,coalesce(s.crit,0)+3*s.critical),'poder',1+.03*s.power,'regen',3.4+case s.mana when 0 then 0 when 1 then 4 when 2 then 6 else 7 end,
     'bonus',coalesce(s.bonus,'{}'),'elementos',rp_pixel_private.encanto_da_arma(coalesce(s.elem,'{}'),c),
     'ate',case when s.acordado then w.activated+interval '1 hour' end);
 end $$;

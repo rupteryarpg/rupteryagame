@@ -1,6 +1,6 @@
 -- Hunts de dados (hunts.json): Cais dos Afogados, Fundição do Silêncio, Pomar de Dentes. Gerado por servidor/gerar-hunts.cjs. Não edite à mão.
 -- Muda no servidor:
---  1. cat_criaturas e cat_espolio: 9 monstros, com fraqueza -50, resistência 40 e imunidade 100, e o que cada um larga.
+--  1. cat_criaturas e cat_espolio: 9 monstros, com fraqueza -15, resistência 40 e imunidade 100, e o que cada um larga.
 --  2. cat_areas 9 (cais, nível 55), 10 (fundicao, nível 55), 13 (pomar, nível 60) e as vagas dos monstros (olimpo_spawns 16300 a 16535).
 --  3. cat_config 'joias': a região de cada hunt.
 --  4. world_command: a chegada e a ligação dos dois trechos; chegada_hunt: as chegadas entram na lista (mapa normal ou PvP).
@@ -13,15 +13,15 @@ begin
   if exists(select from rp_pixel_private.olimpo_spawns where i between 16300 and 16535 and hy/64 not in(9,10,13)) or exists(select from rp_pixel_private.olimpo_spawns where i<100000 and i not between 16300 and 16535 and hy/64 in(9,10,13)) then
     raise exception 'hunts-novas: as vagas 16300 a 16535 ou os andares já têm outro uso'; end if;
   insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,def,mdef,resist,eco) values
-    ('cs_cao',55,627,114,false,1129,1411,88,17,'{"dark":40,"holy":-50,"fire":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
-    ('cs_guarda',62,774,128,false,1549,1936,98,19,'{"ice":40,"holy":-50,"nature":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
-    ('cs_viuva',58,693,120,false,1122,1403,91,18,'{"dark":40,"holy":-50,"magic":-50,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
-    ('fs_besteiro',58,693,120,false,1122,1403,23,72,'{"slash":40,"pierce":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
-    ('fs_golem',62,774,128,false,1549,1936,24,75,'{"pierce":40,"blunt":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
-    ('fs_mastim',55,627,114,false,1129,1411,22,69,'{"blunt":40,"slash":-50,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
-    ('pd_flor',63,751,130,false,1216,1520,25,77,'{"poison":40,"fire":-50,"pierce":-50,"nature":100}',false),
-    ('pd_pera',60,682,124,false,1228,1535,24,74,'{"nature":40,"fire":-50,"slash":-50,"poison":100}',false),
-    ('pd_tronco',67,835,138,false,1670,2088,104,20,'{"pierce":40,"fire":-50,"blunt":-50}',false)
+    ('cs_cao',55,627,114,false,1129,1411,88,17,'{"dark":40,"holy":-15,"fire":-15,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
+    ('cs_guarda',62,774,128,false,859,1074,98,19,'{"ice":40,"holy":-15,"nature":-15,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
+    ('cs_viuva',58,693,120,false,1122,1403,91,18,'{"dark":40,"holy":-15,"magic":-15,"slash":100,"pierce":100,"blunt":100,"physical":100}',false),
+    ('fs_besteiro',58,693,120,false,1122,1403,23,72,'{"slash":40,"pierce":-15,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
+    ('fs_golem',62,774,128,false,1549,1936,24,75,'{"pierce":40,"blunt":-15,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
+    ('fs_mastim',55,627,114,false,1129,1411,22,69,'{"blunt":40,"slash":-15,"magic":100,"fire":100,"ice":100,"holy":100,"dark":100,"nature":100,"poison":100}',false),
+    ('pd_flor',63,751,130,false,1216,1520,25,77,'{"poison":40,"fire":-15,"pierce":-15,"nature":100}',false),
+    ('pd_pera',60,682,124,false,1228,1535,24,74,'{"nature":40,"fire":-15,"slash":-15,"poison":100}',false),
+    ('pd_tronco',67,835,138,false,1670,2088,104,20,'{"pierce":40,"fire":-15,"blunt":-15}',false)
     on conflict(id) do update set nivel=excluded.nivel,xp=excluded.xp,ouro=excluded.ouro,chefe=excluded.chefe,unidades=excluded.unidades,vida=excluded.vida,def=excluded.def,mdef=excluded.mdef,resist=excluded.resist,eco=excluded.eco;
   delete from rp_pixel_private.cat_espolio where criatura in('cs_cao','cs_viuva','cs_guarda','fs_mastim','fs_besteiro','fs_golem','pd_pera','pd_flor','pd_tronco');
   insert into rp_pixel_private.cat_espolio(criatura,item,chance) values
@@ -46,11 +46,11 @@ begin
   update rp_pixel_private.cat_areas a set chave=v.chave,nivel=v.nivel,caca=v.caca,xp=v.xp,ouro=v.ouro from (values (9,'cais',55,true,1,1),(10,'fundicao',55,true,1,1),(13,'pomar',60,true,1,1)) v(id,chave,nivel,caca,xp,ouro) where a.id=v.id;
   insert into rp_pixel_private.olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values
     (16300,'cs_cao',8,586,1129,30),(16301,'cs_cao',11,587,1129,30),(16302,'cs_cao',14,587,1129,30),(16303,'cs_viuva',17,584,1122,30),(16304,'cs_cao',20,585,1129,30),(16305,'cs_cao',23,588,1129,30),
-    (16306,'cs_guarda',26,585,1549,30),(16307,'cs_cao',29,588,1129,30),(16308,'cs_cao',32,586,1129,30),(16309,'cs_viuva',35,585,1122,30),(16310,'cs_cao',38,585,1129,30),(16311,'cs_cao',41,585,1129,30),
-    (16312,'cs_viuva',44,585,1122,30),(16313,'cs_cao',47,585,1129,30),(16314,'cs_guarda',50,587,1549,30),(16315,'cs_viuva',53,584,1122,30),(16316,'cs_cao',56,584,1129,30),(16317,'cs_viuva',59,588,1122,30),
-    (16318,'cs_guarda',8,612,1549,30),(16319,'cs_viuva',11,608,1122,30),(16320,'cs_cao',14,611,1129,30),(16321,'cs_guarda',17,610,1549,30),(16322,'cs_cao',20,610,1129,30),(16323,'cs_cao',23,612,1129,30),
-    (16324,'cs_viuva',26,611,1122,30),(16325,'cs_guarda',29,610,1549,30),(16326,'cs_guarda',32,612,1549,30),(16327,'cs_viuva',35,608,1122,30),(16328,'cs_cao',38,612,1129,30),(16329,'cs_cao',41,608,1129,30),
-    (16330,'cs_guarda',44,611,1549,30),(16331,'cs_viuva',47,612,1122,30),(16332,'cs_guarda',50,612,1549,30),(16333,'cs_cao',53,611,1129,30),(16334,'cs_viuva',56,611,1122,30),(16335,'cs_guarda',59,611,1549,30),
+    (16306,'cs_guarda',26,585,859,30),(16307,'cs_cao',29,588,1129,30),(16308,'cs_cao',32,586,1129,30),(16309,'cs_viuva',35,585,1122,30),(16310,'cs_cao',38,585,1129,30),(16311,'cs_cao',41,585,1129,30),
+    (16312,'cs_viuva',44,585,1122,30),(16313,'cs_cao',47,585,1129,30),(16314,'cs_guarda',50,587,859,30),(16315,'cs_viuva',53,584,1122,30),(16316,'cs_cao',56,584,1129,30),(16317,'cs_viuva',59,588,1122,30),
+    (16318,'cs_guarda',8,612,859,30),(16319,'cs_viuva',11,608,1122,30),(16320,'cs_cao',14,611,1129,30),(16321,'cs_guarda',17,610,859,30),(16322,'cs_cao',20,610,1129,30),(16323,'cs_cao',23,612,1129,30),
+    (16324,'cs_viuva',26,611,1122,30),(16325,'cs_guarda',29,610,859,30),(16326,'cs_guarda',32,612,859,30),(16327,'cs_viuva',35,608,1122,30),(16328,'cs_cao',38,612,1129,30),(16329,'cs_cao',41,608,1129,30),
+    (16330,'cs_guarda',44,611,859,30),(16331,'cs_viuva',47,612,1122,30),(16332,'cs_guarda',50,612,859,30),(16333,'cs_cao',53,611,1129,30),(16334,'cs_viuva',56,611,1122,30),(16335,'cs_guarda',59,611,859,30),
     (16400,'fs_mastim',8,650,1129,30),(16401,'fs_mastim',11,648,1129,30),(16402,'fs_besteiro',14,649,1122,30),(16403,'fs_mastim',17,652,1129,30),(16404,'fs_mastim',20,650,1129,30),(16405,'fs_mastim',23,649,1129,30),
     (16406,'fs_golem',26,648,1549,30),(16407,'fs_besteiro',29,648,1122,30),(16408,'fs_mastim',32,648,1129,30),(16409,'fs_mastim',35,652,1129,30),(16410,'fs_besteiro',38,648,1122,30),(16411,'fs_mastim',41,650,1129,30),
     (16412,'fs_mastim',44,648,1129,30),(16413,'fs_golem',47,652,1549,30),(16414,'fs_mastim',50,652,1129,30),(16415,'fs_besteiro',53,652,1122,30),(16416,'fs_mastim',56,649,1129,30),(16417,'fs_besteiro',59,651,1122,30),
