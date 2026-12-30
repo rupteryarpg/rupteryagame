@@ -47,6 +47,7 @@ const jo={s:2,p:[],a:{crit:3,roubo:2,bonus:{holy:20}},en:{q:2,l:[{k:'critdano',r
     assert(!r.erro,r.erro);assert.equal(r.detalhe.falhou,false)
     assert.equal(mochila?h.bag[0]:h.equipment.weapon,base+'~'+(g+1))
     assert.equal(h.gold,1000000-1425*(g+1)**2);assert.equal(h.bag.length,+mochila)
+    if(g===11){assert.equal(h.joias[tag].r12,r.detalhe.r12);assert(r.detalhe.r12>=1&&r.detalhe.r12<=40);delete h.joias[tag].r12}
     assert.deepEqual(h.joias[tag],jo)
    }
   }
