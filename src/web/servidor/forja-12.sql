@@ -1,5 +1,7 @@
 -- Após as migrações de itens, defesa e combate. Reaplicável. A marca, o grau salvo,
 -- a energia, as joias e os encantamentos de cada exemplar permanecem intactos.
+-- Roda de novo, por último, se defesas.sql, forca-itens.sql, classes-itens.sql, premios.sql ou primitivos.sql rodarem: eles
+-- refazem os graus das peças na conta antiga de 4%. Volta: desfazer-forja-12.sql.
 begin;
 create or replace function rp_pixel_private.forja_curva() returns jsonb
 language sql immutable set search_path='' as $$
@@ -39,9 +41,12 @@ select i.id||'~'||g,i.id,i.slot,i.nivel,i.classes,i.maos,i.kit,i.premium,i.eco,i
  i.atributos||jsonb_build_object(i.k,(i.atributos->>i.k)::numeric+greatest(g*case when i.k in('hp','mp') then 5 else 1 end,
  round((i.atributos->>i.k)::numeric*(rp_pixel_private.forja_curva()->(case when i.k in ('hp','def','mdef') then 'protecao' else 'principal' end)->>g)::numeric/100)))
 from base i cross join generate_series(4,12) g
-on conflict(id) do update set atributos=excluded.atributos,forja=excluded.forja,
- forja_custo=case when dest.forja is null then excluded.forja_custo else dest.forja_custo end
-where dest.atributos is distinct from excluded.atributos or dest.forja is distinct from excluded.forja;
+-- O +11 e o +12 acompanham a peça de origem: os scripts mais antigos só mexem até o ~10.
+on conflict(id) do update set slot=excluded.slot,nivel=excluded.nivel,classes=excluded.classes,maos=excluded.maos,fonte=excluded.fonte,
+ chance=excluded.chance,raridade=excluded.raridade,grupo=excluded.grupo,preco=excluded.preco,venda=excluded.venda,mana=excluded.mana,
+ atributos=excluded.atributos,forja=excluded.forja,forja_custo=case when dest.forja is null then excluded.forja_custo else dest.forja_custo end
+where (dest.slot,dest.nivel,dest.classes,dest.maos,dest.fonte,dest.chance,dest.raridade,dest.grupo,dest.preco,dest.venda,dest.mana,dest.atributos,dest.forja)
+ is distinct from (excluded.slot,excluded.nivel,excluded.classes,excluded.maos,excluded.fonte,excluded.chance,excluded.raridade,excluded.grupo,excluded.preco,excluded.venda,excluded.mana,excluded.atributos,excluded.forja);
 
 -- Instala nos dois caminhos existentes. Uma mudança incompatível aborta a transação.
 do $mig$
