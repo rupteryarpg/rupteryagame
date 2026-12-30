@@ -75,6 +75,29 @@ for(const [rank,hp,dmg,xp,n] of [[1,160,120,140,1],[2,220,145,190,3],[3,340,185,
  dust=0;ctx.drop(mob);assert.equal(dust,n)
 }
 assert.equal(elite.lootLimit(mob,5),8)
+// Perseguição e ataque, inclusive quando a espécie usa o intervalo padrão.
+const especies=Object.values(JSON.parse(read('hunts.json')).monstros)
+for(const {nivel,vel,cadencia} of especies){
+ const m=monster(nivel);Object.assign(m.cfg,{speed:vel,cadencia})
+ for(const grau of [0,1,2,3,4,4,2,0]){
+  elite.assign(m,grau)
+  assert(Math.abs(m.cfg.speed/vel-[1,1.05,1.10,1.15,1.20][grau])<1e-9)
+  assert(Math.abs((cadencia||1.72)/(m.cfg.cadencia||1.72)-[1,1.04,1.08,1.12,1.16][grau])<1e-9)
+  if(!grau)assert.equal(m.cfg.cadencia,cadencia)
+ }
+}
+for(const tipo of ['boss','echo','room','passive']){
+ const m=monster(55);Object.assign(m.cfg,{speed:80,cadencia:2})
+ if(tipo==='passive')m.passive=true;else m.cfg[tipo]=true
+ elite.assign(m,4);assert.equal(m.cfg.speed,80);assert.equal(m.cfg.cadencia,2)
+}
+{
+ const m=monster(55);m.cfg.speed=100
+ ctx.window.RPCalibragem={noMonstro:()=>({n:2,vida:1.2,dano:1.1})}
+ elite.assign(m,4);delete ctx.window.RPCalibragem;elite.assign(m,4)
+ assert.equal(m.cfg.speed,120);assert.equal(m.cfg.cadencia,1.72/1.16)
+}
+console.log('OK · ritmo de Elite em '+especies.length+' espécies, grupos, exclusões e retorno ao normal')
 const rolled=[0,0,0,0,0]
 // Projeção solo de dez minutos. Considera espaço ilimitado e venda integral, sem custos.
 const roll=read('elites.js').match(/const localRoll=(.*)/)[1]

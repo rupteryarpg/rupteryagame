@@ -23,6 +23,13 @@ const Elites=(()=>{
    // Sem "Elite Azul" no nome: a aura na cor do grau já mostra que o bicho é mais forte.
    const name=a.name,title=a.title
    m.cfg={...a,elite:rank,juntos:J?.n||1,hp,name,title,dmg:Math.max(1,Math.round(a.dmg*e.dmg*(J?.dano||1))),xp:Math.round(a.xp*e.xp)}
+   // Cada grau aumenta movimento em 5% e ataques por segundo em 4%.
+   // Partir da ficha original evita acumular velocidade em trocas de grupo ou renascimentos.
+   // arts.js mantém o tempo de aviso, o voo do projétil e a pausa mínima após o impacto.
+   if(rank){
+     if(a.speed>0)m.cfg.speed=a.speed*(1+.05*rank)
+     m.cfg.cadencia=(a.cadencia||1.72)/(1+.04*rank)
+   }
    m.hp=m.dead?0:Math.max(1,Math.round(hp*m.hp/m.maxhp));m.maxhp=hp;m.carry=0
    if(!m.dead)m.warned=false
  }
