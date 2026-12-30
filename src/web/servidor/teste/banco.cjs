@@ -14,7 +14,7 @@ async function conectar(url){
 // Os últimos scripts, na ordem em que entram na produção. `ordem` troca a lista, para testar outra sequência.
 // hunts-60-a-100 troca trechos que hunts-party escreveu: sem ela, também não entra. defesas e filtro-de-itens trocam trechos de várias: só entram com a lista inteira.
 const ULTIMOS=['chefes-mecanicas','fila-por-andar','mapas-copias','vigia','monstros-repetidos','chefes-teste','ouro-da-conta','depot','revisao-geral','quests','bolsas-loja','saque-e-dungeon','casa-do-jogador','bolsa-trancada','venda-de-tudo','pets-missao','premios','rupturas','lobisomem','forca-itens','chefes-dificeis','pets-sem-nivel','rupturas-mundos','sempre-para-a-direita','inferno-e-praga','primitivos','classes-itens','segue-lider','dev-nivel-livre','chefes-justos','golpes-que-contam','mais-um-dev','dungeons-tres','dev-dungeon','menos-peso','monge-chi','passiva-do-set','dungeon-raridade','bau-premier','sem-host','hunts-novas','xp-55-a-100','rupturas-pesadelos','set-completo','caderno','carta-e-ranking','hunts-party','runas','hunts-60-a-100','mecanicas-pesadelos','quests-em-ordem','quests-ganhos','xp-do-55','defesas','chat','venda-na-caca','epico-mais-raro','eco-nivel','vip','filtro-de-itens','farm-offline','vitrine','pets-trinta','bau-cores']
-async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,ordem,url,antesDasArmas}={}){
+async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,ordem,url,antesDasArmas,camadas=true}={}){
  const db=url?await conectar(url):new (require('@electric-sql/pglite').PGlite)()
  await db.exec(ler('base.sql'))
  // criaturas-antigas.json: vagas dos mapas vistos de cima, que saíram do jogo. Só entram para as migrações da época rodarem;
@@ -38,6 +38,7 @@ async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,o
   await db.exec(ler('../pets-lendarios.sql'))
   await db.exec(ler('../dg-tentativa.sql'))
   await db.exec(ler('../pets-hunt-cinco.sql'))
+  if(camadas)await db.exec(ler('../saque-camadas.sql'))
  }
  for(const f of (process.env.SQL_A_MAIS||'').split(',').filter(Boolean))await db.exec(fs.readFileSync(f,'utf8')) // script de outra branch, para conferir se convivem
  if(trancar)await db.exec(ler('../trancar.sql'))

@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const {criar}=require('./banco.cjs'),P='rp_pixel_private.'
 ;(async()=>{
- const b=await criar(),{db,sql}=b
+ const b=await criar({camadas:false}),{db,sql}=b
  const aplicar=async(nome='saque-unificado')=>db.exec(fs.readFileSync(path.join(__dirname,'..',nome+'.sql'),'utf8'))
  const funcoes=async()=>Object.fromEntries((await sql("select proname,pg_get_functiondef(oid) txt from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname in ('premiar','offline_pagar','dungeon_bau')")).map(x=>[x.proname,x.txt]))
  const regras=async()=>Object.fromEntries((await sql("select chave,valor from rp_pixel_private.cat_config where chave in ('pets','saque','bau')")).map(x=>[x.chave,x.valor]))

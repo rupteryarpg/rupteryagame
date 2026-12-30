@@ -607,7 +607,7 @@ Regra do dono: "itens de bosses só devem cair de bosses e bosses ecos, nao deve
 
 | De onde | Equipamento | Raridades |
 | --- | --- | --- |
-| Hunt, monstro comum | 8% por abate | Comum 50%, Incomum 28%, Raro 21,875%, Épico 0,125% das peças elegíveis |
+| Hunt, monstro comum | 8% por abate | Comum 40%, Incomum 32%, Raro 27,875%, Épico 0,125% das peças elegíveis |
 | Elite de hunt ou DG, por grau de saque | 8,4%, 8,8%, 9,2% e 10% | Mesma distribuição do comum. No Premier a chance base de Épico é 1 em 8.000 por abate |
 | DG, baú do Premier | 1, 2, 4 ou 6 sorteios | Por sorteio, Incomum 16%, Raro 52,88%, Épico 1%, Lendário 0,1%, Mítico 0,02% e materiais 30% |
 | Chefe de sala | 20%, mais as três peças dele | Comum 50, Incomum 28, Raro 13, Épico 6, Lendário 2,5, Mítico 0,5 |
@@ -615,7 +615,7 @@ Regra do dono: "itens de bosses só devem cair de bosses e bosses ecos, nao deve
 | T-Rex Rubro, na Ruptura Ativa | 20% como chefe de sala, mais os Primitivos e o espólio dele | as de chefe, e Primitivo (0,1% cada peça) |
 | Ruptura de quest | como a hunt | até Épico |
 
-- [saque.json](saque.json) define o teto Épico nas hunts e nas DG, os espaços de equipamento retirados e o percentual de Épico entre as peças. A parte que excede a chance de Épico passa para Raro.
+- [saque.json](saque.json) define o teto Épico nas hunts e nas DG, os espaços de equipamento retirados e o percentual de Épico entre as peças. Os demais pesos estão em [camadas.json](camadas.json), espelhados em [saque-camadas.sql](servidor/saque-camadas.sql). A parcela rara é o saldo de 100% depois de comum, incomum e épico. Sem garantia, contador ou compensação entre abates. A seleção de uma peça segue a preferência pelos últimos 30 níveis, com recuo para a faixa inferior se faltar uma raridade. A simulação offline usa distribuição binomial exata apenas para equipamentos. Aplicar a migração após pets-hunt-cinco. Conferir com npm run test:camadas.
 - **Saque unificado de 30/12/2026.** [Migração](servidor/saque-unificado.sql), [reversão](servidor/desfazer-saque-unificado.sql) e [teste](servidor/teste/saque-unificado.cjs). Aplicar depois das migrações que reescrevem `premiar`, `offline_pagar` ou as configurações de pets e do baú. O fator de [pets.json](pets.json) vale uma vez para pets e equipamentos, com teto 1,25×. A chance por abate comum elegível é 8% × 0,125% = 0,01%. PvP e o bônus fornecido pelo pet equipado são independentes. A DG usa o grau de saque do andar, preserva XP e exige presença online. O Premier segue a regra dos elites. A Fênix usa um teste por baú, com probabilidade igual ao número de sorteios dividido por 250 antes dos bônus.
 - Quem sorteia é `premiar` e `dungeon_bau`, trocados por [saque-e-dungeon.sql](servidor/saque-e-dungeon.sql) (volta: [desfazer-saque-e-dungeon.sql](servidor/desfazer-saque-e-dungeon.sql)); `fontes.js` repete a conta para a wiki. Peça nova com `fonte` (`w_*` ou `eco-*`) só cai daquele chefe ou Eco; sem `fonte`, segue a tabela.
 - **Baú do Premier.** A raridade da DG define os sorteios e o ouro de [bau-premier.json](bau-premier.json). Os quatro graus dão, respectivamente, 1, 2, 4 e 6 sorteios e 1×, 1,5×, 2× e 3× o ouro. A parte de materiais continua com 14% de Aço Estelar, 12% de selo e 4% de Núcleo de Ruptura. Fora disso, uma jóia por sorteio a partir do 35 (abaixo, 3 de Ferro Ritual), sem repetir peça nem jóia. Nunca vem vazio, e a mochila cheia segue a regra de sempre. Poção não cai.

@@ -5,8 +5,9 @@
 const RPFontes=(()=>{
  // Chefes de sala usam a tabela completa. A hunt e a DG compartilham a tabela por abate.
  const RAR=[.5,.28,.13,.06,.025,.005],epico=(SAQUE.epicoHunt??.125)/100;
- const RAR_HUNT=[.5,.28,.22-epico,epico,0,0];
- const POR_ABATE=RPPetsDados.C.elite.map(x=>.08*Math.min(1.25,x)),DE_CHEFE=.2,SELOS=['selo-comum','selo-incomum','selo-raro','selo-arcano'],GRAUS=['Branco','Azul','Vermelho','Premier'];
+ const pesos=/* @json camadas.json */null
+ const RAR_HUNT=[pesos.comum,pesos.incomum,1-pesos.comum-pesos.incomum-epico,epico,0,0];
+ const POR_ABATE=RPPetsDados.C.elite.map(x=>pesos.base*Math.min(pesos.tetoElite,x)),DE_CHEFE=.2,SELOS=['selo-comum','selo-incomum','selo-raro','selo-arcano'],GRAUS=['Branco','Azul','Vermelho','Premier'];
  const nv=i=>i.level||i.minLevel||1,geral=i=>!!(i.kit&&i.slot&&!retired.has(i.slot)&&!i.source&&!i.premium&&!i.echoOf);
  const mt=()=>rupteryaRPG.monsterTypes;
  let todas=null;const mesas=new Map();
