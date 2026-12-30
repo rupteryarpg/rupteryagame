@@ -182,7 +182,15 @@ async function status(){
  if(st.partida&&!st.partida.vencedor&&st.eu&&!run)entrar(st);
  pintar();
 }
-async function abrir(){
+function disponivel(){
+ return !!(p&&W()?.live()&&!p.dead&&!run&&!st?.fila&&Frontier.sheltered(p))
+}
+async function abrir(classico=false){
+ if(classico!==true&&window.RPVarkhun&&!run&&!st?.fila&&p&&W()?.live()&&RPFull.enabled(p.id)){
+  const g=window.RPGuilda?.estado()?.guilda
+  window.RPVarkhun.open({online:true,job:p.id,skin:costumes[p.id],name:p.nick||'Herói',guild:g?.nome||'Corvos'})
+  return
+ }
  if(!W()?.live()){aviso('Entre no mundo primeiro.');return}
  const d=janela();if(!d.open)d.showModal();d.querySelector('.gd-corpo').replaceChildren(el('section','Carregando…'));
  await window.RPGuilda?.status();await status();
@@ -198,5 +206,5 @@ setTimeout(function instalar(){
  if(by('gv-open'))return;const b=el('button','GvG','small');b.id='gv-open';b.onclick=abrir;r.after(b);
  status();
 },600);
-window.RPGvg={active:()=>!!run,sync,golpe,podeBater,draw,abrir,sair,lado:()=>run?.eu?.lado};
+window.RPGvg={disponivel,active:()=>!!run,sync,golpe,podeBater,draw,abrir,sair,lado:()=>run?.eu?.lado};
 })();

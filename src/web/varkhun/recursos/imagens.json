@@ -1,0 +1,23 @@
+{
+  "scene": "arena.png",
+  "pinca": "criaturas/cervo-de-costelas.png",
+  "sal": "criaturas/olho-do-sol-negro.png",
+  "cofre": "criaturas/chacal-sem-sombra.png",
+  "shadow-spikes": "vfx/shadow-spikes.png",
+  "void-implosion": "vfx/void-implosion.png",
+  "soul": "vfx/soul.png",
+  "gloom": "vfx/gloom.png",
+  "seal": "vfx/seal.png",
+  "nova": "vfx/nova.png",
+  "cyan": "vfx/cyan.png",
+  "shatter": "vfx/shatter.png",
+  "clash-sparks": "vfx/clash-sparks.png",
+  "hit-spark": "vfx/hit-spark.png",
+  "rock-shatter": "vfx/rock-shatter.png",
+  "ripple": "vfx/ripple.png",
+  "health": "../../arte/entrada/ferro-aro-vida.webp",
+  "mana": "../../arte/entrada/ferro-aro-mana.webp",
+  "key": "../../arte/entrada/ferro-tecla-ouro.webp",
+  "silver": "../../arte/entrada/ferro-tecla-ferro.webp",
+  "leather": "../../arte/entrada/ferro-couro.webp"
+}

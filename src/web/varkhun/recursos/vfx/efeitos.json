@@ -1,0 +1,110 @@
+{
+  "shadow-spikes": {
+    "file": "fx/shadow-spikes.png",
+    "w": 136,
+    "h": 64,
+    "px": 68,
+    "py": 56,
+    "n": 22,
+    "cols": 8
+  },
+  "void-implosion": {
+    "file": "fx/void-implosion.png",
+    "w": 96,
+    "h": 96,
+    "px": 48,
+    "py": 48,
+    "n": 21,
+    "cols": 8
+  },
+  "soul": {
+    "file": "fx/soul.png",
+    "w": 80,
+    "h": 80,
+    "px": 40,
+    "py": 40,
+    "n": 17,
+    "cols": 8
+  },
+  "gloom": {
+    "file": "fx/gloom.png",
+    "w": 64,
+    "h": 64,
+    "px": 32,
+    "py": 34,
+    "n": 13,
+    "cols": 8
+  },
+  "seal": {
+    "file": "fx/seal.png",
+    "w": 64,
+    "h": 48,
+    "px": 32,
+    "py": 39,
+    "n": 19,
+    "cols": 8
+  },
+  "nova": {
+    "file": "fx/nova.png",
+    "w": 112,
+    "h": 112,
+    "px": 56,
+    "py": 80,
+    "n": 18,
+    "cols": 8
+  },
+  "cyan": {
+    "file": "fx/cyan.png",
+    "w": 72,
+    "h": 72,
+    "px": 36,
+    "py": 38,
+    "n": 20,
+    "cols": 8
+  },
+  "shatter": {
+    "file": "fx/shatter.png",
+    "w": 64,
+    "h": 56,
+    "px": 30,
+    "py": 44,
+    "n": 18,
+    "cols": 8
+  },
+  "clash-sparks": {
+    "file": "fx/clash-sparks.png",
+    "w": 64,
+    "h": 64,
+    "px": 32,
+    "py": 32,
+    "n": 10,
+    "cols": 8
+  },
+  "hit-spark": {
+    "file": "fx/hit-spark.png",
+    "w": 64,
+    "h": 64,
+    "px": 32,
+    "py": 32,
+    "n": 8,
+    "cols": 8
+  },
+  "rock-shatter": {
+    "file": "fx/rock-shatter.png",
+    "w": 64,
+    "h": 56,
+    "px": 30,
+    "py": 44,
+    "n": 18,
+    "cols": 8
+  },
+  "ripple": {
+    "file": "fx/ripple.png",
+    "w": 96,
+    "h": 52,
+    "px": 48,
+    "py": 30,
+    "n": 24,
+    "cols": 8
+  }
+}

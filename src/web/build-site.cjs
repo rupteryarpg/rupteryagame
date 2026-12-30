@@ -101,6 +101,9 @@ module.exports = ({ template, parts, soundBank, read, inclui, idioma }) => {
   const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' ${bancos} ${bancos.replace(/https:/g, 'wss:')}; font-src 'self' data:; frame-src 'none'; base-uri 'self'; form-action 'self'`
   html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)/, (_, a, b) => a + csp + b)
 
+  if (process.env.VERCEL_ENV === 'preview' || (!process.env.VERCEL && process.env.GVG_VIDEO === '1')) {
+    html = require('./varkhun/montar.cjs')(html, publish)
+  }
   const version = crypto.createHash('sha256').update(html).digest('hex').slice(0, 12)
   const update = code('atualizacao', read('atualizacao.js'))
   html = html.replace('</title>', () => '</title>' +
