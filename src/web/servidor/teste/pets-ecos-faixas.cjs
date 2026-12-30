@@ -4,10 +4,13 @@ const P='rp_pixel_private.',cfg=require('../../pets.json')
 ;(async()=>{
  const b=await require('./banco.cjs').criar({faixas:false}),{sql,db}=b
  try{
- const mig=()=>db.exec(fs.readFileSync(path.join(__dirname,'../pets-ecos-faixas.sql'),'utf8'))
+ const aplicar=f=>db.exec(fs.readFileSync(path.join(__dirname,'../'+f+'.sql'),'utf8'))
+ const mig=()=>aplicar('pets-hunts-chefes')
  const one=async(q,p)=>(await sql(q,p))[0]
  const estado=()=>sql("select proname,md5(prosrc) from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname in ('jogo_command','premiar','pet_sorteio','offline_pagar','dungeon_bau') order by 1")
- const antes=await estado();await mig();const agora=await estado();await mig();assert.deepEqual(await estado(),agora)
+ await aplicar('pets-ecos-faixas')
+ const antes=await estado();await mig();assert.deepEqual(await estado(),antes)
+ const agora=await estado();await mig();assert.deepEqual(await estado(),agora)
  assert.deepEqual(antes[0],agora[0]);assert.deepEqual((await one("select valor from rp_pixel_private.cat_config where chave='pets'")).valor,cfg)
  const por={}
  for(const [id,v] of Object.entries(cfg.pets))for(const [zona,n] of v.quedas)(por[zona]??=[]).push({id,n,r:v.rank})
@@ -16,6 +19,8 @@ const P='rp_pixel_private.',cfg=require('../../pets.json')
   itens.sort((a,b)=>b.r-a.r||a.id.localeCompare(b.id))
   let x=0
   for(const i of itens){
+   const esperado=({bau:1/40000,eco:1/1500})[z]??(/^(w_|d_)/.test(z)?[0,0,.005,.001,.00025]:[.0005,.00015,.00005,.000005,.0000002])[i.r]
+   assert(Math.abs(1/i.n-esperado)<1e-16,i.id+' '+z)
    assert.deepEqual(await rolar(z,1,x+.01/i.n),['pet-'+i.id])
    x+=1/i.n
    assert.deepEqual(await rolar(z,1,x-.01/i.n),['pet-'+i.id])
