@@ -40,7 +40,7 @@ async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,o
   await db.exec(ler('../pets-hunt-cinco.sql'))
   if(camadas)await db.exec(ler('../saque-camadas.sql'))
   if(camadas)await db.exec(ler('../saque-mapas.sql'))
-  if(camadas&&faixas)for(const f of ['pets-ecos-faixas','pets-hunts-chefes'])await db.exec(ler('../'+f+'.sql'))
+  if(camadas&&faixas)for(const f of ['pets-ecos-faixas','pets-hunts-chefes','pets-epicos-hunts'])await db.exec(ler('../'+f+'.sql'))
  }
  for(const f of (process.env.SQL_A_MAIS||'').split(',').filter(Boolean))await db.exec(fs.readFileSync(f,'utf8')) // script de outra branch, para conferir se convivem
  if(trancar)await db.exec(ler('../trancar.sql'))
