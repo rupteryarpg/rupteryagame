@@ -18,7 +18,7 @@ const Ecos=(()=>{
  function status(){
    const optional=p.level>=NIVEL&&p.level<=400
    const on=p.level>400||optional&&!!p.ecos?.on
-   return {optional,on,hint:p.level<NIVEL?'Ecos a partir do nível '+NIVEL+'.':p.level>400?'Sorteio obrigatório. A aparição continua aleatória.':on?(HuntRules.pvp()?'Até 1,5% por minuto em PvP.':'1% por minuto de combate.')+' Qualquer um dos seis Ecos.':'Farm sem Ecos. Você pode ativá-los até o nível 400.'}
+   return {optional,on,hint:p.level<NIVEL?'Ecos a partir do nível '+NIVEL+'.':p.level>400?'Sorteio obrigatório. A aparição continua aleatória.':on?(HuntRules.pvp()?'Até 3,75% por minuto em PvP.':'2,5% por minuto de combate.')+' Qualquer um dos seis Ecos.':'Farm sem Ecos. Você pode ativá-los até o nível 400.'}
  }
  function choose(on){
    if(!status().optional)return
@@ -103,7 +103,12 @@ const Ecos=(()=>{
        m.paid=true;exit=worldTime+1.23
        const roll=Math.random(),source='eco-'+m.id.slice(2)
        const part=roll<HuntRules.rate(m,.03)?'trofeu':roll<HuntRules.rate(m,.25)?'parte':'vestigio'
-       m.echoLoot=[Armory.book.get(source+'-'+part),...Armory.entries.filter(i=>i.slot&&!Armory.saque.fora.includes(i.slot)&&i.source===source&&Math.random()<HuntRules.rate(m,i.chance))]
+       m.echoLoot=[Armory.book.get(source+'-'+part)]
+       let faixa=Math.random()
+       for(const item of Armory.entries.filter(i=>i.slot&&!Armory.saque.fora.includes(i.slot)&&i.source===source).sort((a,b)=>b.rank-a.rank||a.id.localeCompare(b.id))){
+         faixa-=HuntRules.rate(m,item.chance)
+         if(faixa<0){m.echoLoot.push(item);break}
+       }
      }
      return
    }
@@ -119,7 +124,7 @@ const Ecos=(()=>{
    p.ecos.risk=(p.ecos.risk||0)+(exposed?Math.min(dt,60-p.ecos.sec):0)
    p.ecos.sec+=dt
    if(p.ecos.sec<60)return
-   const chance=.01+.005*Math.min(1,p.ecos.risk/60)
+   const chance=.025+.0125*Math.min(1,p.ecos.risk/60)
    p.ecos.sec%=60
    p.ecos.risk=exposed?p.ecos.sec:0
    window.rpSaveTown?.()
