@@ -16,11 +16,11 @@ const RPOficios=window.RPOficios=(()=>{
  // Atributos da peça como o servidor conta (atributos_peca): tira as linhas do catálogo, põe as da peça e o elemento infundido.
  function peca(i){
   const j=da(i)||{};
-  const origem=j.a||i?.afixos,af=FORJA.reforcar(origem,i?.tier);
+  const origem=j.a||i?.afixos,af=j.forjaNova?origem:FORJA.reforcar(origem,i?.tier);
   if(!i?.stats||(!j.a&&!j.el&&!j.en&&!j.d&&!j.g&&af===origem))return i;
   let st=RPDefesas.daPeca(i.stats,j);
-  if(af&&i.afixos&&!i.echo){const f=i.afixosFracao||1,neg={};
-   for(const [k,v] of Object.entries(i.afixos))neg[k]=typeof v==='number'?-v:Object.fromEntries(Object.entries(v).map(([e,n])=>[e,-n]));
+  if(af&&(i.afixos||j.forjaNova)&&!i.echo){const f=i.afixosFracao||1,neg={};
+   for(const [k,v] of Object.entries(i.afixos||{}))neg[k]=typeof v==='number'?-v:Object.fromEntries(Object.entries(v).map(([e,n])=>[e,-n]));
    st=RPAfixos.somar(RPAfixos.somar(st,neg,f),af,f)}
   if(j.el&&i.slot==='weapon'){
    const soma=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),el=Math.max(10,soma(st.elements)),bo=soma(st.bonus);
@@ -217,7 +217,9 @@ const RPOficios=window.RPOficios=(()=>{
   if(g%3===0&&g<10){const ex=el('span','of-extra');ex.append(icAtrib('encaixe'),'+1');ex.title='Ganha um encaixe de jóia';meta.append(ex)}
   // linhasItem já chama stars.effective. Aplicar a marca aqui duplicaria o encanto.
   info.append(grau,ganhos(i,prox),meta);
-  if(Object.keys(j.a||i.afixos||{}).length&&FORJA.C.afixos[g]){
+  if(j.forjaNova){
+   if([2,4,6,8].includes(g))meta.append(el('span','of-afixos','+1 afixo permanente'))
+  }else if(Object.keys(j.a||i.afixos||{}).length&&FORJA.C.afixos[g]){
    const taxas=Object.keys(j.a||i.afixos).map(k=>FORJA.taxa(k,g)),a=Math.min(...taxas),z=Math.max(...taxas);
    const b=el('span','of-afixos','Afixos +'+(a===z?a:a+'–'+z)+'%');
    b.title='Bônus total sobre os afixos de origem, sem joias ou encantamentos.';meta.append(b)
@@ -229,7 +231,7 @@ const RPOficios=window.RPOficios=(()=>{
    const dt=res.a.detalhe||{};if(dt.marca)banca={...banca,chave:dt.marca};
    martelada(d,!dt.falhou,()=>{
     if(dt.falhou)efeito('falha',{titulo:i.name+' continua +'+(g-1),linha:'Energia do Ferreiro '+(dt.energia||0)+'/100'});
-    else efeito('forja',{titulo:nomeItem(dt.item),linha:dt.encaixe?'Novo encaixe de jóia!':f.gain,antes:x.corpo?res.antes:0});
+    else efeito('forja',{titulo:nomeItem(dt.item),linha:dt.r12?'✦ '+RUPNICAS[dt.r12-1][0]:dt.encaixe?'Novo encaixe de jóia!':f.gain,antes:x.corpo?res.antes:0});
     st.textContent='';desenha('forja')
    })
   },'of-acao');

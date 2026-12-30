@@ -734,6 +734,7 @@ function mirror(m){
 }
 // O que o servidor decidiu: ficha, recompensas, críticos, mana e Poeira. `rev` antiga é descartada.
 function progress(r){
+ window.RPRecargas?.receber(r)
  if(p?.id==='monk'&&!usos.length&&Number.isInteger(r.monge3))p.sequencia=r.monge3
  if(p?.id==='monk'&&r.recusas?.includes('r'))p.corAte=0
  if(r.stellar)Armory.stars.receive(r.stellar);

@@ -3,7 +3,7 @@
  "peso":[[1,1],[30,2],[100,3]],
  "vagas":[0,150,600],
  "custo":[100,500,1000],"antes":[20,100,400],
- "volta":10,
+ "volta":60,
  "runas":{
   "fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},
   "gelo":{"fam":"ataque","el":"ice","v":[30,45,60]},
