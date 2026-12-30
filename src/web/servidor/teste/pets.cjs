@@ -3,7 +3,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'utf8')),{criar}=require('./banco.cjs'),P='rp_pixel_private.'
 ;(async()=>{
- const b=await criar(),um=async(q,v)=>(await b.sql(q,v))[0]
+ // As migrações de armas não têm reversão. Guarde as funções que elas substituem para o teste histórico do passo 5.
+ let anteriores
+ const b=await criar({antesDasArmas:async db=>{
+  anteriores=(await db.query("select pg_get_functiondef(oid) src from pg_proc where pronamespace='rp_pixel_private'::regnamespace and prokind='f' and proname in ('guardar','atributos_peca','jogo_command','runa_ficha','runa_golpe')")).rows
+ }}),um=async(q,v)=>(await b.sql(q,v))[0]
  // 1. A mesma tabela nos dois lados.
  assert.deepEqual((await um(`select valor from ${P}cat_config where chave='pets'`)).valor,C)
  const itens=await b.sql(`select id,raridade,venda,slot,loja,nivel from ${P}cat_itens where id like 'pet-%'`);assert.equal(itens.length,Object.keys(C.pets).length)
@@ -88,7 +92,9 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
  const ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),final=await retrato(),donos=(await heroi()).pets
  // Retira as probabilidades forçadas nos casos anteriores, depois as migrações posteriores à tabela de pets.
  await b.sql(`update ${P}cat_config set valor=$1::jsonb where chave='pets'`,[JSON.stringify(C)])
- for(const f of ['dg-tentativa','pets-lendarios','saque-unificado'])await b.db.exec(ler('desfazer-'+f+'.sql'))
+ for(const f of ['pets-hunt-cinco','dg-tentativa','pets-lendarios'])await b.db.exec(ler('desfazer-'+f+'.sql'))
+ for(const {src} of anteriores)await b.db.exec(src)
+ await b.db.exec(ler('desfazer-saque-unificado.sql'))
  const antes=await retrato()
  // pets-missao.sql refaz pet_ficha: pets-trinta.sql vai sempre depois dele.
  await b.db.exec(ler('pets-trinta.sql'));assert.equal(await retrato(),antes);await b.db.exec(ler('pets-missao.sql'));await b.db.exec(ler('pets-trinta.sql'));assert.equal(await retrato(),antes)
@@ -103,6 +109,6 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
  // encantos.sql, chefes-mecanicas.sql, fila-por-andar.sql, mapas-copias.sql e quests.sql vieram depois e mexem nas mesmas funções: saem antes, na ordem inversa.
  await b.db.exec(ler('desfazer-premios.sql'));await b.db.exec(ler('desfazer-pets-missao.sql'));await b.db.exec(ler('desfazer-quests.sql'));await b.db.exec(ler('desfazer-mapas-copias.sql'));await b.db.exec(ler('desfazer-fila-por-andar.sql'));await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));await b.db.exec(ler('desfazer-encantos.sql'));await b.db.exec(ler('desfazer-pets.sql'));assert.equal((await um(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and pg_get_functiondef(p.oid) ~ 'pet_' and p.prokind='f'`)).n,0)
  assert.equal((await u.jogo('join',{class_id:'glad',nick:'Dono de Pet'})).ficha.pet,undefined)
- for(const f of ['pets.sql','encantos.sql','chefes-mecanicas.sql','fila-por-andar.sql','mapas-copias.sql','ouro-da-conta.sql','depot.sql','revisao-geral.sql','quests.sql','saque-e-dungeon.sql','bolsa-trancada.sql','venda-de-tudo.sql','pets-missao.sql','premios.sql','rupturas.sql','forca-itens.sql','chefes-dificeis.sql','rupturas-mundos.sql','sempre-para-a-direita.sql','inferno-e-praga.sql','classes-itens.sql','segue-lider.sql','dev-nivel-livre.sql','golpes-que-contam.sql','mais-um-dev.sql','dungeons-tres.sql','dev-dungeon.sql','menos-peso.sql','monge-chi.sql','passiva-do-set.sql','dungeon-raridade.sql','bau-premier.sql','sem-host.sql','hunts-novas.sql','set-completo.sql','caderno.sql','hunts-party.sql','runas.sql','hunts-60-a-100.sql','mecanicas-pesadelos.sql','quests-em-ordem.sql','quests-ganhos.sql','xp-do-55.sql','defesas.sql','chat.sql','venda-na-caca.sql','epico-mais-raro.sql','eco-nivel.sql','vip.sql','filtro-de-itens.sql','farm-offline.sql','vitrine.sql','pets-trinta.sql','bau-cores.sql','forja-12.sql','saque-unificado.sql','pets-lendarios.sql','dg-tentativa.sql'])await b.db.exec(ler(f));assert.equal(await retrato(),final);assert.deepEqual((await heroi()).pets,donos)
+ for(const f of ['pets.sql','encantos.sql','chefes-mecanicas.sql','fila-por-andar.sql','mapas-copias.sql','ouro-da-conta.sql','depot.sql','revisao-geral.sql','quests.sql','saque-e-dungeon.sql','bolsa-trancada.sql','venda-de-tudo.sql','pets-missao.sql','premios.sql','rupturas.sql','forca-itens.sql','chefes-dificeis.sql','rupturas-mundos.sql','sempre-para-a-direita.sql','inferno-e-praga.sql','classes-itens.sql','segue-lider.sql','dev-nivel-livre.sql','golpes-que-contam.sql','mais-um-dev.sql','dungeons-tres.sql','dev-dungeon.sql','menos-peso.sql','monge-chi.sql','passiva-do-set.sql','dungeon-raridade.sql','bau-premier.sql','sem-host.sql','hunts-novas.sql','set-completo.sql','caderno.sql','hunts-party.sql','runas.sql','hunts-60-a-100.sql','mecanicas-pesadelos.sql','quests-em-ordem.sql','quests-ganhos.sql','xp-do-55.sql','defesas.sql','chat.sql','venda-na-caca.sql','epico-mais-raro.sql','eco-nivel.sql','vip.sql','filtro-de-itens.sql','farm-offline.sql','vitrine.sql','pets-trinta.sql','bau-cores.sql','forja-12.sql','saque-unificado.sql','rupnicas.sql','progressao-armas.sql','pets-lendarios.sql','dg-tentativa.sql','pets-hunt-cinco.sql'])await b.db.exec(ler(f));assert.equal(await retrato(),final);assert.deepEqual((await heroi()).pets,donos)
  console.log('Pets no servidor OK · '+itens.length+' pets, coleção, nível, Mercado, efeitos, chances e volta');await b.fechar();process.exit()
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -74,7 +74,7 @@ const RPFontes=(()=>{
  function de(i,hl=p?.level||1,ch=p?.id){
   const l=[],M=mundo(),poe=(t,q,x)=>{if(q>0)l.push({t,ch:Math.min(1,q),...x})},poeBau=(d,h)=>{const b=noBau(d,i,h);if(b)poe('bau',b.ch,{d,graus:b.graus})};
   if(i.pet)for(const [onde,um] of RPPetsDados.LISTA[i.pet]?.quedas||[]){
-   const z=M.hunts.find(z=>z.key===onde);if(z)poe('mapa',1/um,{z});else if(onde==='eco')poe('ecos',1/um);else if(onde==='bau'){const b=noGrau(v=>Math.min(1,v/um));poe('baus',b.ch,{graus:b.graus})}else poe('mob',1/um,{id:onde})}
+   const z=M.hunts.find(z=>z.key===onde);if(z)poe('mapa',1/um,{z});else if(onde==='eco')poe('ecos',1/um);else if(onde==='bau'){const b=noGrau(v=>Math.min(1,(i.pet==='fenix'?1:v)/um));poe('baus',b.ch,{graus:b.graus})}else poe('mob',1/um,{id:onde})}
   else if(i.slot&&retired.has(i.slot));// brinco, capa, cinto e pulseira não caem mais
   else if(i.source?.startsWith('w_')||i.source&&M.rupturas.includes(i.source))poe('mob',+i.chance,{id:i.source});
   else if(i.source?.startsWith('eco-'))poe('eco',+i.chance,{id:'w_'+i.source.slice(4)});
