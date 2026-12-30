@@ -17,11 +17,23 @@ const P='rp_pixel_private.',cfg=require('../../pets.json')
  for(const pet of Object.values(proposta.pets))if(pet.rank===3){
   for(const q of pet.quedas)if(q[1]===200000){q[1]=2500000;total++}
  }
- assert.equal(total,8);assert.deepEqual(proposta,cfg)
+ assert.equal(total,8)
  for(const volta of [false,true,false]){
   for(let i=0;i<2;i++){
    await aplicar((volta?'desfazer-':'')+'pets-epicos-hunts')
-   assert.deepEqual(await tabela(),volta?anterior:cfg)
+   assert.deepEqual(await tabela(),volta?anterior:proposta)
+  }
+ }
+ assert.deepEqual(await estado(),antes)
+ const comBonus=structuredClone(proposta)
+ const alvo=comBonus.pets.fenix.quedas.find(q=>q[0]==='bau')
+ assert.equal(alvo[1],40000)
+ alvo[1]=32000
+ assert.deepEqual(comBonus,cfg)
+ for(const volta of [false,true,false]){
+  for(let i=0;i<2;i++){
+   await aplicar((volta?'desfazer-':'')+'fenix-bau-dg')
+   assert.deepEqual(await tabela(),volta?proposta:cfg)
   }
  }
  assert.deepEqual(await estado(),antes)
@@ -32,7 +44,7 @@ const P='rp_pixel_private.',cfg=require('../../pets.json')
   itens.sort((a,b)=>b.r-a.r||a.id.localeCompare(b.id))
   let x=0
   for(const i of itens){
-   const esperado=({bau:1/40000,eco:1/1500})[z]??(/^(w_|d_)/.test(z)?[0,0,.005,.001,.00025]:[.0005,.00015,.00005,1/2500000,.0000002])[i.r]
+   const esperado=({bau:1/32000,eco:1/1500})[z]??(/^(w_|d_)/.test(z)?[0,0,.005,.001,.00025]:[.0005,.00015,.00005,1/2500000,.0000002])[i.r]
    assert(Math.abs(1/i.n-esperado)<1e-16,i.id+' '+z)
    assert.deepEqual(await rolar(z,1,x+.01/i.n),['pet-'+i.id])
    x+=1/i.n
@@ -40,7 +52,11 @@ const P='rp_pixel_private.',cfg=require('../../pets.json')
   }
   assert.deepEqual(await rolar(z,1,x+1e-10),[])
  }
- for(const k of [1,2,4,6,9]){assert.deepEqual(await rolar('bau',k,.00002499),['pet-fenix']);assert.deepEqual(await rolar('bau',k,.000025),[])}
+ for(const k of [1,2,4,6,9]){
+  const limite=1/32000
+  assert.deepEqual(await rolar('bau',k,limite-1e-12),['pet-fenix'])
+  assert.deepEqual(await rolar('bau',k,limite+1e-12),[])
+ }
  for(let i=0;i<12;i++)assert.deepEqual(await rolar('dg'+i,5,0),[])
  const e=await sql(`select fonte,count(*)::int n,sum(chance)::float8 p from ${P}cat_itens where eco and slot is not null and slot not in('back','ear','wrist','waist','extra','loot') and base=id group by 1`)
  assert.equal(e.length,6);for(const v of e)assert(v.p>=.0152&&v.p<=.0224)
