@@ -96,7 +96,7 @@ const Salas=(()=>{
        pose:[m.gx*32+16,m.gy*32+16-y0,!!m.flip,m.actionEnd>worldTime?m.action:null],...(paused?{pausa:true}:RPWorld.fraco()?{fraco:1}:{}),...RPMecanicas.pacote(y0)}
      r.sent=r.damage;r.damage=0;r.force=0
    }
-   const saiu=performance.now(),result=await RPWorld.room('fight',{...r.packet,...RPLuta.pacote()});RPWorld.mediu(performance.now()-saiu)
+   const saiu=performance.now(),result=await RPWorld.room('fight',{...r.packet,...RPLuta.pacote(),...window.RPPets?.pacote20()});RPWorld.mediu(performance.now()-saiu)
    if(r!==run||r.left||p.dead)return
    r.packet=null;RPLuta.entregue()
    if(result.error){exit();notify(msg[result.error]||'Sala encerrada.');return}
