@@ -418,10 +418,12 @@ caso('equipar respeita classe, nível e duas mãos',async()=>{
  r=await u.jogo('retirar',{slot:'weapon'});assert.equal(r.ficha.atk,22);assert.equal(r.heroi.bag.at(-1),'espada-da-vigilia')
  r=await u.jogo('auto_equipar');assert.deepEqual(Object.keys(r.heroi.equipment).sort(),['chest','weapon'])
 })
-caso('forja: dez graus, custo pelo nível e pelo grau, Aço Estelar e Núcleo, energia que garante e encaixe nos marcos',async()=>{
- // Espada de nível 1 comum: custo 20 × grau². Até o +4 nunca falha: 20+80+180+320 = 600 de ouro e 1+1+1+2 ferros.
+caso('forja: doze graus, custo pelo nível e pelo grau, Aço Estelar e Núcleo, energia que garante e encaixe nos marcos',async()=>{
+ // Espada de nível 1 comum: custo 20 × grau². Até o +3 não falha e o +4 é testado com a energia cheia. Custo de quatro sucessos = 20+80+180+320 = 600 de ouro e 1+1+1+2 ferros.
  const u=await entrar('glad',{gold:100000,bag:Array(19).fill('ferro-ritual'),equipment:{weapon:'espada-da-vigilia'}})
- for(let i=1;i<=4;i++){const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.equipment.weapon,'espada-da-vigilia~'+i);assert.equal(r.detalhe.falhou,false);assert.equal(r.detalhe.encaixe,i===3)}
+ for(let i=1;i<=4;i++){
+  if(i===4){const h=await heroi(u,'glad'),m=h.starKeys.equipment.weapon;h.joias[m].e=100;await mudar(u,'glad',{joias:h.joias})}
+  const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.equipment.weapon,'espada-da-vigilia~'+i);assert.equal(r.detalhe.falhou,false);assert.equal(r.detalhe.encaixe,i===3)}
  let h=await heroi(u,'glad');assert.equal(h.gold,100000-600);assert.equal(h.bag.length,19-5)
  const m=h.starKeys.equipment.weapon;assert.match(m,/^[0-9a-f]{24}$/);assert.equal(h.joias[m].s,1,'o +3 abre um encaixe')
  // +5 pede também 1 Aço Estelar; sem ele nada é gasto
@@ -436,12 +438,12 @@ caso('forja: dez graus, custo pelo nível e pelo grau, Aço Estelar e Núcleo, e
   const x=await u.jogo('forjar',{slot:'weapon'});if(x.detalhe.falhou){falhas++;assert.equal(x.heroi.joias[m].e,100,'energia para em 100');assert.equal(x.heroi.equipment.weapon,'espada-da-vigilia~9')}}
  assert(falhas,'o +10 pode falhar')
  // peça no grau máximo, falta de ferro e falta de Núcleo
- await mudar(u,'glad',{bag:['ferro-ritual'],equipment:{weapon:'espada-da-vigilia~10'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'forja_maxima')
+ await mudar(u,'glad',{bag:['ferro-ritual'],equipment:{weapon:'espada-da-vigilia~12'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'forja_maxima')
  await mudar(u,'glad',{bag:['ferro-ritual'],equipment:{weapon:'espada-da-vigilia~4'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'sem_ferro')
  await mudar(u,'glad',{bag:Array(3).fill('ferro-ritual'),equipment:{weapon:'espada-da-vigilia~7'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'sem_nucleo')
- // o ganho é 4% do atributo por grau (mínimo +1): Hrimvald (44 de ataque) chega a 62 no +10
+ // Hrimvald (44 de ataque) chega a 66 no +10 e 63 no +9
  const g=await b.sql(`select (atributos->>'atk')::int a,forja_custo c from ${P}cat_itens where id in ('fio-da-geada~10','fio-da-geada~9') order by id`)
- assert.deepEqual(g.map(x=>x.a),[62,60]);assert.equal(g[1].c,Math.round((10+350)*100*2.5))// Hrimvald era nível 60: na escala até 75 virou 35
+ assert.deepEqual(g.map(x=>x.a),[66,63]);assert.equal(g[1].c,Math.round((10+350)*100*2.5))// Hrimvald era nível 60: na escala até 75 virou 35
 })
 caso('Encantadora: reencantar dobra o custo e respeita a linha selada, selar gasta Selo Arcano, infundir troca o elemento da arma',async()=>{
  const it=(await b.sql(`select i.id,i.nivel,i.classes,i.atributos,${P}afixos_mapa()->i.id a from ${P}cat_itens i where i.slot='weapon' and 'glad'=any(i.classes) and i.id not like '%~%' and not i.eco and not coalesce(i.premium,false) and (select count(*) from jsonb_object_keys(${P}afixos_mapa()->i.id))>=2 order by i.nivel limit 1`))[0]
@@ -480,17 +482,24 @@ caso('poção, descanso e renascimento',async()=>{
  const u=await entrar('mage',{pots:1});assert((await u.jogo('pocao')).ok);assert.equal((await u.jogo('pocao')).erro,'sem_pocao')
  assert.equal((await u.jogo('descansar')).erro,'sem_casa');assert.equal((await u.jogo('renascer')).mp,215)
 })
-caso('Poeira Estelar: a marca nasce no servidor e o imbuimento custa 20 de Poeira e ouro, por 12 h de caça',async()=>{
- const u=await entrar('glad',{gold:1000,equipment:{weapon:'espada-da-vigilia'}});await b.sql(`insert into ${P}star_wallets(owner_id,hero,dust) values($1,'glad',20)`,[u.id])
- let r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'power',dust:999});assert.equal(r.erro,undefined,r.erro);assert.equal(r.stellar.dust,0);assert.equal(Number(r.ficha.poder),1.05)
- const marca=r.heroi.starKeys.equipment.weapon;assert.match(marca,/^[0-9a-f]{24}$/);assert.equal(r.stellar.marks[marca].resta,43200);assert.equal(r.heroi.gold,1000-130)
+caso('Poeira Estelar: a marca nasce no servidor e o imbuimento custa 100 de Poeira e 5.000 de ouro, por 12 h de caça',async()=>{
+ const u=await entrar('glad',{gold:4999,equipment:{weapon:'espada-da-vigilia'}});await b.sql(`insert into ${P}star_wallets(owner_id,hero,dust) values($1,'glad',100)`,[u.id])
+ const tenta=()=>u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'power',ouro:0,poeira:0})
+ assert.equal((await tenta()).erro,'sem_ouro')
+ assert.equal(Number((await b.sql(`select dust from ${P}star_wallets where owner_id=$1`,[u.id]))[0].dust),100)
+ await mudar(u,'glad',{gold:5000})
+ await b.sql(`update ${P}star_wallets set dust=99 where owner_id=$1`,[u.id])
+ assert.equal((await tenta()).erro,'sem_poeira');assert.equal((await heroi(u,'glad')).gold,5000)
+ await b.sql(`update ${P}star_wallets set dust=100 where owner_id=$1`,[u.id])
+ let r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'power',dust:999});assert.equal(r.erro,undefined,r.erro);assert.equal(r.stellar.dust,0);assert.equal(Number(r.ficha.poder),1.03)
+ const marca=r.heroi.starKeys.equipment.weapon;assert.match(marca,/^[0-9a-f]{24}$/);assert.equal(r.stellar.marks[marca].resta,43200);assert.equal(r.heroi.gold,0)
  r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'leech'});assert.equal(r.erro,'sem_poeira')
  // sem tempo de caça, o bônus sai da ficha: com resta 0, desequipar e equipar de novo não devolve o 5%
  await b.sql(`update ${P}star_wallets set marks=jsonb_set(marks,array[$2::text,'resta'],'0') where owner_id=$1`,[u.id,marca])
  r=await u.jogo('retirar',{slot:'weapon'});r=await u.jogo('equipar',{posicao:r.heroi.bag.length-1,item:'espada-da-vigilia'});assert.equal(Number(r.ficha.poder),1,'imbuimento acabado não conta')
  await b.sql(`update ${P}star_wallets set marks=jsonb_set(marks,array[$2::text,'resta'],'43200') where owner_id=$1`,[u.id,marca])
  r=await u.jogo('retirar',{slot:'weapon'});assert.equal(Number(r.ficha.poder),1);assert.equal(Object.values(r.heroi.starKeys.bag)[0],marca)
- r=await u.jogo('equipar',{posicao:r.heroi.bag.length-1,item:'espada-da-vigilia'});assert.equal(Number(r.ficha.poder),1.05)
+ r=await u.jogo('equipar',{posicao:r.heroi.bag.length-1,item:'espada-da-vigilia'});assert.equal(Number(r.ficha.poder),1.03)
 })
 caso('Eco desperto: custa 5.000, dura 3 h, recarga de 12 h depois, e recusa não cobra',async()=>{
  const cfg=(await b.sql(`select valor from ${P}cat_config where chave='eco'`))[0].valor,id='eco-medusa-olho-da-penumbra',item=(await b.sql(`select atributos from ${P}cat_itens where id=$1`,[id]))[0].atributos,on=cfg.pecas[id]
