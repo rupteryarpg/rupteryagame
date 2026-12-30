@@ -524,6 +524,13 @@ html body #rp-pets .rp-pet-linha{display:grid;grid-template-columns:112px minmax
 #rp-pets .rp-pet-linha small{display:block;margin-top:3px;line-height:1.2}#rp-pets .rp-pet-linha small b{color:var(--of-menta)}
 #rp-pets .rp-pet-onde{color:var(--of-nevoa)}#rp-pets .rp-pet-falta .rp-pet-foto{filter:brightness(.45) saturate(.5)}
 #rp-pets .rp-pet-atos{display:grid;gap:6px}
+#rp-pets .rp-pet-xp{margin:6px 0;max-width:380px}
+#rp-pets .rp-pet-xp progress{display:block;box-sizing:border-box;width:100%;height:11px;appearance:none;border:1px solid #a87e43;border-radius:2px;background:#171320;padding:1px;box-shadow:0 0 0 1px #090812;--ouro:linear-gradient(#ffe496 0 22%,#eba537 22% 72%,#ac5c21 72%)}
+#rp-pets .rp-pet-xp progress::-webkit-progress-bar{background:#171320}
+#rp-pets .rp-pet-xp progress::-webkit-progress-value{background:var(--ouro)}
+#rp-pets .rp-pet-xp progress::-moz-progress-bar{background:var(--ouro)}
+#rp-pets .rp-pet-linha .rp-pet-xp small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;color:#ffe0a4;font:16px/1.1 Jersey,monospace}
+#rp-pets .rp-pet-xp small>*{white-space:normal}
 .kt-icon.rp-pet-icone{overflow:hidden}.kt-icon.rp-pet-icone>.rp-pet-foto{display:block;width:32px;height:32px;margin:0;image-rendering:pixelated}
 @media(max-width:560px){html body #rp-pets .rp-pet-linha{grid-template-columns:112px minmax(0,1fr)}#rp-pets .rp-pet-atos{grid-column:1/-1;grid-auto-flow:column}}
 #kt-paper #kt-power b{font:21px/18px Jersey;color:#fff1be}
@@ -965,3 +972,12 @@ html body #kt-encanto .of-afixos{font:18px/1 Jersey,monospace;color:#95eddc;whit
 }
 @keyframes rp-fio-12{0%{mask-position:110% 110%}65%,100%{mask-position:-10% -10%}}
 .fi-rupnica{background:#20182d;border-left:2px solid #cc92f6;padding:5px 7px;color:#f7eacc;line-height:1.12}.fi-rupnica b{color:#edbbff}.fi-rupnica small{display:block;color:#c1bad5}
+#rp-pets .rp-pet-xp .rp-xp-falta{display:block;float:none;margin:0;color:#ffe0a4;text-align:left}
+@media(max-width:560px){
+ html body #rp-pets .rp-pet-linha{grid-template-columns:66px minmax(0,1fr);gap:6px}
+ #rp-pets .rp-pet-foto{width:66px;height:66px}
+ #rp-pets .rp-pet-linha .rp-pet-xp small{flex-direction:column}
+ #rp-pets .rp-pet-linha .rp-pet-atos{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-auto-flow:row}
+ #rp-pets .rp-pet-atos button{min-width:0;white-space:normal}
+ #rp-pets .rp-pet-atos small{grid-column:1/-1}
+}
