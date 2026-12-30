@@ -955,3 +955,12 @@ html body #kt-encanto .of-guarda-t small{font-size:16px;color:#c9b891}
 html body #kt-encanto .of-guarda .of-custo{font-size:20px}
 html body #kt-encanto .of-guarda .of-acao{min-width:0;padding:4px 14px}
 @media(max-width:480px){html body #kt-encanto .of-guarda{flex-wrap:wrap;justify-content:center}}
+
+/* A forja aplica a luz ao próprio recorte de pixel da arma. */
+html body #kt-encanto .of-afixos{font:18px/1 Jersey,monospace;color:#95eddc;white-space:nowrap}
+.kt-icon.rp-arma-12{position:relative;opacity:.91;filter:drop-shadow(0 0 2px #46e6ff) drop-shadow(0 0 3px #7360f0)}
+.kt-icon.rp-arma-12::before{content:"";position:absolute;inset:0;background:inherit;background-position:var(--rpf-pos);filter:brightness(1.8) saturate(.55);opacity:.6;pointer-events:none;mask-image:linear-gradient(132deg,#0004 24%,#fff 50%,#0003 76%);mask-size:320% 320%;mask-position:50% 50%}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-rp-animar=nao]) .kt-icon.rp-arma-12::before{animation:rp-fio-12 2.4s steps(24) infinite}
+}
+@keyframes rp-fio-12{0%{mask-position:110% 110%}65%,100%{mask-position:-10% -10%}}

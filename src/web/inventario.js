@@ -49,9 +49,10 @@ function animarHeroi(){
   btn.setAttribute('aria-label',btn.title)
  }
  if(!canvas||!im?.naturalWidth||!an)return
- if(!ativo&&canvas.dataset.pose?.startsWith(id+'/'))return
+ const chave=id+'/'+(p.forja12?12:0)+'/'
+ if(!ativo&&canvas.dataset.pose?.startsWith(chave))return
  const f=ativo?Math.floor(performance.now()*6/1000)%an.n:0
- const pose=id+'/'+f
+ const pose=chave+f
  if(canvas.dataset.pose===pose)return
  canvas.dataset.pose=pose
  if(an.h<2){
@@ -63,5 +64,9 @@ function animarHeroi(){
  canvas.width=w;canvas.height=h;canvas.style.width=Math.round(w*3*info.scale/RAW.monk.scale)+'px'
  const g=canvas.getContext('2d');g.imageSmoothingEnabled=false
  if(info.mirror??drawnFacingLeft.has(id)){g.translate(w,0);g.scale(-1,1)}
- g.drawImage(im,f*info.w+x,y,w,h,0,0,w,h)
+ const luz=p.forja12&&RPFio.quadro(im,id,'idle',f,info.w,an.h,info.ax,info.foot,f*info.w,0)
+ if(luz){
+  g.drawImage(luz.c,x,y,w,h,0,0,w,h)
+  if(ativo){g.translate(-x,-y);RPFio.reflexo(g,luz,performance.now()/1000)}
+ }else g.drawImage(im,f*info.w+x,y,w,h,0,0,w,h)
 }

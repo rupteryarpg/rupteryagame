@@ -18,7 +18,7 @@ const RPAfinidade=window.RPAfinidade=(()=>{
   const f=RPCombate.fisico(k),M=RPDefesas.C.monstro,L=MOB_TYPES[id]?.boss?M.chefe:[M.forte,M.fraca],v=f?t.def:t.mdef;
   return (100+v*100/(t.armadura===(f?'f':'m')?L[0]:L[1]))/(100+v)
  }
- // 1 = golpe inteiro, 1,5 = fraqueza, 0 = imune. A conta vale por 1 s: o farm automático pergunta de cada monstro a cada quadro.
+ // 1 = golpe inteiro, 1,15 = fraqueza nas hunts de 55 a 100, 0 = imune. A conta vale por 1 s: o farm automático pergunta de cada monstro a cada quadro.
  function passa(m){
   const agora=performance.now();if(agora-velho>1000||!mundo){velho=agora;mundo=partes();guarda.clear()}
   if(!mundo)return 1;const id=m?.cfg?.ficha||m?.id||m;let v=guarda.get(id);

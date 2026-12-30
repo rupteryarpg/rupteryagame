@@ -56,11 +56,17 @@ function pede(cercada){const o=foco(true),k=[];if(o.vida<(cercada&&o.id==='eu'?A
 const viagem=(a,b)=>Math.min(.3,Math.hypot(a.x-b.x,a.y-b.y)/620);// a luz vai do cetro até o escolhido
 const cellOf=o=>center(Math.floor(o.x/32),Math.floor(o.y/32));
 const inside=(o,v,r)=>Math.hypot(Math.floor(v.x/32)-o.gx,Math.floor(v.y/32)-o.gy)<=r+.25;
-function heal(part){
+// Cada pulso do Solo recebe apenas a sua parte do bônus fixo. Arredonda a soma
+// acumulada para conservar o total mesmo quando o bônus não é múltiplo de cinco.
+function parcelaSolo(n){
+ const total=p.rpg?.cura||0,q=Math.ceil(RULES.r.life/RULES.r.step);
+ return Math.round(total*(n+1)/q)-Math.round(total*n/q)
+}
+function heal(part,fixa=p?.rpg?.cura||0){
  if(!p||p.dead)return 0;
  // Itens com Cura (colares e relicários) somam pontos fixos a cada cura recebida.
  // Papel de suporte da Clériga: +20% em toda cura dela.
- const S=window.RPPassivas,tudo=RPMales.cura(Math.round(p.maxhp*part*(window.RPGrau?.fator()||1)*(1+((window.RPCombate?.papel('clerig').curaPct||0)+(S?.curaMais()||0))/100))+(p.rpg?.cura||0)),n=Math.min(p.maxhp-p.hp,tudo);
+ const S=window.RPPassivas,tudo=RPMales.cura(Math.round(p.maxhp*part*(window.RPGrau?.fator()||1)*(1+((window.RPCombate?.papel('clerig').curaPct||0)+(S?.curaMais()||0))/100))+fixa),n=Math.min(p.maxhp-p.hp,tudo);
  if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+paraCima(n),'#a5f28f');}
  S?.sobrou(tudo-n); // conjunto Anjo Hazael: o que passa da vida cheia vira escudo
  return n
@@ -114,7 +120,7 @@ function cast(k,m){
  if(k==='e'){
   for(const v of window.RPWorld?.allies?.()||[])if(v.id===alvo?.id)blessed(v,r.delay+viagem(p,v));else if(tileDistance(p,v)<=r.reach)blessed(v,r.delay);
   later(r.delay,()=>curaVista(r.heal));
- }else if(k==='r')zones.push({...o,mine:true,friend:true,next:worldTime+r.delay,end:worldTime+r.delay+r.life-.05});
+ }else if(k==='r')zones.push({...o,mine:true,friend:true,pulso:0,next:worldTime+r.delay,end:worldTime+r.delay+r.life-.05});
  else{
   for(const v of window.RPWorld?.allies?.()||[])if(tileDistance(p,v)<=r.reach)blessed(v,r.delay);
   later(r.delay,()=>{
@@ -140,7 +146,7 @@ function receive(v,friend){
  if(worldTime-last<r.cd*.85)return;
  heard.set(id,worldTime);
  const o=cellOf(v);
- if(k==='r'){zones.push({...o,mine:false,friend:true,next:worldTime+r.delay,end:worldTime+r.delay+r.life-.05});return}
+ if(k==='r'){zones.push({...o,mine:false,friend:true,pulso:0,next:worldTime+r.delay,end:worldTime+r.delay+r.life-.05});return}
  const minha=!!v.gesture.alvo&&v.gesture.alvo===window.RPWorld?.eu?.();
  if(tileDistance(p,v)>(minha&&r.longe||r.reach))return;
  const cai=r.delay+(minha&&k==='e'?viagem(v,p):0);
@@ -165,7 +171,8 @@ function tick(){
  for(const j of jobs.filter(j=>worldTime>=j.at)){jobs.splice(jobs.indexOf(j),1);if(j.hero===p&&!p.dead)j.fn()}
  for(const z of zones)while(worldTime>=z.next&&z.next<z.end){
   z.next+=RULES.r.step;
-  if(z.friend&&inside(z,p,RULES.r.radius))heal(RULES.r.heal);
+  const pulso=z.pulso++; // Quem sai e volta não recebe os pulsos perdidos.
+  if(z.friend&&inside(z,p,RULES.r.radius))heal(RULES.r.heal,parcelaSolo(pulso));
   if(z.mine)smite(z,RULES.r.radius,RULES.r.mult)
  }
  zones=zones.filter(z=>worldTime<z.end);

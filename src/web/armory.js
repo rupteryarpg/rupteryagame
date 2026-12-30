@@ -4,7 +4,7 @@ const {entries,starting,slots,role,sets,rarities,attrs}={"entries":[{"id":"espad
 // @include teclas.js
 // Espólio de cada monstro: [item, chance por abate]. O servidor usa a mesma tabela (cat_espolio, gerada por npm run catalogo).
 const ESPOLIO={"w_wolf":[["pele-de-cervo",0.3],["barra-de-prata",0.04]],"inf_condenado":[["enxofre-de-vorgath",0.3],["barra-de-ouro",0.02]],"inf_diabrete":[["escama-de-dragao",0.3],["rocha-de-brasa",0.04],["ovo-draconico",0.0025]],"inf_cranio":[["enxofre-de-vorgath",0.3],["barra-de-ouro",0.02]],"inf_olho":[["chifre-de-demonio",0.3],["barra-de-ouro",0.02]],"inf_ardente":[["enxofre-de-vorgath",0.3],["barra-de-ouro",0.02]],"inf_anciao":[["chifre-de-demonio",0.3],["barra-de-ouro",0.025],["pluma-de-fenix",0.01]],"w_rat":[["rabo-de-ratazana",0.3]],"w_rat_gigante":[["rabo-de-ratazana",0.3],["dente-de-ratazana",0.08],["anel-de-morvane",0.0033333333333333335]],"liz":[["couro-de-lagarto",0.3],["escama-rubra",0.04]],"kob":[["dente-de-kobold",0.3],["barra-de-cobre",0.04],["idolo-de-sylvaren",0.0033333333333333335]],"lance":[["rolo-de-couro",0.3]],"pal":[["rolo-de-couro",0.3],["barra-de-cobre",0.04]],"hammer":[["rolo-de-couro",0.3],["barra-de-cobre",0.04],["insignia-de-vigilmar",0.0033333333333333335]],"w_slime":[["gosma-de-ossyr",0.3]],"w_slime_azul":[["gosma-de-ossyr",0.3],["perola-da-enseada",0.04],["nucleo-de-ossyr",0.0033333333333333335]],"w_harpy":[["pena-de-harpia",0.3],["pena-de-pavao",0.04]],"w_satyr":[["chifre-de-satiro",0.3],["perola-da-enseada",0.04]],"w_satyr3":[["chifre-de-satiro",0.3],["perola-da-enseada",0.04],["flauta-do-satiro",0.0033333333333333335]],"w_skeleton":[["osso-de-nerethis",0.3],["barra-de-prata",0.04]],"w_skull":[["cranio-de-nerethis",0.3],["barra-de-prata",0.04]],"w_watcher":[["seda-da-penumbra",0.3],["barra-de-prata",0.04],["olho-sepulcral",0.0033333333333333335]],"w_orc":[["osso-de-nerethis",0.3],["barra-de-prata",0.04]],"w_witch":[["seda-da-penumbra",0.3],["cristais-do-norte",0.02]],"w_golem":[["lasca-de-golem",0.3],["minerio-celeste",0.04]],"w_satyr2":[["chifre-do-eclipse",0.3],["minerio-celeste",0.04]],"w_centaur":[["crina-de-centauro",0.3],["minerio-celeste",0.04],["ferradura-celeste",0.0033333333333333335]],"w_gargoyle":[["lasca-de-gargula",0.3],["rubi-de-sangue",0.02]],"w_gorgon1":[["escama-de-gorgona",0.3],["esmeralda-real",0.02]],"w_cyclops":[["lasca-de-gargula",0.3],["safira-da-mare",0.02],["olho-do-ciclope",0.0033333333333333335]],"w_drake":[["escama-de-dragao",0.3],["rocha-de-brasa",0.04],["ovo-draconico",0.0025]],"w_imp":[["enxofre-de-vorgath",0.3],["barra-de-ouro",0.02]],"w_cerberus":[["chifre-de-demonio",0.3],["barra-de-ouro",0.02]],"tiny":[["chifre-de-demonio",0.3],["barra-de-ouro",0.02]],"fly":[["enxofre-de-vorgath",0.3],["barra-de-ouro",0.02]],"blood":[["chifre-de-demonio",0.3],["barra-de-ouro",0.025],["pluma-de-fenix",0.01]],"pg_mosca":[["gosma-de-ossyr",0.3],["esmeralda-real",0.02]],"pg_inchado":[["escama-de-gorgona",0.3],["esmeralda-real",0.02]],"pg_varejeira":[["gosma-de-ossyr",0.3],["barra-de-ouro",0.02]],"pg_putrido":[["escama-de-gorgona",0.3],["barra-de-ouro",0.02]],"inf_cabeca":[["chifre-de-demonio",0.3],["barra-de-ouro",0.025]],"inf_retorcido":[["enxofre-de-vorgath",0.3],["barra-de-ouro",0.025]],"inf_vela":[["enxofre-de-vorgath",0.3],["rocha-de-brasa",0.04]],"inf_azul":[["enxofre-de-vorgath",0.3],["barra-de-ouro",0.025]],"inf_cranio_azul":[["enxofre-de-vorgath",0.3],["rocha-de-brasa",0.04]],"inf_arvore":[["enxofre-de-vorgath",0.3],["pluma-de-fenix",0.01]],"inf_mina":[["chifre-de-demonio",0.3],["rocha-de-brasa",0.05]],"inf_krampus":[["chifre-de-demonio",0.3],["pluma-de-fenix",0.012]],"inf_caldeirao":[["chifre-de-demonio",0.35],["pluma-de-fenix",0.015],["ovo-draconico",0.004]],"w_rainha":[["pluma-de-fenix",1],["barra-de-ouro",1],["ovo-draconico",0.25]]};
-const FORJA={graus:10,custo:(nivel,rar,j)=>Math.round((10+10*nivel)*j*j*(1+.5*rar)),ferro:j=>j<=3?1:j<=6?2:3,chance:j=>j<=4?1:(85-10*(j-5))/100};
+// @include forja.js
 // Materiais e nomes dos elementos da infusão na Encantadora (oficios.js). O encantamento de 4 horas saiu do jogo.
 const ENCANTO={horas:4,pecas:10,arma:10,protecao:5,slots:['weapon','offhand','helmet','chest','legs'],custo:nivel=>100+30*nivel,
  materiais:{poison:'gosma-de-ossyr',magic:'chifre-de-satiro',holy:'pena-de-harpia',dark:'osso-de-nerethis',ice:'lasca-de-golem',fire:'escama-de-dragao'},
@@ -163,12 +163,12 @@ for(const i of entries){
  const k=['atk','def','mdef','hp','mp','crit'].find(k=>i.stats[k]);
  if(!k)continue;
  const field=({atk:'attack',def:'protection',mdef:'resist',hp:'health',mp:'mana',crit:'crit'})[k],step=['hp','mp'].includes(k)?5:1;
- // Forja: dez graus. Cada grau soma 4% do atributo principal (no mínimo +1; +5 em vida e mana).
+ // O grau sempre parte do atributo principal da peça original.
  // Custo em ouro = (10 + 10 × nível) × grau² × (1 + raridade/2); Ferro Ritual: 1 até o +3, 2 até o +6, 3 depois.
- // Do +5 em diante a forja pode falhar (85% no +5, caindo 10 por grau até 35% no +10): gasta o ouro e o ferro, a peça fica como está.
+ // A partir de +4 a falha gasta ouro e materiais, preserva o grau e soma energia.
  let prev=i;
  for(let j=1;j<=FORJA.graus;j++){
-  const ganho=g=>Math.max(step*g,Math.round(i.stats[k]*.04*g)),id=i.id+'~'+j,stats={...i.stats,[k]:i.stats[k]+ganho(j)};
+  const ganho=g=>FORJA.ganho(i.stats[k],g,step,k),id=i.id+'~'+j,stats={...i.stats,[k]:i.stats[k]+ganho(j)};
   const t={...i,id,forge:null,baseId:i.id,tier:j,name:i.name+' +'+j,stats,values:{...i.values,[field]:stats[k]}};
   prev.forge={id,cost:FORJA.custo(i.level,i.rank,j),ferro:FORJA.ferro(j),chance:FORJA.chance(j),gain:'+'+(ganho(j)-ganho(j-1))+' '+({atk:'de poder',def:'def. física',mdef:'def. mágica',hp:'PV',mp:'mana',crit:'% crítico'})[k]};
   improved.push(t);book.set(id,t);prev=t
@@ -819,6 +819,10 @@ function icon(i){
  if(i.pet)return window.RPPets?.icone(out,i.pet)||out;
  if(i.echoOf)out.style.filter=stars.awake(i)?'saturate(1.35) brightness(1.2) drop-shadow(0 0 2px #ffcc64)':'grayscale(1) brightness(1.45) contrast(1.06) drop-shadow(0 0 1px #dceeffad)';
  const [x,y]=sheet[i.baseId||i.id];
+ if(i.slot==='weapon'&&i.tier===FORJA.graus){
+  out.classList.add('rp-arma-12');
+  out.style.setProperty('--rpf-pos',(-32*x)+'px '+(-32*y)+'px');
+ }
  out.style.backgroundPosition=(-32*x)+'px '+(-32*y)+'px';
  return itemVivo(out,anims.idx[12*y+x])
 }

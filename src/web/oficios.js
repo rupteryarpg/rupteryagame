@@ -15,18 +15,20 @@ const RPOficios=window.RPOficios=(()=>{
 
  // Atributos da peça como o servidor conta (atributos_peca): tira as linhas do catálogo, põe as da peça e o elemento infundido.
  function peca(i){
-  const j=da(i);if(!i?.stats||!j||(!j.a&&!j.el&&!j.en&&!j.d&&!j.g))return i;
+  const j=da(i)||{};
+  const origem=j.a||i?.afixos,af=FORJA.reforcar(origem,i?.tier);
+  if(!i?.stats||(!j.a&&!j.el&&!j.en&&!j.d&&!j.g&&af===origem))return i;
   let st=RPDefesas.daPeca(i.stats,j);
-  if(j.a&&i.afixos&&!i.echo){const f=i.afixosFracao||1,neg={};
+  if(af&&i.afixos&&!i.echo){const f=i.afixosFracao||1,neg={};
    for(const [k,v] of Object.entries(i.afixos))neg[k]=typeof v==='number'?-v:Object.fromEntries(Object.entries(v).map(([e,n])=>[e,-n]));
-   st=RPAfixos.somar(RPAfixos.somar(st,neg,f),j.a,f)}
+   st=RPAfixos.somar(RPAfixos.somar(st,neg,f),af,f)}
   if(j.el&&i.slot==='weapon'){
    const soma=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),el=Math.max(10,soma(st.elements)),bo=soma(st.bonus);
    st={...st,elements:{[j.el]:el},...(bo>0?{bonus:{[j.el]:bo}}:{})}
   }
   // O encantamento entra por último: o adicional dele não muda de tipo numa arma infundida.
   if(j.en)st=RPEncantos.somar(st,j.en);
-  return {...i,stats:st,afixos:j.a||i.afixos,infusao:j.el||null,encanto:j.en||null}
+  return {...i,stats:st,afixos:af,infusao:j.el||null,encanto:j.en||null}
  }
  const SELOS=Object.keys(RPEncantos.C.selos);
 
@@ -111,8 +113,8 @@ const RPOficios=window.RPOficios=(()=>{
   poeira:{peca:[113,63,30,30],vidro:[160,68,22,26],fx:[128,84],titulo:'Mesa da Alquimista'}
  };
  // Imbuimentos: ícone da ficha (atributos.webp) e o número do bônus. As regras ficam no servidor (cat_config 'imbuimento').
- const IMB={power:['atk','+5%','Dano'],critical:['crit','+3%','Crítico'],leech:['roubo','3%','Vampirismo'],physical:['physical','−6%','Físico'],
-  element:['magic','−6%','Elemental'],death:['dark','−8%','Trevas'],mana:['mp','+4/s','Mana'],vitality:['hp','+3/s','Vida'],stride:['move','+5%','Passos'],freedom:['haste','−35%','Lentidão']};
+ const IMB={power:['atk','+3%','Dano'],critical:['crit','+3%','Crítico'],leech:['roubo','3%','Vampirismo'],physical:['physical','−6%','Físico'],
+  element:['magic','−6%','Elemental'],death:['dark','−8%','Trevas'],mana:['mp','+4/2/1','Mana/s'],vitality:['hp','+3/s','Vida'],stride:['move','+5%','Passos'],freedom:['haste','−35%','Lentidão']};
  let banca=null; // {tipo, tag, onde:{slot}|{posicao}, escolha}
  const lentas=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  // As peças que podem ir para o encaixe: do corpo e da mochila (só equipamento).
@@ -193,15 +195,15 @@ const RPOficios=window.RPOficios=(()=>{
  }
  function ganhos(atual,prox){
   const k=l=>l.g+'/'+l.ic+'/'+l.nome,a=new Map(linhasItem(atual).map(l=>[k(l),l])),g=el('div','of-ganho');
-  for(const l of linhasItem(prox)){const v=l.v-(a.get(k(l))?.v||0);if(!v)continue;
-   const c=el('span','fi-chip fi-sobe');c.style.setProperty('--c',l.cor);c.title=l.nome;c.append(icAtrib(l.ic),el('b','',(v>0?'+':'−')+fmt(Math.abs(v))+l.un));g.append(c)}
+  for(const l of linhasItem(prox)){const v=casas(l.v-(a.get(k(l))?.v||0));if(!v)continue;
+   const c=el('span','fi-chip fi-sobe');c.style.setProperty('--c',l.cor);c.title=l.nome;c.append(icAtrib(l.ic),el('b','',(v>0?'+':'−')+Math.abs(v).toLocaleString('pt-BR')+l.un));g.append(c)}
   return g
  }
  function bigorna(d,palco,x){
   const info=d.querySelector('.of-info'),acoes=d.querySelector('.of-acoes'),st=d.querySelector('.of-st');info.replaceChildren();acoes.replaceChildren();d.querySelector('.of-escolhas').replaceChildren();
   const B=BANCA.forja,i=x?.i,f=i?.forge,j=da(i)||{},g=(i?.tier||0)+1,mat=f&&MATERIAL(g);
   // Os encaixes dos materiais ficam no chão mesmo sem peça, apagados, para mostrar o que a bigorna pede.
-  const tem=[material(palco,B.mats[0],book.get('ferro-ritual'),conta('ferro-ritual'),f?.ferro||0),
+  const tem=i&&!f?[]:[material(palco,B.mats[0],book.get('ferro-ritual'),conta('ferro-ritual'),f?.ferro||0),
    mat?material(palco,B.mats[3],book.get(mat),conta(mat),1):true];
   if(i)guarda(d,x,j,st);
   if(!f){
@@ -211,9 +213,15 @@ const RPOficios=window.RPOficios=(()=>{
   const e=j.e||0,chance=e>=100?1:f.chance,prox=book.get(stars.tagged(f.id,i.starTag));
   const grau=el('div','of-grau');grau.append(el('b','',i.tier?'+'+i.tier:'+0'),el('i','of-seta','→'),el('b','of-novo','+'+g));
   const meta=el('div','of-meta'),ch=el('span','of-chance'+(chance<1?' of-risco':''));ch.style.setProperty('--of-p',chance*100+'%');ch.title='Chance de dar certo';ch.append(el('b','',Math.round(chance*100)+'%'));meta.append(ch);
-  if(g>=5){const en=el('span','of-energia');en.style.setProperty('--of-e',e+'%');en.title='Energia do Ferreiro: '+e+'/100. Com 100, o próximo grau não falha.';en.append(el('i'),el('b','',e+'/100'));meta.append(en)}
+  if(g>=4){const en=el('span','of-energia');en.style.setProperty('--of-e',e+'%');en.title='Energia do Ferreiro: '+e+'/100. Com 100, o próximo grau não falha.';en.append(el('i'),el('b','',e+'/100'));meta.append(en)}
   if(g%3===0&&g<10){const ex=el('span','of-extra');ex.append(icAtrib('encaixe'),'+1');ex.title='Ganha um encaixe de jóia';meta.append(ex)}
-  info.append(grau,ganhos(peca(i),peca(prox)),meta);
+  // linhasItem já chama stars.effective. Aplicar a marca aqui duplicaria o encanto.
+  info.append(grau,ganhos(i,prox),meta);
+  if(Object.keys(j.a||i.afixos||{}).length&&FORJA.C.afixos[g]){
+   const taxas=Object.keys(j.a||i.afixos).map(k=>FORJA.taxa(k,g)),a=Math.min(...taxas),z=Math.max(...taxas);
+   const b=el('span','of-afixos','Afixos +'+(a===z?a:a+'–'+z)+'%');
+   b.title='Bônus total sobre os afixos de origem, sem joias ou encantamentos.';meta.append(b)
+  }
   const custo=el('span','of-custo'+(p.gold>=f.cost?'':' of-falta'));custo.append(icAtrib('ouro'),fmt(f.cost));
   const falta=!tem[0]?problem('sem_ferro'):!tem[1]?'Falta '+nomeItem(mat)+'.':bloqueio(f.cost);
   const b=button('Forjar',async()=>{
@@ -287,7 +295,7 @@ const RPOficios=window.RPOficios=(()=>{
   if(!i){info.append(el('div','of-vazia','Arraste uma peça para a mesa'));const b=button('Imbuir',()=>{},'of-acao');b.disabled=true;acoes.append(b);return}
   const cur=stars.passive(i),resta=stars.resta(i);
   const topo=el('div','of-imb-atual');
-  if(cur){const t=el('span','of-relogio'+(resta<C.aviso?' of-fim':''));t.title='Tempo de caça que resta';t.append(icAtrib(IMB[cur][0]),el('b','',IMB[cur][1]),stars.relogio(resta));topo.append(t)}
+  if(cur){const t=el('span','of-relogio'+(resta<C.aviso?' of-fim':''));t.title='Tempo de caça que resta';t.append(icAtrib(IMB[cur][0]),el('b','',cur==='mana'?(x.corpo?'Total +'+stars.fonteAtiva()+'/s':'Mana/s'):IMB[cur][1]),stars.relogio(resta));topo.append(t)}
   else topo.append(el('span','of-sem','Sem imbuimento'));
   info.append(topo,el('small','of-dura','12 h de caça · só com a peça vestida'));
   const ops=stars.opcoes(i);if(!banca.escolha||!ops.includes(banca.escolha))banca.escolha=cur&&ops.includes(cur)?cur:ops[0];
@@ -296,7 +304,7 @@ const RPOficios=window.RPOficios=(()=>{
    b.append(icAtrib(ic,'g'),el('b','',num),el('small','',nome));if(cur===k)b.append(el('i','of-ativo','✦'));
    b.onclick=()=>{banca.escolha=k;desenha('poeira')};esc.append(b)
   }
-  const ouro=C.ouro+C.ouroNivel*(i.level||1),custo=el('span','of-custo');
+  const ouro=stars.goldCost(i),custo=el('span','of-custo');
   const cp=el('span',po>=C.poeira?'':'of-falta');cp.append(el('i','of-pingo'),fmt(C.poeira));const co=el('span',p.gold>=ouro?'':'of-falta');co.append(icAtrib('ouro'),fmt(ouro));custo.append(cp,co);
   const renova=cur===banca.escolha,falta=po<C.poeira?problem('sem_poeira'):bloqueio(ouro);
   const b=button(renova?'Renovar':cur?'Trocar':'Imbuir',async()=>{

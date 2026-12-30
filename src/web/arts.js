@@ -47,7 +47,7 @@ const book={
  clerig:{
  q:S('Lança de luz',14,4,'Dispara uma centelha que chama um feixe do céu sobre o alvo. Parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','s-lanca'),
  e:S('Prece de cura',26,9,'Ergue o cajado e cura a Clériga e os aliados da party por perto. Quem você escolheu curar recebe de mais longe.','Cura 18% da vida máxima · até 4 SQMs · escolhido até 7 SQMs','s-prece'),
- r:S('Solo sagrado',38,14,'Acende luzes sagradas ao redor por 5 s. Quem é da party se cura dentro dela e os inimigos queimam.','Cura 3% da vida por segundo · 45% de dano por segundo · raio de 2 SQMs','s-solo'),
+ r:S('Solo sagrado',38,14,'Acende luzes sagradas ao redor por 5 s. A cura fixa do equipamento é dividida entre os cinco pulsos. Aliados recebem cura e inimigos queimam.','Cura 3% da vida por segundo · 45% de dano por segundo · raio de 2 SQMs','s-solo'),
  f:S('Milagre da aurora',50,28,'A aurora desce sobre a Clériga. Cura a party, protege todos e fere os inimigos ao redor.','Cura 35% da vida até 7 SQMs · −66% de dano por 4 s · 220% de dano em 2 SQMs','s-milagre')},
  viking:{
  q:S('Runa do Trovão',20,8,'Consome 5% da vida máxima e eletrifica o machado por 30 s. Renovar não acumula o efeito.','+30% de dano nos ataques básicos','line'),

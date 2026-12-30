@@ -1749,6 +1749,7 @@ return {limpaChao:m=>{hazards=hazards.filter(h=>h.m!==m)},enterRoom,dropRoom,noN
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.
+// @include forja-luz.js
 const RPFull=window.RPFull=(()=>{
 // @include sprites-kits.js
  const enabled=id=>id==='glad'||id==='viking';
@@ -1819,13 +1820,19 @@ const RPFull=window.RPFull=(()=>{
   return {id:actor,k:key,f:clamp(f,0,n-1)}
  }
  // A folha pode vir em grade (cols), com eixo e pé só dela (ax, foot), com a ordem dos quadros (seq) e com o quanto cada quadro sobe do chão (sobe): sprites-quests.js.
- function draw(c,id,key,f,x,y,z,flip=false,folha=null){
+ function draw(c,id,key,f,x,y,z,flip=false,folha=null,o=null){
   const u=kits[id],v=u?.anims[key],im=folha||imgs[id]?.[key];if(!v||!im?.naturalWidth)return;
   const part=key==='axe'||key==='dust';
   if(v.seq)f=v.seq[f%v.seq.length];if(v.sobe)y-=v.sobe[f]||0;const col=v.cols?f%v.cols:f,lin=v.cols?Math.floor(f/v.cols):0;
   c.save();c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
   const w=Math.round(v.w*z),h=Math.round(v.h*z);
-  c.drawImage(im,v.w*col,v.h*lin,v.w,v.h,-Math.round((part?v.w/2:v.ax??u.ax)*w/v.w),-Math.round((part?v.h/2:v.foot??u.foot)*h/v.h),w,h);c.restore()
+  const ax=part?v.w/2:v.ax??u.ax,pe=part?v.h/2:v.foot??u.foot,px=-Math.round(ax*w/v.w),py=-Math.round(pe*h/v.h)
+  const luz=(o?.forja12||o?.dono?.forja12)&&!o.dead&&!o.silhueta&&RPFio.quadro(im,id,key,f,v.w,v.h,ax,pe,v.w*col,v.h*lin)
+  if(luz){
+   c.drawImage(luz.c,px,py,w,h)
+   c.translate(px,py);c.scale(w/v.w,h/v.h);RPFio.reflexo(c,luz,worldTime)
+  }else c.drawImage(im,v.w*col,v.h*lin,v.w,v.h,px,py,w,h)
+  c.restore()
  }
  // Pose of the original axe head in source pixels. Frames without a held axe have no current.
  const sockets={
@@ -1857,7 +1864,7 @@ const RPFull=window.RPFull=(()=>{
   const arc=o.fullMotion?.k==='arrival'&&active(o.fullMotion,t)?Math.sin(Math.PI*(t-o.fullMotion.start)/.45)*10:0;
   const pos=v.id==='viking'&&sockets[v.k]?.[v.f];
   if(pos)api.current?.(c,o,t,pos,'rear');
-  draw(c,v.id,v.k,v.f,o.x+(dash?dash.dx*lag:0),o.y+(dash?dash.dy*lag:0)-arc,u.scale,o.flip);
+  draw(c,v.id,v.k,v.f,o.x+(dash?dash.dx*lag:0),o.y+(dash?dash.dy*lag:0)-arc,u.scale,o.flip,null,o);
   if(pos)api.current?.(c,o,t,pos,'front');
   if(v.id==='viking'&&v.k==='dash'&&v.f<5)draw(c,v.id,'dust',v.f,o.x+(o.flip?15:-15),o.y-5,1.25,o.flip)
  }
@@ -1886,7 +1893,7 @@ const RPFull=window.RPFull=(()=>{
    
   }
  }
- const api={enabled,state,draw,render,play,onBasic,monster,axe,release,catchTime,throwTime,remote,notePeer,kits,clips};
+ const api={fioMachado:sockets,enabled,state,draw,render,play,onBasic,monster,axe,release,catchTime,throwTime,remote,notePeer,kits,clips};
  return api
 })();
 sprite=RPFull.render;
@@ -2125,7 +2132,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    const q=o.step,arco=q?.salto?Math.round(Math.sin(Math.PI*clamp(q.elapsed/q.duration,0,1))*13):0;
    const levita=k==='miracle'?Math.round(3*Math.sin(Math.PI*clamp((x-.22)/.68,0,1))):k==='out_miracle'?Math.max(0,2-f):0;
    if(arco){c.save();c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(o.x),Math.round(o.y),9,3,0,0,2*Math.PI);c.fill();c.restore()}
-   RPFull.draw(c,id,k,f,o.x,o.y-arco-levita,u.scale,!!o.flip!==!!u.mirror,id==='monk'?RPCoresCombate.folha(o,k,t):null);
+   RPFull.draw(c,id,k,f,o.x,o.y-arco-levita,u.scale,!!o.flip!==!!u.mirror,id==='monk'?RPCoresCombate.folha(o,k,t):null,o);
    // O cajado aceso do R solta chi, no herói e no aliado.
    if(id==='monk'&&!o.dead&&o.corAte>t&&c===ctx)RPArte.monk.chi(o,k,f,u.scale,!!o.flip!==!!u.mirror,arco,o.dono||o);
    return
@@ -2150,7 +2157,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    // O Leviatã Pálido desce na água onde caiu (`afunda`, em sprites-quests.js): o que passa da linha do chão não aparece.
    const F=o.dead&&u.afunda,desce=F?(q=>Math.round(q*q*(3-2*q)*F[2]))(clamp((age-F[0])/F[1],0,1)):0;
    if(desce){c.beginPath();c.rect(x-200,y-300,400,302);c.clip()}
-   if(!F||desce<F[2])RPFull.draw(c,v.id,v.k,v.f,x,y+desce-(o.dead?0:u.lift),z,v.flip,v.id==='dwarf'&&RPCoresCombate.folha(o,rubra?'rubra':v.k,t)||rubra);
+   if(!F||desce<F[2])RPFull.draw(c,v.id,v.k,v.f,x,y+desce-(o.dead?0:u.lift),z,v.flip,v.id==='dwarf'&&RPCoresCombate.folha(o,rubra?'rubra':v.k,t)||rubra,o);
   }
   window.RPSom?.combat?.wing(o,v.k,v.f);
   c.restore()

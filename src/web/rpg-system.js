@@ -88,7 +88,7 @@ Object.assign(data.mobs,{
   p.maxhp=s.hp;p.maxmp=s.mp;
   if(!p.dead){p.hp=Math.max(1,Math.min(p.maxhp,p.hp));p.mp=Math.max(0,Math.min(p.maxmp,p.mp));}
   p.c={...base,rate:s.rate,speed:s.speed};
-  p.rpg=s;lastLevel=p.level;
+  p.rpg=s;p.forja12=gear.weapon?.tier===12;lastLevel=p.level;
  }
  function ensure(){
   if(!p)return false;
@@ -350,6 +350,10 @@ Object.assign(data.mobs,{
   // Dano verdadeiro: por fora de defesa e resistência (servidor: forca). O do encantamento é um número; o do pet, parte do ataque. Depois, o bônus contra Elite e chefe (e, fora do mundo online, o crítico).
   if(s.verdadeiro||s.verdadeiroPet){const v=(s.verdadeiro||0)*n/Math.max(1,s.atk)+n*(1+(s.impacto||0)/100)*(s.verdadeiroPet||0)/100;result.parts.true=v;result.total=Math.max(1,Math.round(result.total+v))}
   if(vezes!==1){for(const k of Object.keys(result.parts))result.parts[k]*=vezes;result.total=Math.round(result.total*vezes)}
+  // No Cais, a abertura contra um comum de vida cheia deixa pelo menos 10% até o nível 62.
+  // No modo online o servidor faz o corte final, com a runa e o crítico, em ritmo-cais.sql.
+  if(p.level<=62&&!m.cfg?.elite&&m.hp===m.maxhp&&['cs_cao','cs_viuva','cs_guarda'].includes(m.id))
+   result.total=Math.min(result.total,Math.floor(m.maxhp*.9));
   // Reflexo: o monstro devolve parte do dano do elemento (ex.: morto-vivo devolve 300% do dano sombrio). O jogador defende com a própria ficha.
   for(const [kind,pc] of Object.entries(alvo.reflete||{}))if(parts[kind]>0&&!p.dead){const volta=damage({[kind]:parts[kind]*pc/100},s,RPJoias.resMax).total;float(p.x,p.y-58,'Refletido',data.colors[kind]);oldDamagePlayer(volta,m)}
   // Imune ao golpe do herói, mas não à runa dele: o golpe segue sem dano, para o servidor ver se é a vez dela.

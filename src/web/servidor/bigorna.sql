@@ -2,7 +2,7 @@
 --  1. Forja na bigorna: a peça vem do corpo (`slot`) ou da mochila (`posicao` + `item`). Custos, chances, materiais, Energia do
 --     Ferreiro e encaixes no +3, +6 e +9 continuam os de oficios.sql.
 --  2. Imbuimento (antes "passiva" da Poeira Estelar), na mesa da Alquimista, em casa. O jogador escolhe o bônus, sem sorteio e sem
---     falha. Custo e duração em cat_config 'imbuimento': 20 de Poeira e 100 + 30 × nível da peça em ouro; 12 horas de caça.
+--     falha. Custo e duração em cat_config 'imbuimento': 100 de Poeira e 5.000 de ouro por peça; 12 horas de caça.
 --     O tempo fica em star_wallets.marks[marca].resta (segundos) e corre no sync, só fora de casa, com a peça vestida e o jogo
 --     aberto; star_wallets.contado é a hora da última conta. Renovar volta para 12 h, sem somar; trocar apaga o anterior; os dois
 --     cobram de novo. Quando acaba, a peça volta ao normal. Peça vendida no Mercado leva o tempo que resta (marca_dados).
@@ -26,7 +26,7 @@ select p.oid::regprocedure::text,pg_get_functiondef(p.oid) from pg_proc p join p
 on conflict(nome) do nothing;
 
 -- Tabela do imbuimento. `escolhas`: bônus possíveis por tipo de peça (as chaves de estrelas.js); `outros` para o que não está na lista.
-insert into rp_pixel_private.cat_config(chave,valor) values('imbuimento',$cfg${"versao":1,"poeira":20,"ouro":100,"ouroNivel":30,"duracao":43200,"aviso":1800,
+insert into rp_pixel_private.cat_config(chave,valor) values('imbuimento',$cfg${"versao":1,"poeira":100,"ouro":5000,"ouroNivel":0,"duracao":43200,"aviso":1800,
  "escolhas":{"weapon":["power","critical","leech"],"hands":["power","critical","leech"],"wrist":["power","critical","leech"],
   "helmet":["physical","element","death"],"chest":["physical","element","death"],"offhand":["physical","element","death"],"back":["physical","element","death"],
   "ring":["mana","vitality"],"neck":["mana","vitality"],"ear":["mana","vitality"],"legs":["stride","freedom"],"boots":["stride","freedom"],
