@@ -964,3 +964,4 @@ html body #kt-encanto .of-afixos{font:18px/1 Jersey,monospace;color:#95eddc;whit
  html:not([data-rp-animar=nao]) .kt-icon.rp-arma-12::before{animation:rp-fio-12 2.4s steps(24) infinite}
 }
 @keyframes rp-fio-12{0%{mask-position:110% 110%}65%,100%{mask-position:-10% -10%}}
+.fi-rupnica{background:#20182d;border-left:2px solid #cc92f6;padding:5px 7px;color:#f7eacc;line-height:1.12}.fi-rupnica b{color:#edbbff}.fi-rupnica small{display:block;color:#c1bad5}

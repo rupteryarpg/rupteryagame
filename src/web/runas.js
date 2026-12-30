@@ -13,7 +13,7 @@ const RPRunas=window.RPRunas=(()=>{
   terra:['Terra','Runa da Terra','A cada {volta} segundos, um golpe seu ergue uma pedra: {v}% do seu ataque em dano de natureza.'],
   impacto:['Impacto','Runa do Impacto','A cada {volta} segundos, um golpe seu bate mais pesado: {v}% do seu ataque em dano de impacto.'],
   guarda:['Guarda','Runa da Guarda','Você recebe {v}% menos dano dos monstros.'],vento:['Vento','Runa do Vento','Você esquiva de {v}% dos golpes dos monstros.'],
-  vida:['Vida','Runa da Vida','Cada monstro derrotado devolve {v}% da vida.'],mana:['Mana','Runa da Mana','Você recupera {v}% da mana a cada 10 segundos.'],
+  vida:['Vida','Runa da Vida','Um abate recupera {v}% da vida. Recarga de 60 segundos.'],mana:['Mana','Runa da Mana','Você recupera {v}% da mana a cada 10 segundos.'],
   mira:['Mira','Runa da Mira','+{v}% de chance de crítico.'],ouro:['Ouro','Runa do Ouro','Os monstros deixam {v}% mais ouro.'],saber:['Saber','Runa do Saber','Você ganha {v}% mais XP dos monstros.']};
  const FAM=[['ataque','Ataque'],['defesa','Defesa'],['caca','Caça']],TETO=C.custo.length,num=v=>String(v).replace('.',',');
  const tem=id=>Math.min(TETO,p?.runas?.tem?.[id]|0),forca=(id,n=tem(id))=>n>0?R[id].v[n-1]:0,texto=(id,n)=>T[id][2].replace('{v}',num(forca(id,n))).replace('{volta}',C.volta);
@@ -24,11 +24,16 @@ const RPRunas=window.RPRunas=(()=>{
  const gasto=()=>ORDEM.reduce((s,id)=>s+(tem(id)?p.runas.pago?.[id]??C.antes.slice(0,tem(id)).reduce((a,v)=>a+v,0):0),0),saldo=()=>Math.max(0,ganhos()-gasto()),vagas=()=>{const g=ganhos();return C.vagas.filter(v=>v<=g).length};
  // ---------- em luta ----------
  function aplicar(s){
-  let media=0;for(const id of usa()){const r=R[id],v=forca(id);if(r.el)media+=v/20;else if(r.ef==='crit')s.crit=Math.min(100,(s.crit||0)+v);else if(r.ef==='mana'&&s.star)s.star.mana=(s.star.mana||0)+s.mp*v/1000}
+  let media=0;for(const id of usa()){const r=R[id],v=forca(id);if(r.el)media+=v/(2*C.volta);else if(r.ef==='crit')s.crit=Math.min(100,(s.crit||0)+v);else if(r.ef==='mana'&&s.star)s.star.mana=(s.star.mana||0)+s.mp*v/1000}
   if(media)s.passiva=(s.passiva||0)+media
  }
  const guarda=()=>1-acesa('guarda')/100,esquiva=()=>acesa('vento');
- function abateu(m){const v=acesa('vida');if(!v||!p||p.dead||m.cfg?.dev||tileDistance(m,p)>10)return;const c=Math.ceil(p.maxhp*v/100),n=Math.min(p.maxhp-p.hp,window.RPMales?RPMales.cura(c):c);if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+n,'#a5f28f')}}
+ let vidaAte=0
+ function abateu(m,confirmado=false){
+  if(!confirmado&&(window.RPWorld?.live()||performance.now()<vidaAte))return
+  const v=acesa('vida');if(!v||!p||p.dead||m?.cfg?.dev||(m&&tileDistance(m,p)>10))return;
+  if(!confirmado&&p.hp<p.maxhp)vidaAte=performance.now()+60000;
+  const c=Math.ceil(p.maxhp*v/100),n=Math.min(p.maxhp-p.hp,window.RPMales?RPMales.cura(c):c);if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+n,'#a5f28f')}}
  // Alguma runa em uso fere este monstro? Serve para quem bate com um elemento a que ele é imune.
  const fere=m=>{const r=rupteryaRPG.monsterTypes[m?.cfg?.ficha||m?.id]?.resist||{};return usa().some(id=>R[id].el&&!((r[R[id].el]||0)>=100))};
  // A runa bateu, segundo o servidor: o número na cor do dano e o estouro no monstro.

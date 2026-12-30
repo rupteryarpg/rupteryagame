@@ -9,7 +9,7 @@ const crypto = require('node:crypto')
 const assert = require('node:assert/strict')
 
 const FOLDER = 'a'
-const INLINE_LIMIT = 480 // mantenha só imagens pequenas embutidas no código inicial
+const INLINE_LIMIT = 320 // mantenha só imagens pequenas embutidas no código inicial
 const TYPES = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/jpeg': 'jpg', 'image/svg+xml': 'svg', 'font/ttf': 'ttf', 'font/woff2': 'woff2', 'font/woff': 'woff', 'application/font-woff2': 'woff2', 'audio/mpeg': 'mp3', 'audio/wav': 'wav' }
 
 // Os comentários de linha inteira ficam no repositório; o jogador não precisa baixar. Anda pelo código para não mexer em texto entre crases.
