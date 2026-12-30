@@ -36,6 +36,7 @@ async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,o
  if(autoridade&&mecanicas&&quests&&!ordem){
   await db.exec(ler('../pets-lendarios.sql'))
   await db.exec(ler('../dg-tentativa.sql'))
+  await db.exec(ler('../pets-hunt-cinco.sql'))
  }
  for(const f of (process.env.SQL_A_MAIS||'').split(',').filter(Boolean))await db.exec(fs.readFileSync(f,'utf8')) // script de outra branch, para conferir se convivem
  if(trancar)await db.exec(ler('../trancar.sql'))

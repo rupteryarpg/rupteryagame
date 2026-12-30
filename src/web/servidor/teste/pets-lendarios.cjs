@@ -5,10 +5,10 @@ const {criar}=require('./banco.cjs'),config=require('../../pets.json'),P='rp_pix
 ;(async()=>{
  const b=await criar(),{db,sql}=b
  try{
-  const aplicar=(volta=false)=>db.exec(fs.readFileSync(path.join(__dirname,'..',(volta?'desfazer-':'')+'pets-lendarios.sql'),'utf8'))
+  const aplicar=(volta=false)=>db.exec(fs.readFileSync(path.join(__dirname,'..',(volta?'desfazer-':'')+'pets-hunt-cinco.sql'),'utf8'))
   const tabela=async()=>(await sql("select valor from rp_pixel_private.cat_config where chave='pets'"))[0].valor
   const anterior=structuredClone(config)
-  const alvos=[['fenix','bau',250,2284],['quimera','coroa',150000,874650],['dragao','hades',150000,874650],['dragao','hades2',120000,699720]]
+  const alvos=[['fenix','bau',2284,1760],['quimera','coroa',874650,3802190],['dragao','hades',874650,3802190],['dragao','hades2',699720,3041752]]
   for(const [id,origem,de,para] of alvos){
    const par=anterior.pets[id].quedas.find(q=>q[0]===origem)
    assert.equal(par[1],para)
@@ -40,9 +40,14 @@ const {criar}=require('./banco.cjs'),config=require('../../pets.json'),P='rp_pix
   const taxa=(id,origem)=>1/config.pets[id].quedas.find(q=>q[0]===origem)[1]
   const elite=[.92,.05,.02,.008,.002].reduce((v,p,i)=>v+p*config.elite[i],0)
   const hunt=1-[[78500,'quimera','coroa'],[69200,'dragao','hades'],[36900,'dragao','hades2']].reduce((x,[n,id,k])=>x*(1-elite*taxa(id,k))**n,1)
-  const dg=totais=>1-totais.reduce((x,n,i)=>x*(1-pesos[i]*taxa('fenix','bau'))**n,1)
-  const chances=[hunt,dg([185,77,29,9])].map(x=>(100*x).toFixed(2))
-  assert.deepEqual(chances,['19.99','19.99'])
-  console.log('OK · catálogo, reversão, conflitos, limites de pets e 300 h (%)',chances)
+  assert(Math.abs(hunt-.05)<1e-6)
+  const raridades=require('../../dungeon.json').raridades
+  const dg=raridades.reduce((x,p,i)=>x+p/100*pesos[i]*taxa('fenix','bau'),0)
+  assert(Math.abs(dg-.001)<1e-12,'média de uma Fênix a cada 1.000 baús')
+  assert.equal(((1-(1-dg)**1000)*100).toFixed(2),'63.23')
+  assert.equal(((1-(1-dg)**300)*100).toFixed(2),'25.93')
+  assert.equal(taxa('grifo','coroa'),1/30000)
+  assert.equal(taxa('cerbero','hades2'),1/24000)
+  console.log('OK · reversão, limites, hunt 5% em 300 h e Fênix 0,1% por baú na média')
  }finally{await b.fechar()}
 })().catch(e=>{console.error(e.message.slice(0,650),e.stack?.slice(-360));process.exit(1)})
