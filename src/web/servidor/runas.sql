@@ -11,7 +11,7 @@
 -- Entra depois de caderno.sql. Rodar de novo não muda nada; se um trecho não bater, nada é aplicado. Nenhuma conta ou item é alterado.
 -- Rode de novo se um script recriar jogo_command ou fazer_ficha. Volta: desfazer-runas.sql, antes de desfazer-caderno.sql.
 begin;
-insert into rp_pixel_private.cat_config(chave,valor) values('runas','{"versao":1,"pontos":{"comum":[0,2,15,40],"dungeon":[0,5,40,140],"chefe":[3,20,60,200]},"peso":[[1,1],[30,2],[100,3]],"vagas":[0,150,600],"custo":[100,500,1000],"antes":[20,100,400],"volta":10,"runas":{"fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},"gelo":{"fam":"ataque","el":"ice","v":[30,45,60]},"sagrada":{"fam":"ataque","el":"holy","v":[30,45,60]},"sombra":{"fam":"ataque","el":"dark","v":[30,45,60]},"veneno":{"fam":"ataque","el":"poison","v":[30,45,60]},"terra":{"fam":"ataque","el":"nature","v":[30,45,60]},"impacto":{"fam":"ataque","el":"blunt","v":[30,45,60]},"guarda":{"fam":"defesa","ef":"guarda","v":[2,3,4]},"vento":{"fam":"defesa","ef":"esquiva","v":[2,3,4]},"vida":{"fam":"defesa","ef":"abate","v":[1,1.5,2]},"mana":{"fam":"caca","ef":"mana","v":[1,2,3]},"mira":{"fam":"caca","ef":"crit","v":[1,2,3]},"ouro":{"fam":"caca","ef":"ouro","v":[2,3,5]},"saber":{"fam":"caca","ef":"xp","v":[2,3,5]}}}')
+insert into rp_pixel_private.cat_config(chave,valor) values('runas','{"versao":1,"pontos":{"comum":[0,2,15,40],"dungeon":[0,5,40,140],"chefe":[3,20,60,200]},"peso":[[1,1],[30,2],[100,3]],"vagas":[0,150,600],"custo":[100,500,1000],"antes":[20,100,400],"volta":60,"runas":{"fogo":{"fam":"ataque","el":"fire","v":[30,45,60]},"gelo":{"fam":"ataque","el":"ice","v":[30,45,60]},"sagrada":{"fam":"ataque","el":"holy","v":[30,45,60]},"sombra":{"fam":"ataque","el":"dark","v":[30,45,60]},"veneno":{"fam":"ataque","el":"poison","v":[30,45,60]},"terra":{"fam":"ataque","el":"nature","v":[30,45,60]},"impacto":{"fam":"ataque","el":"blunt","v":[30,45,60]},"guarda":{"fam":"defesa","ef":"guarda","v":[2,3,4]},"vento":{"fam":"defesa","ef":"esquiva","v":[2,3,4]},"vida":{"fam":"defesa","ef":"abate","v":[1,1.5,2]},"mana":{"fam":"caca","ef":"mana","v":[1,2,3]},"mira":{"fam":"caca","ef":"crit","v":[1,2,3]},"ouro":{"fam":"caca","ef":"ouro","v":[2,3,5]},"saber":{"fam":"caca","ef":"xp","v":[2,3,5]}}}')
   on conflict(chave) do update set valor=excluded.valor;
 
 -- Pontos que o herói já ganhou, pelas páginas que abriu. A linha '_credito' da tabela não é monstro: são os pontos que faltavam a quem tinha gasto mais do que as
@@ -67,7 +67,7 @@ begin
   pet:=coalesce(f->'pet','{}');
   for k in select distinct u.value from (select x.value from jsonb_array_elements_text(c->'runas'->'usa') x limit jsonb_array_length(g->'vagas')) u loop
     r:=g->'runas'->k; v:=(r->'v'->>((c->'runas'->'tem'->>k)::int-1))::numeric; if v is null then continue; end if;
-    if r ? 'el' then bate:=bate||jsonb_build_array(jsonb_build_object('k',k,'el',r->'el','v',v,'volta',g->'volta')); media:=media+v/20;
+    if r ? 'el' then bate:=bate||jsonb_build_array(jsonb_build_object('k',k,'el',r->'el','v',v,'volta',greatest(60,(g->>'volta')::numeric))); media:=media+v/(2*greatest(60,(g->>'volta')::numeric));
     elsif r->>'ef'='crit' then f:=f||jsonb_build_object('crit',least(100,coalesce((f->>'crit')::numeric,0)+v));
     elsif r->>'ef'='mana' then f:=f||jsonb_build_object('regen',round((f->>'regen')::numeric+(f->>'mp')::numeric*v/1000,3));
     elsif r->>'ef' in('ouro','xp') then pet:=pet||jsonb_build_object(r->>'ef',coalesce((pet->>(r->>'ef'))::numeric,0)+v); end if;
@@ -83,7 +83,7 @@ begin
   extra:=0; if coalesce((s->>'u')::numeric,0)>agora then return; end if;
   for g in select e.value from jsonb_array_elements(f->'runas') e where coalesce((s->>(e.value->>'k'))::numeric,0)<=agora order by coalesce((s->>(e.value->>'k'))::numeric,0),e.value->>'k' loop
     v:=round(rp_pixel_private.forca(jsonb_build_object('atk',f->'atk','poder',(f->>'poder')::numeric*(g->>'v')::numeric/100,'kind',g->'el','pen',f->'pen','penetra',f->'penetra'),m)*vale);
-    if v>=1 then extra:=v; qual:=g->>'k'; st:=st||jsonb_build_object('run',s||jsonb_build_object(qual,round(agora+(g->>'volta')::numeric,2),'u',round(agora+1,2))); return; end if;
+    if v>=1 then extra:=v; qual:=g->>'k'; st:=st||jsonb_build_object('run',s||jsonb_build_object(qual,agora+greatest(60,(g->>'volta')::numeric),'u',round(agora+1,2))); return; end if;
   end loop;
 end $f$;
 -- Ninguém fica devendo quando a conta dos pontos muda. Rodar de novo não põe nada: a dívida já foi coberta.

@@ -31,6 +31,8 @@ async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,o
  if(autoridade&&(!ordem||ordem.includes('rupturas')))await db.exec(ler('../forja-12.sql'))
  // Ordem explícita também monta versões históricas para testar as respectivas reversões.
  if(autoridade&&mecanicas&&quests&&!ordem)await db.exec(ler('../saque-unificado.sql'))
+ if(autoridade&&!ordem)await db.exec(ler('../rupnicas.sql'))
+ if(autoridade&&!ordem)await db.exec(ler('../progressao-armas.sql'))
  for(const f of (process.env.SQL_A_MAIS||'').split(',').filter(Boolean))await db.exec(fs.readFileSync(f,'utf8')) // script de outra branch, para conferir se convivem
  if(trancar)await db.exec(ler('../trancar.sql'))
  let fila=Promise.resolve()

@@ -13,7 +13,7 @@ const tiraEncanto=(st,L)=>{const t={...st};for(const l of L)if(l.k==='bonus'||l.
 function linhasItem(i){
  const e=stars.effective(i),En=RPEncantos.linhas(e.encanto),t=En.length?tiraEncanto(e.stats,En):e.stats||{},f=e.afixosFracao||1,A=e.afixos||{},C=window.RPCombate,L=[];
  const nomeEl=k=>((C?C.nome(k):rupteryaRPG.labels[k])||k),danoDe=k=>{const n=nomeEl(k).toLowerCase();return 'Dano '+(['fogo','gelo','veneno','natureza'].includes(n)?'de ':'')+n},cor=k=>C?C.cor(k):'#f2ead8',ic=k=>{const n=RPEncantos.NOVOS.includes(k)?RPEncantos.icone(k):k;return IC.includes(n)?n:'physical'};
- const poe=(g,k,v,nome,un,c)=>{v=casas(v);if(v)L.push({g,ic:ic(k),cor:c||CORES_ATRIB[k]||cor(k),nome,v,un,txt:(g==='corpo'?v<0?'−':'':v>0?'+':'−')+fmt(Math.abs(v))+un})};
+ const poe=(g,k,v,nome,un,c)=>{v=casas(v);if(v)L.push({g,k,ic:ic(k),cor:c||CORES_ATRIB[k]||cor(k),nome,v,un,txt:(g==='corpo'?v<0?'−':'':v>0?'+':'−')+fmt(Math.abs(v))+un})};
  const numero=(g,k,v)=>poe(g,k,v,k==='atk'?RPDefesas.nomePoder(i):NOMES_ATRIB[k],ATRIB_PCT.has(k)?'%':'');
  const dano=(g,o)=>{for(const [k,v] of Object.entries(o||{}))poe(g,k,v,danoDe(k),'')};
  const guarda=(g,o)=>{for(const [k,v] of Object.entries(o||{}))poe(g,k,v,g==='afixo'?'Resist. '+nomeEl(k).toLowerCase():nomeEl(k),'%')};
@@ -31,6 +31,24 @@ const tituloFicha=(txt,ic)=>{const h=el('div','fi-tit');if(ic)h.append(icAtrib(i
 // Seções da peça: atributo principal em destaque, atributos, dano, proteções, afixos e encaixes.
 function fichaSecoes(i){
  const box=el('div','fi-secoes'),L=linhasItem(i),de=g=>L.filter(l=>l.g===g),e=stars.effective(i),C=window.RPCombate;
+ const novos=p?.joias?.[i.starTag]?.forjaNova
+ if(novos){
+  const d=el('div','fi-rupnica')
+  d.append(el('b','','Afixos permanentes · '+novos.length+'/4'))
+  for(const a of novos){
+   const l=L.find(x=>x.g==='afixo'&&x.k===a.k),r=rarities[a.r]
+   const linha=el('div','','+'+a.g+' · '+(l?.nome||a.k)+' '+(l?.txt||'+'+a.v)+' · '+r.name)
+   linha.style.color=r.color;d.append(linha)
+  }
+  d.append(el('small','',novos.length<4?'Próximo afixo no +'+(2+novos.length*2):i.tier<12?'Rúpnica no +12':'Forja completa'))
+  box.append(d)
+ }
+ const segredo=rupnica(i)
+ if(segredo){
+  const d=el('div','fi-rupnica')
+  d.append(el('b','','✦ '+segredo[0]),el('div','',segredo[1]),el('small','','Rúpnica · 60 s · PvE · Chefes até +15%, sem execução'))
+  box.append(d)
+ }
  const corpo=de('corpo');
  if(corpo.length){
   const c=el('div','fi-corpo');
@@ -45,7 +63,7 @@ function fichaSecoes(i){
  if(res.length){box.append(tituloFicha('Proteções'));const g=el('div','fi-chips');for(const l of res){const d=linhaAtrib(l,'fi-chip');d.prepend(icAtrib('def','fi-mini'));d.title=(l.v<0?'Você toma mais dano de ':'Você toma menos dano de ')+l.nome.toLowerCase()+(l.v<0?'':/veneno/i.test(l.nome)?' · menor chance de ser envenenado':/físic/i.test(l.nome)?' · menor chance de sangrar ou ter a armadura quebrada':'');g.append(d)}box.append(g)}
  {const pas=fichaPassiva(i);if(pas)box.append(pas)}
  const af=de('afixo');
- if(af.length){box.append(tituloFicha(af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af){const d=linhaAtrib(l);if(guardaDe(l))d.querySelector('.fi-ic')?.after(icAtrib('def','fi-mini fi-canto'));g.append(d)}box.append(g)}
+ if(af.length&&!novos){box.append(tituloFicha(af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af){const d=linhaAtrib(l);if(guardaDe(l))d.querySelector('.fi-ic')?.after(icAtrib('def','fi-mini fi-canto'));g.append(d)}box.append(g)}
  const en=de('encanto');
  if(en.length){box.append(tituloFicha('Encantamento','magic'));const g=el('div','fi-grade fi-encanto');for(const l of en){const d=linhaAtrib(l);d.title=l.rar;g.append(d)}box.append(g)}
  const jo=RPJoias.da(i);
