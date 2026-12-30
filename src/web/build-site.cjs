@@ -34,6 +34,8 @@ function semComentarios(js) {
       let fim = js.indexOf('\n', i); if (fim < 0) fim = js.length
       let ini = i; while (ini > 0 && (js[ini - 1] === ' ' || js[ini - 1] === '\t')) ini--
       if ((ini === 0 || js[ini - 1] === '\n') && !/licen[sc]|copyright|@/i.test(js.slice(i, fim))) fora.push([ini, Math.min(js.length, fim + 1)])
+      // Também tira notas no fim de instruções, preservando a quebra de linha e as licenças.
+      else if (ini>0 && js[ini-1]!== '\n' && !/licen[sc]|copyright|@|sourceURL|sourceMappingURL/i.test(js.slice(i,fim))) fora.push([ini,fim])
       i = fim
     } else if (c === '/' && js[i + 1] === '*') i = js.indexOf('*/', i + 2) + 2
     else if (c === '"' || c === "'") { for (i++; js[i] !== c; i++) if (js[i] === '\\') i++; i++; antes = c }

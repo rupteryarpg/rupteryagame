@@ -135,7 +135,7 @@ const RPWiki=window.RPWiki=(()=>{
  const noMapa=d=>{const G=RPDungeon.G.mapas;return Frontier.special[Object.keys(G).find(k=>G[k]===d)]?.name||''};
  function origem(o,i){
   switch(o.t){
-   case 'mob':return linha({foto:retrato(o.id),nome:nomeMob(o.id),sub:locais(o.id),nivel:nvMob(o.id),ch:o.ch,fn:()=>ver({mob:o.id})});
+   case 'mob':return linha({foto:retrato(o.id),nome:nomeMob(o.id),sub:o.z?.name||locais(o.id),nivel:nvMob(o.id),ch:o.ch,fn:()=>ver({mob:o.id})});
    case 'mapa':return linha({foto:cena(o.z.key,'wk-foto'),nome:o.z.name,sub:o.elite?'Só de Elite':'Qualquer monstro',nivel:o.z.level,ch:o.ch,fn:()=>{limpaBusca();aba='monstros';item=mob=null;volta=[];d.classList.remove('wk-vendo');desenha(true);d.querySelector('.wk-cena[data-floor="'+o.z.key+'"]')?.closest('section').scrollIntoView({block:'start'})}});
    case 'bau':return linha({foto:fotoBau(),nome:'Baú do Premier',sub:o.d.nome+' · '+noMapa(o.d),nivel:RPDungeon.G.nivelMin+'+',ch:o.ch,fn:()=>ver({mob:o.d.premier})});
    case 'baus':return linha({foto:fotoBau(),nome:'Baú do Premier',sub:'Qualquer dungeon',ch:o.ch});

@@ -13,9 +13,17 @@ const inclui = file => read(file).replace(/^\/\/ @include ([a-z0-9_-]+\.js)\n/gm
 // Quest sem o selo do agente revisor em todas as peças sai fechada ("Em criação"): ferramentas/selo.cjs.
 // QUESTS_SEM_SELO=1 abre todas só no computador de quem está fazendo, para o revisor poder ver; na Vercel não vale.
 const questsAprovadas = process.env.QUESTS_SEM_SELO && !process.env.VERCEL ? read('quests.json').trim() : require('./ferramentas/selo.cjs').fecha(read('quests.json'))
+// Cada ID viaja uma única vez. Os pares em base 36 apontam para o dicionário local deste build.
+function listasDeSaque() {
+  const {maps,pools}=json('saque-mapas.json')
+  const ids=[...new Set(Object.values(pools).flat(2))]
+  assert(ids.length<=36**2 && ids.every(x=>/^[a-z0-9_-]+$/.test(x)))
+  const refs=Object.fromEntries(Object.entries(pools).map(([k,v])=>[k,v.flat().map(id=>ids.indexOf(id).toString(36).padStart(2,'0')).join('')]))
+  return JSON.stringify({maps,ids:ids.join(' '),refs})
+}
 function script(file) {
   const source = inclui(file)
-  return source.replace(/\/\* @json ([a-z0-9-]+\.json) \*\/null/g, (_, path) => path === 'quests.json' ? questsAprovadas : JSON.stringify(json(path), (k, v) => k === 'leia' ? undefined : v))
+  return source.replace(/\/\* @json ([a-z0-9-]+\.json) \*\/null/g, (_, path) => path === 'saque-mapas.json' ? listasDeSaque() : path === 'quests.json' ? questsAprovadas : JSON.stringify(json(path), (k, v) => k === 'leia' ? undefined : v))
 }
 
 // Keep the bank order stable, even where tracks and ambience alternate.
