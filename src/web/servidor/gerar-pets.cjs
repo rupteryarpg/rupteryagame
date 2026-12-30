@@ -1,7 +1,7 @@
-// pets-trinta.sql a partir de pets.json: node servidor/gerar-pets.cjs. Os 30 pets da lista de 29/12/2026, na ordem da tabela.
+// pets-trinta.sql a partir do catálogo histórico congelado em teste/pets-antes-faixas.json: node servidor/gerar-pets.cjs. Os 30 pets da lista de 29/12/2026, na ordem da tabela.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),ler=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
-const C=JSON.parse(ler('../pets.json')),ids=Object.keys(C.pets),novos=ids.slice(ids.indexOf('rato'))
+const C=JSON.parse(ler('teste/pets-antes-faixas.json')),ids=Object.keys(C.pets),novos=ids.slice(ids.indexOf('rato'))
 function montar(){
  const cfg=JSON.stringify(Object.fromEntries(novos.map(k=>[k,C.pets[k]])),null,0).replaceAll('},"','},\n "')
  return ler('pets-trinta.modelo.sql').replace('/*PETS*/',()=>cfg).replace('/*ITENS*/',()=>novos.map(k=>` ('pet-${k}',${C.pets[k].rank},${C.venda[C.pets[k].rank]})`).join(',\n'))
