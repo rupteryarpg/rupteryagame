@@ -5296,7 +5296,6 @@
 "Ligada":"Activada",
 "Sem atalho":"Sin acceso",
 "Ative o VIP na Loja para recomprar.":"Activa el VIP en la Tienda para reponer.",
-"No Auto farm, quando acabar, compra 100 pelo valor indicado.":"Cuando se agoten, el farmeo automático comprará 100 por el precio indicado.",
 "Recompra de poções":"Reposición de pociones",
 "Ative vida e mana no Farm manager. Usa o seu ouro.":"Activa vida y maná en el gestor de farmeo. Se usa tu oro.",
 "Poeira Estelar, de # a #":"Polvo Estelar, de # a #",
@@ -5305,5 +5304,12 @@
 "Não foi possível adicionar a Poeira Estelar.":"No se pudo añadir el Polvo Estelar.",
 "Poeira Estelar: # neste herói.":"Polvo Estelar: # en este héroe.",
 "Sem resposta do servidor. Confira o saldo antes de tentar de novo.":"Sin respuesta del servidor. Revisa el saldo antes de intentarlo de nuevo.",
-"Adicionar":"Añadir"
+"Adicionar":"Añadir",
+"A recompra comprou {0} poções por {1} de ouro.":"La reposición compró {0} pociones por {1} de oro.",
+"Recompra de vida, jogo fechado":"Reposición de vida, juego cerrado",
+"Recompra de mana, jogo fechado":"Reposición de maná, juego cerrado",
+"# ouro/h":"# oro/h",
+"O ouro para as poções acabou.":"Se acabó el oro para las pociones.",
+"Farm offline: sem poções e sem ouro para comprar, o herói não caçou.":"Farm offline: sin pociones ni oro para comprarlas, el héroe no cazó.",
+"Na caçada, quando sobram 10, completa 100. Com o jogo fechado, continua comprando.":"En la caza, cuando quedan 10, completa 100. Con el juego cerrado, sigue comprando."
 }

@@ -5296,7 +5296,6 @@
 "Ligada":"开启",
 "Sem atalho":"未设置",
 "Ative o VIP na Loja para recomprar.":"在商店开启VIP来自动补给。",
-"No Auto farm, quando acabar, compra 100 pelo valor indicado.":"自动狩猎时，药水用完后会按显示的价格购买100瓶。",
 "Recompra de poções":"自动购买药水",
 "Ative vida e mana no Farm manager. Usa o seu ouro.":"在狩猎管理中开启生命和法力药水补给。消耗你的金币。",
 "Poeira Estelar, de # a #":"星尘，# 到 #",
@@ -5305,5 +5304,12 @@
 "Não foi possível adicionar a Poeira Estelar.":"无法添加星尘。",
 "Poeira Estelar: # neste herói.":"星尘：此英雄有 #。",
 "Sem resposta do servidor. Confira o saldo antes de tentar de novo.":"服务器没有响应。请先查看余额再重试。",
-"Adicionar":"添加"
+"Adicionar":"添加",
+"A recompra comprou {0} poções por {1} de ouro.":"自动补给花费{1}金币购买了{0}瓶药水。",
+"Recompra de vida, jogo fechado":"生命药水补给（关闭游戏时）",
+"Recompra de mana, jogo fechado":"法力药水补给（关闭游戏时）",
+"# ouro/h":"#金币/小时",
+"O ouro para as poções acabou.":"购买药水的金币用完了。",
+"Farm offline: sem poções e sem ouro para comprar, o herói não caçou.":"离线狩猎：没有药水也没有金币购买，英雄没有狩猎。",
+"Na caçada, quando sobram 10, completa 100. Com o jogo fechado, continua comprando.":"狩猎时剩10瓶会补满100瓶。关闭游戏后也会继续购买。"
 }

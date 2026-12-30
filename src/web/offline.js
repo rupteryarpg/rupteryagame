@@ -8,13 +8,13 @@ const RPOffline=window.RPOffline=(()=>{
  const hora=s=>{const m=Math.max(0,Math.round(s/60)),h=Math.floor(m/60);return h?h+' h'+(m%60?' '+m%60+' min':''):m+' min'};
  const area=id=>Frontier.regions[id]?.name||'',soma=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),CONFERE=20;
  let E=null,em=0,d=null,caixa=null,visto='',pedindo=false,prox=0,enviado=null,aqui={a:0,s:0,dito:false};
- const FIM={estamina:'A estamina acabou.',pocao:'As poções acabaram.'};
+ const FIM={estamina:'A estamina acabou.',pocao:'As poções acabaram.',ouro:'O ouro para as poções acabou.'};
  function receber(o,dormiu){
   if(!o)return;guarda(o);enviado=JSON.stringify([...(o.vende||[])].sort());const u=o.ultimo;if(!u)return;
   if(dormiu&&u.livro)window.RPCaderno?.receber({n:u.livro});
   const viu=()=>{RPWorld.doing('offline',{acao:'visto'}).catch(()=>{})}; // só depois de mostrar: o que se perder no caminho volta na próxima entrada
   if(u.cacou>0){mostra(u);return viu()}
-  const t=u.fim==='estamina'?'Farm offline: a estamina tinha acabado, e o herói descansou.':u.fim==='pocao'?'Farm offline: sem poções na mochila, o herói não caçou.':'Farm offline: faltava caçar mais '+hora(u.falta||60)+' no mapa antes de sair.';
+  const t=u.fim==='estamina'?'Farm offline: a estamina tinha acabado, e o herói descansou.':u.fim==='pocao'?'Farm offline: sem poções na mochila, o herói não caçou.':u.fim==='ouro'?'Farm offline: sem poções e sem ouro para comprar, o herói não caçou.':'Farm offline: faltava caçar mais '+hora(u.falta||60)+' no mapa antes de sair.';
   log(t,'bad');notify(t);viu()
  }
  const guarda=o=>{E={...E,...o};em=seg();visto=''};
@@ -34,6 +34,7 @@ const RPOffline=window.RPOffline=(()=>{
   const g=el('div','fo-numeros'),ouro=u.ouro+u.espolio+(u.vendeu?.[1]||0);g.append(linha('fo-xp','XP','+'+num(u.xp)),linha('fo-ouro','Ouro','+'+num(ouro)),linha('','Monstros',num(soma(u.mortes))));if(u.poeira)g.append(linha('','Poeira Estelar','+'+num(u.poeira)));corpo.append(g);
   const notas=[];if(u.vendeu?.[0])notas.push(u.vendeu[0]===1?'1 item vendido, como você marcou em Vender na caçada.':num(u.vendeu[0])+' itens vendidos, como você marcou em Vender na caçada.');
   const goles=soma(u.pocoes);if(goles)notas.push(goles===1?'Bebeu 1 poção.':'Bebeu '+num(goles)+' poções.');
+  const novas=soma(u.comprou);if(novas)notas.push('A recompra comprou '+num(novas)+' poções por '+num(u.gastou)+' de ouro.');
   for(const id of (u.caderno||[]).slice(0,3))notas.push('Caderno: nova página de '+RPCaderno.nome(id)+'.');
   const itens=ordem(u.itens),guardou=ordem(u.depot);
   if(itens.length){const l=el('div','fo-pecas');l.append(...itens.map(o=>peca(o.id,o.n)).filter(Boolean));corpo.append(el('h4','','Na mochila'),l)}
@@ -61,7 +62,7 @@ const RPOffline=window.RPOffline=(()=>{
   const q=E.pronto,falta=q?Math.max(0,q.falta-(seg()-em)):0,k=[q?.area,Math.ceil(falta/60),q?.hora,Math.floor(resta()/60),JSON.stringify(q?.pocoes||0),E.vip].join('|');if(k===visto)return;visto=k;
   const pronto=q&&falta<=0,s=el('p','fo-agora'+(pronto?' fo-pronto':''),!q?'Entre numa caçada e saia do jogo de dentro dela: o herói continua lá.':pronto?'Pronto: pode sair do jogo. O herói continua caçando aqui.':'Cace mais '+Math.max(1,Math.ceil(falta/60))+' min aqui antes de sair.'),l=el('div','fo-dados');
   if(pronto&&q.hora)l.append(linha('','Monstros por hora fora',num(q.hora*(E.cfg.ritmo||100)/100)));
-  for(const [t,nome] of [['vida','Poções de vida dão para'],['mana','Poções de mana dão para']]){const o=q?.pocoes?.[t];if(o)l.append(linha(o.dura<resta()?'fo-curto':'',nome,hora(o.dura)))}
+  for(const [t,nome,compra] of [['vida','Poções de vida dão para','Recompra de vida, jogo fechado'],['mana','Poções de mana dão para','Recompra de mana, jogo fechado']]){const o=q?.pocoes?.[t];if(o?.custo)l.append(linha('',compra,num(o.custo)+' ouro/h'));else if(o)l.append(linha(o.dura<resta()?'fo-curto':'',nome,hora(o.dura)))}
   caixa.replaceChildren(el('h5','','Farm offline'),s,l,barra(),el('small','pc-nota','Rende '+(E.cfg.ritmo||100)+'% da caçada com a tela aberta. Não vale em dungeon nem no mapa PvP.'))
  }
  // ── A cada segundo, com o jogo aberto

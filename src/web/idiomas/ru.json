@@ -5296,7 +5296,6 @@
 "Ligada":"Вкл.",
 "Sem atalho":"Нет ячейки",
 "Ative o VIP na Loja para recomprar.":"Активируйте VIP в магазине для автозакупки.",
-"No Auto farm, quando acabar, compra 100 pelo valor indicado.":"Когда зелья закончатся, автофарм купит 100 по указанной цене.",
 "Recompra de poções":"Автозакупка зелий",
 "Ative vida e mana no Farm manager. Usa o seu ouro.":"Выберите зелья здоровья и маны в настройках фарма. Покупка за ваше золото.",
 "Poeira Estelar, de # a #":"Звёздная пыль, от # до #",
@@ -5305,5 +5304,12 @@
 "Não foi possível adicionar a Poeira Estelar.":"Не удалось добавить Звёздную пыль.",
 "Poeira Estelar: # neste herói.":"Звёздная пыль: # у этого героя.",
 "Sem resposta do servidor. Confira o saldo antes de tentar de novo.":"Сервер не отвечает. Проверьте баланс, прежде чем пробовать снова.",
-"Adicionar":"Добавить"
+"Adicionar":"Добавить",
+"A recompra comprou {0} poções por {1} de ouro.":"Закупка: куплено зелий {0} за {1} золота.",
+"Recompra de vida, jogo fechado":"Закупка здоровья, игра закрыта",
+"Recompra de mana, jogo fechado":"Закупка маны, игра закрыта",
+"# ouro/h":"# золота/ч",
+"O ouro para as poções acabou.":"Золото на зелья закончилось.",
+"Farm offline: sem poções e sem ouro para comprar, o herói não caçou.":"Офлайн-фарм: без зелий и золота на их покупку герой не охотился.",
+"Na caçada, quando sobram 10, completa 100. Com o jogo fechado, continua comprando.":"На охоте пополняет до 100, когда осталось 10. Продолжает покупать, когда игра закрыта."
 }

@@ -888,7 +888,7 @@ function regiao(){
   setInterval(pintar, 250);
   setInterval(()=>{
     const zona=F.on&&huntArea(),cacando=!!zona&&!zona.room;
-    window.RPVendaCaca?.tique(cacando);recompra.tique(cacando)
+    window.RPVendaCaca?.tique(cacando);recompra.tique(!!huntArea()&&!huntArea().room) // com a opção ligada, compra também com o Auto farm parado
   },1000);
   setInterval(()=>window.RPOffline?.tique(!!huntArea()&&!huntArea().room),1000);
 
