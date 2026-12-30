@@ -1,9 +1,9 @@
 // Só no PGlite local. Confere as chances acumuladas e os limites reais do sorteio sem depender de drops raros.
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-const {criar}=require('./banco.cjs'),config=require('../../pets.json'),P='rp_pixel_private.'
+const {criar}=require('./banco.cjs'),config=require('./pets-antes-faixas.json'),P='rp_pixel_private.'
 ;(async()=>{
- const b=await criar(),{db,sql}=b
+ const b=await criar({faixas:false}),{db,sql}=b
  try{
   const aplicar=(volta=false)=>db.exec(fs.readFileSync(path.join(__dirname,'..',(volta?'desfazer-':'')+'pets-hunt-cinco.sql'),'utf8'))
   const tabela=async()=>(await sql("select valor from rp_pixel_private.cat_config where chave='pets'"))[0].valor

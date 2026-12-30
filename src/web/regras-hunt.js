@@ -48,7 +48,7 @@ const HuntRules=(()=>{
    check.disabled=!mode;check.checked=mode&&defend
    $('ol-odds').textContent=description(z,mode)
    $('ol-caution').textContent=mode?
-     'O mesmo mapa, com todos os jogadores. Quem não é da sua party é inimigo. +20% de ouro, XP e drops ×1,5. Ecos até 1,5% por minuto. Derrota sem perda de itens.':
+     'O mesmo mapa, com todos os jogadores. Quem não é da sua party é inimigo. +20% de ouro, XP e drops ×1,5. Ecos até 3,75% por minuto. Derrota sem perda de itens.':
      'Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados.'+(p.level<gate?' Mapa PvP a partir do nível 50.':'')
    pve.onclick=()=>{mode=false;guide(z)}
    battle.onclick=()=>{if(eligible()){mode=true;guide(z)}}

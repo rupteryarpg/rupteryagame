@@ -9,7 +9,7 @@ const {criar}=require('./banco.cjs'),P='rp_pixel_private.'
  const funcoes=async()=>Object.fromEntries((await sql("select proname,pg_get_functiondef(oid) txt from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname in ('premiar','offline_pagar','dungeon_bau')")).map(x=>[x.proname,x.txt]))
  const regras=async()=>Object.fromEntries((await sql("select chave,valor from rp_pixel_private.cat_config where chave in ('pets','saque','bau')")).map(x=>[x.chave,x.valor]))
  const f=await funcoes(),c=await regras()
- assert.deepEqual(c,{pets:require('../../pets.json'),saque:require('../../saque.json'),bau:require('../../bau-premier.json')})
+ assert.deepEqual(c,{pets:require('./pets-antes-faixas.json'),saque:require('../../saque.json'),bau:require('../../bau-premier.json')})
  await aplicar();assert.deepEqual(await funcoes(),f)
  for(let i=0;i<2;i++)await aplicar('desfazer-saque-unificado')
  const antes=await regras()

@@ -49,19 +49,19 @@ for(const level of [49,50,149,400,401]){
 }
 assert.equal(e.nivel,50);assert.deepEqual([49,50,75,100,125,149,150,200].map(n=>Math.round(e.forca(n)*1000)/1000),[.5,.5,.625,.75,.875,.995,1,1]);hero.level=50;e.choose(true)
 const mob={cfg:{}}
-e.contact(mob);math.random=()=>.01;e.tick(59);assert.equal(mobs.length,0)
+e.contact(mob);math.random=()=>.025;e.tick(59);assert.equal(mobs.length,0)
 e.restore({ecos:e.snapshot()});assert(e.status().on)
 e.contact(mob);e.tick(1);assert.equal(mobs.length,0)
 for(const [n,id] of ids.entries()){
- const rolls=[.009,0,(n+.5)/6]
+ const rolls=[.02499,0,(n+.5)/6]
  math.random=()=>rolls.shift()??0
  e.contact(mob);e.tick(60);assert.equal(mobs.length,1)
  const m=mobs[0];assert.equal(m.id,id)
  assert(m.cfg.echo&&m.cfg.boss)
  assert(gearNivel(id).every(n=>20+Math.round((n-20)*55/150)===50),'as peças pedem o nível em que o Eco abre')
  m.dead=true;e.contact(m)
- // As cinco peças do Eco e a parte dele. A de um espaço que saiu do jogo (brinco) não cai.
- assert.equal(m.echoLoot.length,1+data.entries.filter(i=>i.slot&&i.source==='eco-'+id.slice(2)&&!w.Armory.saque.fora.includes(i.slot)).length)
+ // Com o sorteio zero vem uma peça do Eco, além da parte.
+ assert.equal(m.echoLoot.length,2);assert(m.echoLoot[1].slot&&!w.Armory.saque.fora.includes(m.echoLoot[1].slot))
  assert(m.echoLoot.every(i=>i.echo&&i.source==='eco-'+id.slice(2)))
  e.choose(false);assert.equal(mobs.length,0);e.choose(true)
 }

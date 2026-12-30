@@ -24,7 +24,7 @@ for(const [id,[nome,parte,comum,titulo,anel,amuleto,angulo,cor,forma]] of Object
  add('vestigio',comum,1500,1,.75,'cristal')
  function gear(art,tipo,name,rank,chance,universal=false){
    const original=entries.find(i=>i.id===art),key=source+'-'+tipo
-   const item={...original,...base,id:key,name:'Eco · '+name,rank,rarity:rarities[rank].name,chance,
+   const item={...original,...base,id:key,name:'Eco · '+name,rank,rarity:rarities[rank].name,chance:Math.round(chance*4000)/10000,
      echoOf:art,stats:quarto(original.stats),values:quarto(original.values),setId:null,enchantSlots:0,
      sellGold:[0,0,0,4500,9500,18000][rank]}
    if(universal)item.allowed=item.classes=Object.keys(role)
