@@ -1,7 +1,7 @@
 // Mecânicas dos chefes de sala, com 1 a 5 jogadores, num banco local: o caminho certo, o errado, quem move cai, quem trapaceia não ganha nada.
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-const {criar}=require('./banco.cjs'),CFG=require('../../chefes.json'),P='rp_pixel_private.'
+const {criar,ULTIMOS}=require('./banco.cjs'),CFG=require('../../chefes.json'),P='rp_pixel_private.'
 const casos=[],caso=(nome,fn)=>casos.push([nome,fn])
 let b,contas=0
 const um=async(q,v)=>(await b.sql(q,v))[0]
@@ -158,6 +158,10 @@ caso('os bônus do encantamento contam no chefe e nas peças: Elite e chefe, cr�
  assert.deepEqual((await golpe([{k:'sangra',v:100,r:4}])).sangrias,[['sala',0]],'o chefe sangra')
 })
 caso('desfazer e aplicar de novo',async()=>{
+ // Compara a reversão na mesma época do catálogo, antes das migrações que reescrevem jogo_command.
+ await b.fechar();b=await criar({ordem:ULTIMOS})
+ await b.sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
+ const semMec=await criar({mecanicas:false});original=(await semMec.sql(`select pg_get_functiondef('${P}jogo_command(text,jsonb)'::regprocedure) d`))[0].d;original2=(await semMec.sql(`select pg_get_functiondef('${P}boss_room_command(text,jsonb)'::regprocedure) d`))[0].d;await semMec.fechar()
  const ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),src=async()=>(await b.sql(`select md5(string_agg(pg_get_functiondef(oid),'' order by oid)) h from pg_proc where oid in('${P}boss_room_command(text,jsonb)'::regprocedure,'${P}jogo_command(text,jsonb)'::regprocedure)`))[0].h
  await b.db.exec(ler('desfazer-pets-trinta.sql'));await b.db.exec(ler('desfazer-filtro-de-itens.sql'));await b.db.exec(ler('desfazer-eco-nivel.sql'));await b.db.exec(ler('desfazer-defesas.sql'));await b.db.exec(ler('desfazer-xp-do-55.sql'));await b.db.exec(ler('desfazer-hunts-60-a-100.sql'));await b.db.exec(ler('desfazer-runas.sql'));await b.db.exec(ler('desfazer-hunts-party.sql'));await b.db.exec(ler('desfazer-caderno.sql'));await b.db.exec(ler('desfazer-set-completo.sql'));await b.db.exec(ler('desfazer-passiva-do-set.sql'));await b.db.exec(ler('desfazer-monge-chi.sql'))
  await b.db.exec(ler('desfazer-classes-itens.sql'));await b.db.exec(ler('desfazer-inferno-e-praga.sql'));await b.db.exec(ler('desfazer-chefes-dificeis.sql')) // vieram depois e mexem nas mesmas funções: saem antes
@@ -169,7 +173,6 @@ let original,original2
 ;(async()=>{
  b=await criar();let ok=0
  await b.sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
- const semMec=await criar({mecanicas:false});original=(await semMec.sql(`select pg_get_functiondef('${P}jogo_command(text,jsonb)'::regprocedure) d`))[0].d;original2=(await semMec.sql(`select pg_get_functiondef('${P}boss_room_command(text,jsonb)'::regprocedure) d`))[0].d;await semMec.fechar()
  const so=process.env.SO,l=casos.filter(c=>!so||c[0].includes(so));for(const [nome,fn] of l){try{await fn();ok++}catch(e){console.log('FALHOU',nome,'\n ',e.stack.split('\n').slice(0,7).join('\n  '));process.exitCode=1}}
  console.log('Mecânicas dos chefes:',ok+'/'+l.length,'casos');await b.fechar()
 })()
