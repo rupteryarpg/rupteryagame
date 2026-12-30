@@ -668,6 +668,7 @@ Regra do dono, nas palavras dele: "os itens gerais eles eram pra ir do level 1 a
 | Premier (aura dourada; era o RGB) | 0,2% | ×5,5 | ×2,6 | ×4 | ×5 | 12 | 24% |
 
 ### Pets (24/12/2026)
+- **Pets lendários em 30/12/2026.** [Ajuste](servidor/pets-lendarios.sql), [reversão](servidor/desfazer-pets-lendarios.sql) e [teste](servidor/teste/pets-lendarios.cjs). Aplique depois de `saque-unificado.sql`. Quimera em Coroa da Aurora e Dragãozinho Rubro em Vorgath têm chance base de 1 em 874.650 por abate. Nas Profundezas o Dragãozinho tem 1 em 699.720. O baú de DG usa um sorteio da Fênix com peso de 1, 2, 4 ou 6 dividido por 13.321. A meta de 19,99% em 300 h é para 1.719 DG completas ou 184.600 abates na rota de referência. Em 300 DG, resulta em 3,75%. As estimativas consideram vitórias sem bônus de pet ou PvP. A composição dos baús e o ritmo de abates podem mudar os resultados.
 - **Tabela:** `pets.json` (56 pets: 49 que caem, 3 de quest e 4 só da loja: nome, raridade, efeitos `ef`, onde caem e 1 em quantos). O jogo e o servidor (`cat_config` 'pets') usam a mesma; mudou, rode `npm run catalogo` e aplique o catálogo.
 - **Teto por raridade (dono, 29/12/2026: "se for 6 ele deveer no minimo mitico"):** 6% ou mais na chance de cair item só do Mítico para cima. O Filhote de Grifo (Épico) baixou de 6 para 3.
 - **Item:** `pets-itens.js` cria `pet-<id>` no livro de itens, com os textos. Cai na mochila, vai para a coleção em Adotar, volta para a mochila para vender no Mercado. A venda de espólio não leva pet.

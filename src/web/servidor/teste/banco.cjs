@@ -30,7 +30,10 @@ async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,o
  // forja-12 vem depois de tudo, também na lista dos testes que tiram um script só para comparar a volta. Ordem da época, sem rupturas: fica de fora.
  if(autoridade&&(!ordem||ordem.includes('rupturas')))await db.exec(ler('../forja-12.sql'))
  // Ordem explícita também monta versões históricas para testar as respectivas reversões.
- if(autoridade&&mecanicas&&quests&&!ordem)await db.exec(ler('../saque-unificado.sql'))
+ if(autoridade&&mecanicas&&quests&&!ordem){
+  await db.exec(ler('../saque-unificado.sql'))
+  await db.exec(ler('../pets-lendarios.sql'))
+ }
  for(const f of (process.env.SQL_A_MAIS||'').split(',').filter(Boolean))await db.exec(fs.readFileSync(f,'utf8')) // script de outra branch, para conferir se convivem
  if(trancar)await db.exec(ler('../trancar.sql'))
  let fila=Promise.resolve()
