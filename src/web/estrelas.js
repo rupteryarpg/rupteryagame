@@ -5,20 +5,23 @@ const stars=(()=>{
  // Imbuimento (antes "passiva"): custo e duração vêm do servidor (cat_config 'imbuimento', servidor/bigorna.sql); estes são só
  // os números de antes da primeira resposta. O tempo de cada peça fica em marks[marca].resta (segundos de caça que sobram) e
  // corre só fora de casa, com a peça vestida e o jogo aberto; `contado` é quando o servidor contou pela última vez.
- const PADRAO={poeira:20,ouro:100,ouroNivel:30,duracao:43200,aviso:1800,escolhas:null}
+ const PADRAO={poeira:100,ouro:5000,ouroNivel:0,duracao:43200,aviso:1800,escolhas:null}
  const config=()=>({...PADRAO,...(wallet().imbuimento||{})})
  const cost=()=>config().poeira
+ const goldCost=i=>{const c=config();return c.ouro+c.ouroNivel*(i.level||1)}
+ // Bônus total da Fonte arcana por quantidade de peças ativas, sem depender da ordem.
+ const fonte=n=>[0,4,6,7][Math.min(3,n||0)]
  const attack=['power','critical','leech'],defense=['physical','element','death'],jewelry=['mana','vitality'],step=['stride','freedom']
  const choices={weapon:attack,hands:attack,wrist:attack,helmet:defense,chest:defense,offhand:defense,back:defense,
    ring:jewelry,neck:jewelry,ear:jewelry,legs:step,boots:step}
  const names={
-  power:['Impacto','+5% de dano em ataques e magias'],
+  power:['Impacto','+3% de dano em ataques e magias'],
   critical:['Precisão','+3 pontos percentuais de chance de crítico'],
   leech:['Vampirismo','Recupera 3% do dano causado como vida'],
   physical:['Bastião','−6% de dano físico'],
   element:['Véu elemental','−6% de dano elemental, inclusive veneno'],
   death:['Vigília','−8% de dano de morte e trevas'],
-  mana:['Fonte arcana','+4 de mana por segundo'],
+  mana:['Fonte arcana','Com 1, 2 ou 3 peças, você recupera +4, +6 ou +7 de mana por segundo no total.'],
   vitality:['Renovação','+3 de vida por segundo'],
   stride:['Passos leves','+5% de velocidade de movimento'],
   freedom:['Passos livres','−35% na intensidade da lentidão']
@@ -89,7 +92,7 @@ const stars=(()=>{
    const n={}
    for(const item of Object.values(gear)){const k=passive(item);if(k)n[k]=(n[k]||0)+1}
    st.crit=Math.min(100,st.crit+(n.critical||0)*3)
-   st.star={power:1+(n.power||0)*.05,leech:(n.leech||0)*.03,mana:(n.mana||0)*4,life:(n.vitality||0)*3,
+   st.star={power:1+(n.power||0)*.03,leech:(n.leech||0)*.03,mana:fonte(n.mana),life:(n.vitality||0)*3,
      freedom:Math.min(.7,(n.freedom||0)*.35),physical:(n.physical||0)*.06,element:(n.element||0)*.06,death:(n.death||0)*.08}
    st.move=Math.min(30,st.move+(n.stride||0)*5)
    st.speed=classes.find(c=>c.id===p.id).speed*(1+st.move/100)
@@ -164,7 +167,7 @@ const stars=(()=>{
    if(!i?.slot||(!offline()&&!online()))return
    if(op==='awaken'&&(!i.echoOf||wait()>0))return
    if(op==='awaken'&&hero.gold<ECO.ouro){note=errors.ouro;log(note);render();return}
-   if(op==='inscribe'&&(!options(key).includes(pick)||b.dust<cost()))return
+   if(op==='inscribe'&&(!options(i.slot).includes(pick)||b.dust<cost()||hero.gold<goldCost(i)))return
    loading=true;note='Confirmando…';render()
    try{
      if(online()){
@@ -177,7 +180,7 @@ const stars=(()=>{
        const item=mark(key,state),tag=item.starTag,piece=primary(item)
        const old=b.marks[tag]||{}
        b.marks[tag]={...old,piece,slot:item.slot,choice:op==='inscribe'?pick:old.choice,...(op==='inscribe'?{resta:config().duracao}:{})}
-       if(op==='awaken'){b.start=Date.now();b.tag=tag;hero.gold-=ECO.ouro}else b.dust-=cost()
+       if(op==='awaken'){b.start=Date.now();b.tag=tag;hero.gold-=ECO.ouro}else{b.dust-=cost();hero.gold-=goldCost(i)}
        refreshStats()
      }
      window.rpSaveTown?.()
@@ -248,7 +251,7 @@ const stars=(()=>{
    }
    root.append(el('h4','',cur?'Trocar imbuimento':'Escolha um imbuimento'))
    const list=el('div','st-options')
-   for(const k of options(key)){
+   for(const k of options(i.slot)){
      const spec=names[k],btn=button('',()=>{choice=k;note='';render()})
      btn.setAttribute('aria-pressed',String((choice||cur)===k));btn.dataset.starChoice=k
      btn.disabled=loading
@@ -257,10 +260,10 @@ const stars=(()=>{
    }
    root.append(list)
    const pick=choice
-   const applyBtn=button((cur?'Substituir':'Imbuir')+' por '+cost()+' ✦',()=>use('inscribe',key,i.id,pick),'st-spend')
-   applyBtn.disabled=loading||b.dust<cost()||!pick
+   const applyBtn=button((cur?'Substituir':'Imbuir')+' por '+cost()+' ✦ · '+fmt(goldCost(i))+' ouro',()=>use('inscribe',key,i.id,pick),'st-spend')
+   applyBtn.disabled=loading||b.dust<cost()||p.gold<goldCost(i)||!pick
    applyBtn.id='kt-st-spend'
-   const feedback=el('small','st-note',note|| (b.dust<cost()?'Faltam '+(cost()-b.dust)+' de Poeira Estelar.':cur?'Trocar apaga o imbuimento atual.':'Um imbuimento por peça, por 12 h de caça.'))
+   const feedback=el('small','st-note',note|| (b.dust<cost()?'Faltam '+(cost()-b.dust)+' de Poeira Estelar.':p.gold<goldCost(i)?'Ouro insuficiente.':cur?'Trocar apaga o imbuimento atual.':'Um imbuimento por peça, por 12 h de caça.'))
    feedback.setAttribute('role','status')
    root.append(applyBtn,feedback);root.scrollTop=scroll;timers()
  }
@@ -278,5 +281,5 @@ const stars=(()=>{
    if(shown(panel))render()
  }
  return {load,pack,unpack,receive,localDust,tagged,passive,active,awake,effective,info,apply,reduce,drain,tick,speed,setupStars,open,update,wait,
-  resta,relogio,config,opcoes:i=>options(i.slot),nome:k=>names[k],saldo:()=>wallet().dust,despertar:(slot,id)=>use('awaken',slot,id)}
+  resta,relogio,config,goldCost,fonteAtiva:()=>fonte(Object.values(raw()?.equipment||{}).filter(id=>passive(book.get(id))==='mana').length),opcoes:i=>options(i.slot),nome:k=>names[k],saldo:()=>wallet().dust,despertar:(slot,id)=>use('awaken',slot,id)}
 })()

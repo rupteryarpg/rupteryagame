@@ -1,0 +1,9 @@
+{
+  "leia": "Índice = grau de destino. Ganhos totais sobre o valor original, sem capitalização. A energia cheia garante a próxima tentativa.",
+  "chance":    [100,100,100,100,70,55,43,33,25,18,12,8,5],
+  "principal": [0,4,8,12,17,22,27,32,38,44,50,57,65],
+  "afixos":    [0,0,0,0,3,5,8,11,14,17,21,25,30],
+  "protecao": [0,4,8,12,17,22,27,35,45,57,71,87,105],
+  "vigor": [0,0,0,0,3,5,8,14,22,32,45,61,80],
+  "resistencia": [0,0,0,0,3,5,8,12,17,24,32,42,55]
+}

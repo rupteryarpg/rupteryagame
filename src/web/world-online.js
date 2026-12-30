@@ -102,7 +102,7 @@ let imuneVista=0; // cada imunidade que o servidor dá vale uma vez aqui: quem b
 const escondido=v=>!!p&&Frontier.town(p)&&(Lateral.emCasa(Frontier.huntAt(p),p)||!mesmoTrecho({x:v.x,y:v.y},p));
 // Nome, roupa, nível e guilda de quem já apareceu: na ruptura o servidor manda isso uma vez a cada 15 s por pessoa (packet.js), não a cada pedido.
 const fichas=new Map(),conhecidos=()=>{const t=Date.now(),l=[];for(const [id,f] of fichas)if(t-f.em<15000)l.push(id);else if(t-f.em>60000)fichas.delete(id);return l};
-function ficha(v){if(!v.class_id)return {...fichas.get(v.id)?.v,...v};const {nick,outfit,class_id,level,team,cargo,guilda,pvp}=v;fichas.set(v.id,{em:Date.now(),v:{nick,outfit,class_id,level,team,cargo,guilda,pvp}});return v}
+function ficha(v){if(!v.class_id)return {...fichas.get(v.id)?.v,...v};const {nick,outfit,class_id,level,team,cargo,guilda,pvp,forja12}=v;fichas.set(v.id,{em:Date.now(),v:{nick,outfit,class_id,level,team,cargo,guilda,pvp,forja12}});return v}
 function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(!!prior?.pvp!==!!self.pvp)trocouDeMapa();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaPvp=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(let v of r.players){v=ficha(v);if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gestos=[];
@@ -748,7 +748,7 @@ function progress(r){
  if(r.heroi&&r.rev>=rev){rev=r.rev;profile.characters[p.id]=r.heroi;window.rpAccount.update(r.heroi,!!r.erro)}
  for(const [i,n] of r.criticos||[]){
   const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():typeof i==='string'&&i.startsWith('sala:')?RPMecanicas.bicho(+i.slice(5)):lookup.get(i);
-  if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c');
+  if(m)float(m.x,m.y-57,n>0?'Crítico +'+n:'Crítico','#ffd65c');
   {const s=p?.rpg,q=.5+(s?.critdano||0)/100;if(s?.passivas?.demon)RPPassivas.critico(n*(1+q)/q,s)} // o servidor manda só o que o crítico somou
  }
  for(const [i,k,n,g] of r.runas||[]){const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);if(m&&(g==null||g===(m.wGeneration||0)))window.RPRunas?.bate(m,k,n)}
