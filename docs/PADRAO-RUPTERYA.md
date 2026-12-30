@@ -103,6 +103,7 @@ Os efeitos seguem o material e a forma. Faça uma sombra passar pelo cajado, um 
 ## Programação e persistência
 
 - **DG de hunt.** A primeira entrada do jogador consome a tentativa daquele ciclo de surgimento. A porta some para ele e não há retorno depois de sair ou morrer. A próxima oportunidade depende do sorteio da próxima janela. Ao estimar drops use as DG encontradas na hunt e os baús realmente abertos.
+- **Pets épicos nas hunts em 30/12/2026.** Cada abate elegível tem chance base de 1 em 2.500.000 por pet épico. O sorteio é independente, sem garantia ou cota de jogadores. Os bônus de elite e de pet continuam valendo. As taxas de chefes, Ecos e baús seguem separadas.
 - **Pets lendários em 30/12/2026.** A referência da hunt é uma chance acumulada de 5% em 300 horas na rota de três áreas. Cada baú de DG sorteia a Fênix uma única vez, com chance de 1 em 40.000, sem multiplicadores, contador ou garantia. As probabilidades dependem de cada abate e de cada baú aberto. O [mapa do projeto](../src/web/MAPA-DO-PROJETO.md) registra o volume usado na simulação e as taxas. Os sorteios dos chefes e dos Ecos são independentes desta alteração.
 
 - **Saque em 30/12/2026.** Cada abate elegível em hunt ou DG testa a chance de equipamento. Um inimigo comum tem chance base de 1 em 10.000 de entregar uma peça épica. O bônus de elite de equipamentos e pets vai até 1,25×, inclusive no Premier. No farm offline vale a mesma curva das hunts. DG só funciona online e o baú oferece o sorteio adicional. Consulte a tabela de saque no mapa do projeto.

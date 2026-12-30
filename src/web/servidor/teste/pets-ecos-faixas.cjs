@@ -11,7 +11,20 @@ const P='rp_pixel_private.',cfg=require('../../pets.json')
  await aplicar('pets-ecos-faixas')
  const antes=await estado();await mig();assert.deepEqual(await estado(),antes)
  const agora=await estado();await mig();assert.deepEqual(await estado(),agora)
- assert.deepEqual(antes[0],agora[0]);assert.deepEqual((await one("select valor from rp_pixel_private.cat_config where chave='pets'")).valor,cfg)
+ const tabela=async()=>(await one("select valor from rp_pixel_private.cat_config where chave='pets'")).valor
+ const anterior=await tabela(),proposta=structuredClone(anterior)
+ let total=0
+ for(const pet of Object.values(proposta.pets))if(pet.rank===3){
+  for(const q of pet.quedas)if(q[1]===200000){q[1]=2500000;total++}
+ }
+ assert.equal(total,8);assert.deepEqual(proposta,cfg)
+ for(const volta of [false,true,false]){
+  for(let i=0;i<2;i++){
+   await aplicar((volta?'desfazer-':'')+'pets-epicos-hunts')
+   assert.deepEqual(await tabela(),volta?anterior:cfg)
+  }
+ }
+ assert.deepEqual(await estado(),antes)
  const por={}
  for(const [id,v] of Object.entries(cfg.pets))for(const [zona,n] of v.quedas)(por[zona]??=[]).push({id,n,r:v.rank})
  const rolar=async(z,m,u)=>(await one(`select ${P}pet_escolher(valor,$1,$2,$3) a from ${P}cat_config where chave='pets'`,[z,m,u])).a
@@ -19,7 +32,7 @@ const P='rp_pixel_private.',cfg=require('../../pets.json')
   itens.sort((a,b)=>b.r-a.r||a.id.localeCompare(b.id))
   let x=0
   for(const i of itens){
-   const esperado=({bau:1/40000,eco:1/1500})[z]??(/^(w_|d_)/.test(z)?[0,0,.005,.001,.00025]:[.0005,.00015,.00005,.000005,.0000002])[i.r]
+   const esperado=({bau:1/40000,eco:1/1500})[z]??(/^(w_|d_)/.test(z)?[0,0,.005,.001,.00025]:[.0005,.00015,.00005,1/2500000,.0000002])[i.r]
    assert(Math.abs(1/i.n-esperado)<1e-16,i.id+' '+z)
    assert.deepEqual(await rolar(z,1,x+.01/i.n),['pet-'+i.id])
    x+=1/i.n
