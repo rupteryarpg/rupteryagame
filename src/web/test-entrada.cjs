@@ -431,7 +431,10 @@ const server=http.createServer((q,r)=>{
  })
  assert.deepEqual(molduras.map(v=>Math.round(parseFloat(v)*6/100)),[0,1,2,3,4,5]) // a folha tem sete molduras; a última é a rúpnica
  // Usa ícones do catálogo em um recorte de teste sem criar posse ou enviar comandos.
- const vivos=await p.evaluate(async()=>{
+ const sheet=JSON.parse(fs.readFileSync(path.join(__dirname,'armory.js'),'utf8').match(/const sheet=(\{.*?\}),anims=/)[1])
+ const idx=require('./itens-vivos.json').idx
+ const comFaixa=Object.keys(sheet).filter(id=>{const [x,y]=sheet[id];return idx[12*y+x]>=0&&idx[12*y+x]!=null})
+ const vivos=await p.evaluate(async comFaixa=>{
   const todos=Armory.entries.filter(i=>i.kit&&i.group!=='Pets'&&(i.rank>=3||i.joia)) // o pet se mexe pelo próprio desenho
   const folhas=new Map(),temp=document.createElement('div')
   temp.style.cssText='position:fixed;left:-100px;top:0;pointer-events:none'
@@ -440,7 +443,15 @@ const server=http.createServer((q,r)=>{
    const imagens=new Map()
    for(const item of todos){
     const icon=Armory.icon(item),n=icon.dataset.vivo
-    if(!n)throw Error('Sem efeito em '+item.id)
+    if(!n){
+     if(item.joia||item.glyph==='trofeu'||comFaixa.includes(item.baseId||item.id))throw Error('Sem faixa própria em '+item.id)
+     // Os desenhos sem faixa usam a própria arte como máscara do brilho.
+     temp.append(icon)
+     const fx=getComputedStyle(icon,'::after')
+     if(fx.animationName!=='kt-lustre'||fx.backgroundImage==='none'||fx.backgroundImage!==getComputedStyle(icon).backgroundImage)throw Error('Sem brilho em '+item.id)
+     icon.remove()
+     continue
+    }
     const linha=-parseInt(icon.style.getPropertyValue('--linha-viva'),10)
     if(linha<0||linha%32!==0)throw Error('Linha de ícone incorreta em '+item.id)
     if(!imagens.has(n)){
@@ -462,7 +473,7 @@ const server=http.createServer((q,r)=>{
    const linha=icon=>[icon.dataset.vivo,icon.style.getPropertyValue('--linha-viva')].join('/')
    return [todos.filter(i=>i.joia).length,comum.hasAttribute('data-vivo'),linha(marcada)===linha(Armory.icon(arma))]
   }finally{temp.remove()}
- })
+ },comFaixa)
  assert.deepEqual(vivos,[36,false,true])
  await p.emulateMedia({reducedMotion:'reduce'})
  await wait('html[data-rp-animar=nao]')

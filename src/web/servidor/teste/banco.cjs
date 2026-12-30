@@ -32,13 +32,14 @@ async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,o
  // Ordem explícita também monta versões históricas para testar as respectivas reversões.
  if(autoridade&&mecanicas&&quests&&!ordem)await db.exec(ler('../saque-unificado.sql'))
  if(autoridade&&!ordem&&antesDasArmas)await antesDasArmas(db)
- if(autoridade&&!ordem)await db.exec(ler('../rupnicas.sql'))
- if(autoridade&&!ordem)await db.exec(ler('../progressao-armas.sql'))
+ if(autoridade&&mecanicas&&!ordem)await db.exec(ler('../rupnicas.sql'))
+ if(autoridade&&mecanicas&&!ordem)await db.exec(ler('../progressao-armas.sql'))
  if(autoridade&&mecanicas&&quests&&!ordem){
   await db.exec(ler('../pets-lendarios.sql'))
   await db.exec(ler('../dg-tentativa.sql'))
   await db.exec(ler('../pets-hunt-cinco.sql'))
   if(camadas)await db.exec(ler('../saque-camadas.sql'))
+  if(camadas)await db.exec(ler('../saque-mapas.sql'))
   if(camadas&&faixas)for(const f of ['pets-ecos-faixas','pets-hunts-chefes'])await db.exec(ler('../'+f+'.sql'))
  }
  for(const f of (process.env.SQL_A_MAIS||'').split(',').filter(Boolean))await db.exec(fs.readFileSync(f,'utf8')) // script de outra branch, para conferir se convivem

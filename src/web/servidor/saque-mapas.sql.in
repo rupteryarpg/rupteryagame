@@ -1,0 +1,29 @@
+-- Gerar com node servidor/gerar-saque-mapas.cjs após editar saque-mapas.json.
+-- Os pesos, a rolagem, os itens já concedidos e os prêmios de fonte própria não mudam.
+begin;
+create or replace function rp_pixel_private.saque_mapa(mapa text, mob text, porta int default null)
+returns text[] language sql immutable set search_path='' as $sql$
+ with dados as (select $json$@catalogo@$json$::jsonb j),
+ origem as (select j->'pools' p, coalesce(j->'doors'->>porta::text,j->'maps'->>mob,
+   case when (j->'pools') ? mob then mob end,mapa) k from dados)
+ select array(select jsonb_array_elements_text(r) from jsonb_array_elements(p->k) r) from origem
+$sql$;
+revoke all on function rp_pixel_private.saque_mapa(text,text,int) from public,anon,authenticated;
+do $patch$
+declare f text; src text; alvo text; filtro text; col text;
+begin
+ foreach f in array array['premiar','offline_pagar','dungeon_bau'] loop
+  select pg_get_functiondef(oid) into strict src from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname=f;
+  if position('/* saque-mapas */' in src)>0 then continue; end if;
+  col:=case when f='offline_pagar' then 't2' else 't' end;
+  alvo:=col||'.kit and '||col||'.base='||col||'.id and '||col||'.fonte is null';
+  filtro:=case f when 'premiar' then 'z.chave,criatura' when 'offline_pagar' then 'z.chave,m.id' else 'null,null,p_mapa' end;
+  if cardinality(string_to_array(src,alvo))<>2 then raise exception 'Rever lista de %',f; end if;
+  src:=replace(src,alvo,alvo||' and '||col||'.id=any(rp_pixel_private.saque_mapa('||filtro||')) /* saque-mapas */');
+  alvo:='('||col||'.nivel>=limite-30) desc';
+  if cardinality(string_to_array(src,alvo))<>2 then raise exception 'Rever ordem de %',f; end if;
+  src:=replace(src,alvo,alvo||',case when '||col||'.raridade>=3 then least('||col||'.nivel,limite-30) end desc');
+  execute src;
+ end loop;
+end $patch$;
+commit;
