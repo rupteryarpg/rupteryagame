@@ -26,6 +26,7 @@ end $migration$;
 do $migration$
 declare n int;
 begin
+  if exists(select from rp_pixel_private.cat_itens where fonte like 'fenda:%') then return; end if;
   if (select max(nivel) from rp_pixel_private.cat_itens)>75 then
     update rp_pixel_private.cat_itens set nivel=20+floor((nivel-20)*55/150.0+0.5)::int where nivel>20;
     update rp_pixel_private.cat_itens set forja_custo=round(((10+10*nivel)*power(coalesce(nullif(split_part(id,'~',2),'')::int,0)+1,2)::int*(1+.5*raridade))::numeric)
