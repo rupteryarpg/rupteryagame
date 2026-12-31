@@ -33,7 +33,12 @@ const RPCalibragem=window.RPCalibragem=(()=>{
   const v=contra(m);if(v>.8)return;const k=m.cfg.zone+'/'+p.id;if(dito===k)return;dito=k;
   log('Este monstro está '+(nivelDe(m)-p.level)+' níveis acima de você: seu golpe vale '+Math.round(v*100)+'% nele.','bad')
  }
- const party=()=>Math.min(3,1+(window.RPWorld?.grupo?.().length||0));
+ function party(){
+  const membros=window.RPWorld?.grupo?.()||[],lim=C?.party?.distancia
+  if(!p||!lim)return Math.min(3,1+membros.length)
+  const min=Math.max(p.level,...membros.map(m=>m.level||0))-lim
+  return p.level<min?1:Math.min(3,1+membros.filter(m=>m.level>=min).length)
+ }
  // Na Casa de Caça: o que muda nesta hunt para este herói e para a party dele.
  function aviso(z,el){
   el.replaceChildren();const l=[...new Set(z?.kinds||[])].filter(id=>MOB_TYPES[id]&&!MOB_TYPES[id].passive&&!MOB_TYPES[id].boss).map(especie),pior=l.length?Math.min(...l):1,q=party(),f=forca(q),pc=x=>Math.round(x*100)+'%',mais=x=>'+'+Math.round((x-1)*100)+'%';
@@ -42,7 +47,8 @@ const RPCalibragem=window.RPCalibragem=(()=>{
   if(leve<.95)linha('Monstros muito abaixo do seu nível: o golpe do mais forte daqui vale '+pc(leve)+'.');
   if(pior<.95)linha('Monstros muito acima do seu nível: seu golpe vale '+pc(pior)+' no mais forte daqui.');
   {const forte=p&&l.length?Math.max(...[...new Set(z.kinds)].filter(id=>MOB_TYPES[id]&&!MOB_TYPES[id].passive&&!MOB_TYPES[id].boss).map(id=>pesa(p.level,nivelDe(id)))):1;if(forte>1.05)linha('O golpe do mais forte daqui pesa '+pc(forte)+' em você. Não junte muitos.')}
-  if(C?.party?.ligado&&q>1&&(f.vida>1||f.dano>1))linha((q===2?'Caçando em dupla':'Caçando em trio')+': monstros com '+mais(f.vida)+' de vida e '+mais(f.dano)+' de dano.'+(f.xp>1?' Cada um ganha '+mais(f.xp)+' de XP e o ouro inteiro.':f.inteiro?' Cada um recebe a XP e o ouro inteiros.':''));
+  if(C?.party?.ligado&&q>1&&(f.vida>1||f.dano>1))linha((q===2?'Caçando em dupla':'Caçando em trio')+': monstros com '+mais(f.vida)+' de vida e '+mais(f.dano)+' de dano.'+' Por pessoa, '+pc(f.xp)+' da XP e '+(C.party.ouro[q-1])+'% do ouro solo.');
+  if(q>1&&C?.party?.equip)linha('Chances em relação ao solo • equipamentos abaixo de épico '+C.party.equip[q-1]+'% · materiais e espólios '+C.party.material[q-1]+'%.');
   if(C?.party?.ligado&&q===1&&forca(3).xp>1)linha('Em party cada um ganha mais XP: '+mais(forca(2).xp)+' em dupla e '+mais(forca(3).xp)+' em trio.');
   el.hidden=!el.childElementCount
  }
