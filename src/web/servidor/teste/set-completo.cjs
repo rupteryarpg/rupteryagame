@@ -1,4 +1,4 @@
-// Efeito do conjunto completo (passivas.json → `cheios`): os 16 conjuntos de classe têm um, cada um diferente do outro da mesma classe; acende só com o
+// Efeito do conjunto completo (passivas.json → `cheios`): os 36 conjuntos de classe têm um, cada um diferente do outro da mesma classe; acende só com o
 // conjunto inteiro do mesmo nome; a mana dá a mesma conta no jogo e no servidor e não vale no PvP; a Rúpnica é coringa; vida, escudo e esquiva fazem o que
 // a frase promete; a volta deixa o banco como era.
 'use strict'
@@ -14,15 +14,15 @@ const pecas=id=>E.filter(i=>i.setId===id&&i.slot),veste=id=>Object.fromEntries(p
  const r=require('../gerar-passivas.cjs').gera();assert.equal(arq('set-completo.sql'),r.cheia,'rode node servidor/gerar-passivas.cjs');assert.equal(arq('desfazer-set-completo.sql'),r.cheiaVolta)
  const caso=t=>console.log('ok · '+t)
  {// tabela: dezesseis, dois por classe, nomes e frases sem repetir dentro da classe, Mítico com mais peso, nenhum é dano
-  const ids=CLASSES.flatMap(h=>C.sets[h].ids);assert.deepEqual(Object.keys(C.cheios).sort(),[...ids].sort());assert.equal(new Set(Object.values(C.cheios).map(g=>g.nome)).size,16)
+  const ids=[...CLASSES,"cent","sam"].flatMap(h=>C.sets[h].ids);assert.deepEqual(Object.keys(C.cheios).sort(),[...ids].sort());assert.equal(new Set(Object.values(C.cheios).map(g=>g.nome)).size,18);assert.equal(ids.length,36)
   for(const h of CLASSES){const [l,m]=C.sets[h].ids.map(i=>C.cheios[i]);assert.notEqual(RP.textoCheio(C.sets[h].ids[0]),RP.textoCheio(C.sets[h].ids[1]));assert(m.media>l.media,h)}
-  for(const id of ids){const t=RP.textoCheio(id);assert(!/[{}]|undefined/.test(t),t);assert(!/mais dano|\+\d+% de dano/.test(t),t)}caso('16 conjuntos de classe, cada um com o seu efeito, e nenhum é dano')}
+  for(const id of ids){const t=RP.textoCheio(id);assert(!/[{}]|undefined/.test(t),t);assert(!/mais dano|\+\d+% de dano/.test(t),t)}caso('36 conjuntos de classe, cada um com o seu efeito, e nenhum é dano')}
  const b=await criar({trancar:true}),sql=(q,v)=>b.sql(q,v),ficha=async(eq,f={mp:2000})=>(await sql(`select ${P}passiva_ficha($2::jsonb,$1::jsonb) f`,[J({equipment:eq}),J(f)]))[0].f
  {// acende só inteiro, com o nome certo, dos dois lados; faltar uma peça, misturar os dois da classe ou repetir o anel não acende
-  for(const h of CLASSES)for(const [s,id] of C.sets[h].ids.entries()){const eq=veste(id),l=pecas(id),n=RP.inteiro(id);assert.equal(l.length,n);assert.equal(n,h==='dwarf'?8:9)
+  for(const h of [...CLASSES,'sam','cent'])for(const [s,id] of C.sets[h].ids.entries()){const eq=veste(id),l=pecas(id),n=RP.inteiro(id);assert.equal(l.length,n);assert.equal(n,['dwarf','sam'].includes(h)?8:9)
    const f=await ficha(eq);assert.equal(f.cheio.k,id.slice(4));assert.equal(RP.completo(l),id);assert.equal(f.passiva,Math.round(RP.media(RP.conta(l),id)*100)/100);assert(f.passiva>Math.round(RP.media(RP.conta(l))*100)/100)
    for(const x of l){const m=l.filter(i=>i!==x),e={...eq};delete e[x.slot];assert.equal((await ficha(e)).cheio,undefined);assert.equal(RP.completo(m),null)}
-   const outro=pecas(C.sets[h].ids[1-s]).find(i=>i.slot==='helmet');assert.equal((await ficha({...eq,helmet:outro.id})).cheio,undefined);assert.equal(RP.completo([...l.filter(i=>i.slot!=='helmet'),outro]),null)
+   const outro=pecas(C.sets[h].ids[s===0?1:0]).find(i=>i.slot==='helmet');assert.equal((await ficha({...eq,helmet:outro.id})).cheio,undefined);assert.equal(RP.completo([...l.filter(i=>i.slot!=='helmet'),outro]),null)
    const e={...eq,ring2:eq.ring};delete e.neck;assert.equal((await ficha(e)).cheio,undefined);assert.equal(RP.completo([...l.filter(i=>i.slot!=='neck'),l.find(i=>i.slot==='ring')]),null)}
   for(const k of ['kharveth','vorgath','morvane'])for(const id of C.sets[k].ids)assert.equal((await ficha(veste(id))).cheio,undefined)
   caso('acende só com o conjunto inteiro do mesmo nome; com uma a menos, misturado ou com dois anéis iguais, não')}

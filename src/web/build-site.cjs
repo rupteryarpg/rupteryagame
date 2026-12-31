@@ -78,7 +78,13 @@ module.exports = ({ template, parts, soundBank, read, inclui, idioma }) => {
   // Os desenhos dos efeitos saem de um Worker (Folhas, em class-fx.js); aqui ele ganha o nome com o hash.
   const forno = publish('js', read('efeitos-forno.js'), 'efeitos-forno')
   const code = (name, text) => {
-    const result = semComentarios(split(text)).replace("'efeitos-forno.js'", () => "'" + forno + "'").trim() + '\n'
+    // Compacta só a tabela de equipamento. Mantém a ordem das chaves e distingue campo ausente de null.
+    const compacto=text.replace(/^(const \{entries,starting,slots,role,sets,rarities,attrs\}=)(.+);$/m,(_,prefixo,raw)=>{
+      const {entries,...resto}=JSON.parse(raw),cols=[...new Set(entries.flatMap(Object.keys))]
+      const rows=entries.map(o=>Object.entries(o).flatMap(([k,v])=>[cols.indexOf(k),v]))
+      return prefixo+'{entries:((c,r)=>r.map(a=>{const o={};for(let i=0;i<a.length;i+=2)o[c[a[i]]]=a[i+1];return o}))('+JSON.stringify(cols)+','+JSON.stringify(rows)+'),'+JSON.stringify(resto).slice(1)+';'
+    })
+    const result = semComentarios(split(compacto)).replace("'efeitos-forno.js'", () => "'" + forno + "'").trim() + '\n'
     new vm.Script(result, { filename: name })
     return publish('js', result, name)
   }
