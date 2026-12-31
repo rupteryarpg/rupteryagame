@@ -1,0 +1,47 @@
+-- Após saque-mapas e set-completo. Não regrava contas, mochilas nem exemplares.
+begin;
+create temporary table itens_fenda (like rp_pixel_private.cat_itens) on commit drop;
+@CAT@
+insert into rp_pixel_private.cat_itens select * from itens_fenda
+on conflict(id) do update set nivel=excluded.nivel,forja_custo=excluded.forja_custo,forja=excluded.forja,
+ atributos=excluded.atributos,fonte=excluded.fonte,chance=excluded.chance;
+-- O custo continua seguindo a fórmula da forja pelo nível exigido.
+update rp_pixel_private.cat_itens set nivel=case when raridade=6 or base=any(array[@SETS@]) then 150 else 125 end
+where raridade in(5,6) and nivel < case when raridade=6 or base=any(array[@SETS@]) then 150 else 125 end;
+update rp_pixel_private.cat_itens set forja_custo=round((10+10*nivel)*power(coalesce(nullif(split_part(id,'~',2),'')::int,0)+1,2)::numeric*(1+.5*raridade))
+where raridade in(5,6) and forja is not null;
+update rp_pixel_private.cat_config set valor=valor||(
+ select jsonb_object_agg(id,split_part(id,'-',3)) from itens_fenda where id=base
+) where chave='passivas_pecas';
+update rp_pixel_private.cat_config set valor=jsonb_set(jsonb_set(valor,'{grupos}',(valor->'grupos')||'@GRUPOS@'::jsonb),'{cheios}',(valor->'cheios')||'@CHEIOS@'::jsonb) where chave='passivas';
+-- Um intervalo por peça, medido em pontos-base. Sem histórico, multiplicador ou nova tentativa.
+create or replace function rp_pixel_private.fenda_sortear(chefe text, bilhete int) returns text
+language sql stable strict set search_path='' as $f$
+ select id from (
+  select id,sum(round(chance*10000)) over(order by nivel,id collate "C") fim
+  from rp_pixel_private.cat_itens where fonte='fenda:'||chefe and base=id
+ ) t where bilhete>=0 and bilhete<fim order by fim limit 1
+$f$;
+revoke all on function rp_pixel_private.fenda_sortear(text,int) from public,anon,authenticated;
+do $patch$
+declare fn regprocedure:='rp_pixel_private.premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)'::regprocedure;
+ src text:=pg_get_functiondef(fn);
+ alvo text:='      limite:=lv;';
+ bloco text:=$b$      if modo='sala' and area=-1 and nivel_eco is not null then
+        achado:=rp_pixel_private.fenda_sortear(criatura,floor(random()*10000)::int);
+        if achado is not null then
+          if not rp_pixel_private.cheia(c->'bag',achado,espaco+3) then
+            c:=rp_pixel_private.guardar(c,achado);itens:=itens||to_jsonb(achado);
+          elsif rp_pixel_private.sobra(achado) then no_depot:=no_depot||to_jsonb(achado);
+          else perdidos:=perdidos||to_jsonb(achado);end if;
+        end if;
+      end if;
+$b$;
+begin
+ if position('fenda_sortear(' in src)=0 then
+  if array_length(string_to_array(src,alvo),1)<>2 then raise exception 'premiar mudou';end if;
+  execute replace(src,alvo,bloco||alvo);
+ end if;
+ if (select count(*) from (select fonte,nivel from rp_pixel_private.cat_itens where id=base and fonte like 'fenda:%' group by 1,2 having count(*)=8 and sum(round(chance*10000))=case nivel when 85 then 400 when 100 then 40 end) x)<>22 then raise exception 'fendas incompletas';end if;
+end $patch$;
+commit;

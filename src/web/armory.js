@@ -69,10 +69,11 @@ RPForca.aplicar(entries);
 RPDefesas.entradas(entries);RPDefesas.aplicar(entries);
 // Passiva dos itens de chefe, que cresce com as peças do mesmo chefe (passivas.js).
 // @include passivas.js
-// Nível máximo 200: o nível pedido pelos itens vai até 75. Até o 20 nada muda; acima, 20 + (nível − 20) × 55 ÷ 150
-// (170 → 75, 100 → 49, Ecos 102 → 50). Vem depois da vida das peças: os atributos continuam os mesmos, só o nível pedido cai.
+// A compressão histórica fica só até o Lendário. Fendas entram com os valores finais.
+// Depois de calcular os atributos, sem repetir bônus de vida ou afixos.
 const nivelItem=v=>v<=20?v:20+Math.round((v-20)*55/150);
 for(const item of entries){if(item.level)item.level=nivelItem(item.level);if(item.minLevel)item.minLevel=nivelItem(item.minLevel)}
+// @include fendas.js
 const book=new Map(entries.map(t=>[t.id,t]));
 const extraNames={glad:'Knight',cent:'Centurião',arch:'Arqueiro',sam:'Samurai',mage:'Arcanista',pyro:'Pyromancer',clerig:'Clériga',monk:'Monge',viking:'Viking',dwarf:'Anão',hammer:'Berserker',pal:'Paladino',lance:'Lanceiro'};
 function allowedNames(i){
@@ -819,6 +820,12 @@ function icon(i){
  if(i.arte){out.style.backgroundImage='url('+i.arte+')';out.style.backgroundPosition='0 0';out.style.backgroundSize='32px 32px';return out}
  if(i.pet)return window.RPPets?.icone(out,i.pet)||out;
  if(i.echoOf)out.style.filter=stars.awake(i)?'saturate(1.35) brightness(1.2) drop-shadow(0 0 2px #ffcc64)':'grayscale(1) brightness(1.45) contrast(1.06) drop-shadow(0 0 1px #dceeffad)';
+ if(i.fenda!=null){
+  const pos=-32*(i.fenda%11)+'px '+(-32*Math.floor(i.fenda/11))+'px';
+  out.style.backgroundImage='url('+atlasFendas+')';out.style.backgroundSize='352px 512px';out.style.backgroundPosition=pos;
+  if(i.slot==='weapon'&&i.tier===FORJA.graus){out.classList.add('rp-arma-12');out.style.setProperty('--rpf-pos',pos)}
+  return out
+ }
  const [x,y]=sheet[i.baseId||i.id];
  if(i.slot==='weapon'&&i.tier===FORJA.graus){
   out.classList.add('rp-arma-12');
@@ -1226,6 +1233,7 @@ function drawList(reset=false){
    if(stars.passive(i))copy.append(el('small','kt-can',stars.info(i)));
    if(RPJoias.tem(i))copy.append(el('small','kt-can','Jóias: '+RPJoias.texto(i)));
    if(i.source==='quest')copy.append(el('small','kt-can','Prêmio de quest'));
+   else if(i.fenda!=null)copy.append(el('small','kt-can',i.boss+' · '+(i.chance*100).toLocaleString('pt-BR')+'% por vitória elegível'));
    else if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(i.echo?' · Venda '+fmt(i.sellGold)+' ouro':'')+(i.echo?i.slot?' · '+stars.info(i).split(' · ')[1]+' do poder':'':' · Sala de chefe')));
    if(i.id==='ferro-ritual')copy.append(el('small','kt-can','Material da forja · 1 a cada 5 abates'));
    else if(i.descricao)copy.append(el('small','kt-can',i.descricao));
