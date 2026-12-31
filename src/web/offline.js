@@ -5,10 +5,10 @@
 //  RPOffline.receber(offline, dormiu) → chega no primeiro sync e no que paga o aparelho que dormiu · painel() e pinta() → Farm manager · tique(caçando) → a cada segundo.
 const RPOffline=window.RPOffline=(()=>{
  const el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e},num=n=>Math.floor(n).toLocaleString('pt-BR'),seg=()=>performance.now()/1000;
- const hora=s=>{const m=Math.max(0,Math.round(s/60)),h=Math.floor(m/60);return h?h+' h'+(m%60?' '+m%60+' min':''):m+' min'};
+ const hora=s=>{if(s>0&&s<60)return Math.ceil(s)+' s';const m=Math.max(0,Math.round(s/60)),h=Math.floor(m/60);return h?h+' h'+(m%60?' '+m%60+' min':''):m+' min'};
  const area=id=>Frontier.regions[id]?.name||'',soma=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),CONFERE=20;
  let E=null,em=0,d=null,caixa=null,visto='',pedindo=false,prox=0,enviado=null,aqui={a:0,s:0,dito:false};
- const FIM={estamina:'A estamina acabou.',pocao:'As poções acabaram.',ouro:'O ouro para as poções acabou.'};
+ const FIM={morte:'Você morreu. A caçada terminou.',estamina:'A estamina acabou.',pocao:'As poções acabaram.',ouro:'O ouro para as poções acabou.'};
  function receber(o,dormiu){
   if(!o)return;guarda(o);enviado=JSON.stringify([...(o.vende||[])].sort());const u=o.ultimo;if(!u)return;
   if(dormiu&&u.livro)window.RPCaderno?.receber({n:u.livro});
@@ -30,8 +30,14 @@ const RPOffline=window.RPOffline=(()=>{
   const cab=el('div','fo-cab'),fotos=el('div','fo-fotos'),mortes=Object.entries(u.mortes||{}).sort((a,b)=>b[1]-a[1]);
   for(const [id,n] of mortes.slice(0,4)){const f=el('figure','');f.title=RPCaderno.nome(id);f.append(RPCaderno.foto(id,false),el('figcaption','',num(n)));fotos.append(f)}
   const quem=el('div','fo-quem');quem.append(el('strong','',area(u.area)),el('span','','Caçou '+hora(u.cacou)),...(u.heroi&&u.heroi!==p?.id?[el('small','',classes.find(c=>c.id===u.heroi)?.name||'')]:[]),...FIM[u.fim]?[el('small','',FIM[u.fim])]:[]);cab.append(quem,fotos);corpo.append(cab);
+  if(u.salvou)corpo.append(el('p','fo-nivel','A Fênix salvou você '+num(u.salvou)+(u.salvou===1?' vez.':' vezes.')));
+  if(u.morte){
+   const aviso=el('p','fo-nivel',u.morte.bencao?'Bênção consumida. Você manteve o XP.':u.morte.perdeu?'Penalidade de morte −'+num(u.morte.perdeu)+' XP.':'Sem perda de XP.');
+   aviso.style.color='#ffabab';corpo.append(aviso)
+  }
+  if(u.nivel?.[1]<u.nivel?.[0])corpo.append(el('p','fo-nivel','Caiu do nível '+u.nivel[0]+' para o '+u.nivel[1]));
   if(u.nivel?.[1]>u.nivel?.[0])corpo.append(el('p','fo-nivel','Subiu do nível '+u.nivel[0]+' para o '+u.nivel[1]));
-  const g=el('div','fo-numeros'),ouro=u.ouro+u.espolio+(u.vendeu?.[1]||0);g.append(linha('fo-xp','XP','+'+num(u.xp)),linha('fo-ouro','Ouro','+'+num(ouro)),linha('','Monstros',num(soma(u.mortes))));if(u.poeira)g.append(linha('','Poeira Estelar','+'+num(u.poeira)));corpo.append(g);
+  const g=el('div','fo-numeros'),ouro=u.ouro+u.espolio+(u.vendeu?.[1]||0);g.append(linha('fo-xp',u.morte?'XP da caça':'XP','+'+num(u.xp)),linha('fo-ouro','Ouro','+'+num(ouro)),linha('','Monstros',num(soma(u.mortes))));if(u.poeira)g.append(linha('','Poeira Estelar','+'+num(u.poeira)));corpo.append(g);
   const notas=[];if(u.vendeu?.[0])notas.push(u.vendeu[0]===1?'1 item vendido, como você marcou em Vender na caçada.':num(u.vendeu[0])+' itens vendidos, como você marcou em Vender na caçada.');
   const goles=soma(u.pocoes);if(goles)notas.push(goles===1?'Bebeu 1 poção.':'Bebeu '+num(goles)+' poções.');
   const novas=soma(u.comprou);if(novas)notas.push('A recompra comprou '+num(novas)+' poções por '+num(u.gastou)+' de ouro.');
@@ -43,7 +49,7 @@ const RPOffline=window.RPOffline=(()=>{
   if(notas.length){const l=el('ul','fo-notas');l.append(...notas.map(n=>el('li','',n)));corpo.append(l)}
   corpo.append(barra());pe.append(ok);d.append(topo,corpo,pe);d.addEventListener('close',()=>{D.remove();if(d===D)d=null},{once:true});document.body.append(d);d.showModal();ok.focus({preventScroll:true});
   const mais=()=>corpo.toggleAttribute('data-mais',corpo.scrollHeight-corpo.clientHeight-corpo.scrollTop>6);corpo.onscroll=mais;requestAnimationFrame(mais);
-  log('Farm offline · '+hora(u.cacou)+' · +'+num(u.xp)+' XP · +'+num(ouro)+' ouro','good')
+  log('Farm offline · '+hora(u.cacou)+(u.morte?' · Morte · ':' · ')+(u.xp>=(u.morte?.perdeu||0)?'+':'')+num(u.xp-(u.morte?.perdeu||0))+' XP · +'+num(ouro)+' ouro',u.morte?'bad':'good')
  }
  // ── Estamina: volta sozinha com o herói fora da caçada offline
  const resta=()=>E?Math.min(E.limite,E.resta+(seg()-em)*E.limite/Math.max(1,E.volta)):0;
@@ -60,7 +66,7 @@ const RPOffline=window.RPOffline=(()=>{
  function pinta(){
   if(!caixa||!p)return;caixa.hidden=!E?.cfg?.ligado;if(caixa.hidden)return;if(seg()>=prox)confere();
   const q=E.pronto,falta=q?Math.max(0,q.falta-(seg()-em)):0,k=[q?.area,Math.ceil(falta/60),q?.hora,Math.floor(resta()/60),JSON.stringify(q?.pocoes||0),E.vip].join('|');if(k===visto)return;visto=k;
-  const pronto=q&&falta<=0,s=el('p','fo-agora'+(pronto?' fo-pronto':''),!q?'Entre numa caçada e saia do jogo de dentro dela: o herói continua lá.':pronto?'Pronto: pode sair do jogo. O herói continua caçando aqui.':'Cace mais '+Math.max(1,Math.ceil(falta/60))+' min aqui antes de sair.'),l=el('div','fo-dados');
+  const pronto=q&&falta<=0,s=el('p','fo-agora'+(pronto?' fo-pronto':''),!q?'Entre numa caçada e saia do jogo de dentro dela: o herói continua lá.':pronto?'Farm pronto. Se morrer, a caça para e você pode perder XP.':'Cace mais '+Math.max(1,Math.ceil(falta/60))+' min aqui antes de sair.'),l=el('div','fo-dados');
   if(pronto&&q.hora)l.append(linha('','Monstros por hora fora',num(q.hora*(E.cfg.ritmo||100)/100)));
   for(const [t,nome,compra] of [['vida','Poções de vida dão para','Recompra de vida, jogo fechado'],['mana','Poções de mana dão para','Recompra de mana, jogo fechado']]){const o=q?.pocoes?.[t];if(o?.custo)l.append(linha('',compra,num(o.custo)+' ouro/h'));else if(o)l.append(linha(o.dura<resta()?'fo-curto':'',nome,hora(o.dura)))}
   caixa.replaceChildren(el('h5','','Farm offline'),s,l,barra(),el('small','pc-nota','Rende '+(E.cfg.ritmo||100)+'% da caçada com a tela aberta. Não vale em dungeon nem no mapa PvP.'))
@@ -71,7 +77,7 @@ const RPOffline=window.RPOffline=(()=>{
   // O que ele marca em "Vender na caçada" vale offline: o servidor guarda uma cópia.
   const v=window.RPVendaCaca?JSON.stringify([...RPVendaCaca.marcados()].sort()):null;if(v!==null&&v!==enviado&&seg()>=aqui.manda){aqui.manda=seg()+4;const antes=enviado;enviado=v;RPWorld.doing('offline',{acao:'vende',tipos:JSON.parse(v)}).catch(()=>{enviado=antes})}
   const a=cacando&&Frontier.locate(p)?.id||0;if(!a||a!==aqui.a){aqui={a,s:0,dito:false,manda:aqui.manda||0};return}
-  if(!aqui.dito&&++aqui.s>=60*E.cfg.medir[0]+5){aqui.dito=true;confere().then(()=>{if(E.pronto&&E.pronto.falta<=0&&E.pronto.area===aqui.a)log('Farm offline pronto: se você sair do jogo aqui, o herói continua caçando por até '+hora(resta())+'.','good');else if(E.pronto){aqui.s=Math.max(0,60*E.cfg.medir[0]-E.pronto.falta);aqui.dito=false}})}
+  if(!aqui.dito&&++aqui.s>=60*E.cfg.medir[0]+5){aqui.dito=true;confere().then(()=>{if(E.pronto&&E.pronto.falta<=0&&E.pronto.area===aqui.a)log('Farm offline com risco de morte. Tempo máximo de '+hora(resta())+'.','good');else if(E.pronto){aqui.s=Math.max(0,60*E.cfg.medir[0]-E.pronto.falta);aqui.dito=false}})}
  }
  return {receber,mostra,painel,pinta,tique,confere,estado:()=>E}
 })();

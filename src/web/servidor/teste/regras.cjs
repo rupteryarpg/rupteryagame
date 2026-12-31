@@ -130,7 +130,7 @@ caso('party na hunt: cada um que caça junto recebe inteiro, no próprio persona
  await junta(u,v)
  let {r}=await abater(u,c);assert.equal(r.premios[0].juntos,undefined);assert.equal(r.premios[0].xp,111);assert.equal((await v.sync()).premios.length,0) // hunts-party.sql
  await v.pacote({usos:[['a',0]]});r=(await abater(u,c)).r;assert.equal(r.premios[0].partes,1);assert.equal(r.premios[0].juntos,2);assert(r.premios[0].xp>=100,'inteiro, já com o nível novo de quem matou')
- const s=await v.sync();assert.equal(s.premios[0].xp,139,'111 e mais 25% da dupla (xp-do-55.sql)');assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
+ const s=await v.sync();assert.equal(s.premios[0].xp,122,'111 e mais 10% da dupla');assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
 caso('chefes liberados (menu DEV): fora do horário e sem as 24 horas, só para a conta do dono; a party entra junto; sem prêmio',async()=>{
  await abrirSalas(false,{horarios:[]})
@@ -705,11 +705,11 @@ caso('conjuntos de classe: só a classe veste, não se compra, a armadura dá es
  assert.equal(Number(r.ficha.espacos),antes+6);assert.equal(Number(r.ficha.elementos.holy),12)
  // as capas saíram do catálogo
  assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where slot='back'`))[0].n,0)
- // cada classe tem 27 peças (3 faixas × 9 espaços; o Anão, sem mão secundária, 24), todas só dela, nos níveis 56, 64 e 75
- const q=await b.sql(`select count(*)::int n,count(distinct classes)::int c from ${P}cat_itens where base=id and nivel in(56,64,75) and loja is null and kit and slot is not null and fonte is null`)
+ // cada classe tem 27 peças (3 faixas × 9 espaços; o Anão, sem mão secundária, 24), todas só dela, nos níveis 56, 64 e 150 (exceto o conjunto compartilhado da Cripta)
+ const q=await b.sql(`select count(*)::int n,count(distinct classes)::int c from ${P}cat_itens where base=id and nivel in(56,64,150) and base not in ('capuz-da-lua-velada','manto-da-lua-velada','calcas-da-lua-velada','luvas-da-lua-velada','botas-da-lua-velada') and loja is null and kit and slot is not null and fonte is null`)
  assert.equal(q[0].n,213);assert.equal(q[0].c,8)
  // nenhuma peça de conjunto serve a duas classes (a Clériga não veste o conjunto do Arcanista)
- assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where nivel in(56,64,75) and loja is null and kit and slot is not null and fonte is null and cardinality(classes)<>1`))[0].n,0)
+ assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where nivel in(56,64,150) and base not in ('capuz-da-lua-velada','manto-da-lua-velada','calcas-da-lua-velada','luvas-da-lua-velada','botas-da-lua-velada') and loja is null and kit and slot is not null and fonte is null and cardinality(classes)<>1`))[0].n,0)
  const m=await entrar('clerig',{level:170,bag:['peito-arquimago-de-arka']});assert.equal((await m.jogo('equipar',{posicao:0,item:'peito-arquimago-de-arka'})).erro,'outra_classe')
 })
 caso('custo de mana cresce com a mana máxima: o F gasta o da ficha mais 5% da mana',async()=>{
@@ -1031,7 +1031,7 @@ caso('jóias: encaixes pela raridade, sorteio da jóia pela região e peça nova
  const mat=(await b.sql(`select ${P}guardar($1::jsonb,'joia-fogo-1') c`,[JSON.stringify(c)]))[0].c;assert.deepEqual(mat.starKeys.bag,{});assert.equal(mat.joias,undefined)
  // premiar usa guardar em todo saque e sorteia jóia só na hunt
  const src=(await um(`select pg_get_functiondef('${P}premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)'::regprocedure) d`)).d
- assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,6); // Selo Lendário e Núcleo do Eco dividem a mesma linha (revisao-geral.sql)
+ assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,7); // Inclui o saque de fenda. Selo Lendário e Núcleo do Eco dividem a mesma linha (revisao-geral.sql)
 assert(src.includes("joia_sorteio(z.chave,taxa,"))
  await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[10000,0,0]') where chave='joias'`)
  try{
