@@ -1,4 +1,4 @@
-// hunts-party.sql: a hunt endurece com a party e com a diferença de nível, cada um recebe inteiro, quem está parado, longe ou morto não conta nem recebe,
+// hunts-party.sql: a hunt endurece com a party e com a diferença de nível, cada um recebe a sua parte, quem está parado, longe ou morto não conta nem recebe,
 // a tela faz a mesma conta do servidor e a volta deixa tudo como era. Num banco local: node servidor/teste/hunts-party.cjs
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
@@ -39,7 +39,7 @@ const {criar}=require('./banco.cjs'),P='rp_pixel_private.',ler=f=>fs.readFileSyn
  // Dupla e trio: a mesma pancada tira menos, na conta de calibragem.json, para os dois lados.
  await junta(A,B);for(const u of [A,B]){await perto(u,alto);await luta(u)}
  let r=await tira(A,alto[0]);assert.equal(r.cal,2);igual(r.v,solo.v*100/C.party.vida[1],'dupla')
- // Cada um recebe a XP inteira, uma vez só, e as chances de queda não entram na conta.
+ // Cada um recebe a XP da sua faixa, uma vez só, e as chances de queda não entram na conta.
  await luta(B);r=await mata(A,alto[0]);assert.equal(r.premios.length,1);assert.equal(r.premios[0].juntos,2);const serie=p=>p.xp/(1+Math.min(20,(p.serie-1)*4)/100);igual(serie(r.premios[0]),serie(pago)*C.party.xp[1]/100,'XP de quem matou')
  const rb=(await B.sync()).premios;assert.equal(rb.length,1);assert.equal(rb[0].juntos,2);igual(serie(rb[0]),serie(pago)*C.party.xp[1]/100,'XP do parceiro');assert.equal((await B.sync()).premios.length,0)
  // Quem para de lutar, vai para longe ou morre: o monstro volta a ser o de um só, e ele não recebe.
@@ -52,13 +52,23 @@ const {criar}=require('./banco.cjs'),P='rp_pixel_private.',ler=f=>fs.readFileSyn
  const F=await entra('glad',60),G=await entra('glad',60),H=await entra('glad',60);await junta(G,H);for(const u of [F,G,H])await b.sql(`update ${P}players set copia=0,hunt_pvp=true,x=$2,y=$3 where user_id=$1`,[u.id,u.x=alto[2]*32+48,u.y=alto[3]*32+16])
  for(const u of [F,G,H]){await u.sync();await luta(u)}const pf=await tira(F,alto[0]);await luta(H);const pg=await tira(G,alto[0]);assert.equal((await um(`select copia c from ${P}players where user_id=$1`,[F.id])).c,0);assert.equal(pf.cal,undefined);assert.equal(pg.cal,2);igual(pg.v,pf.v*100/C.party.vida[1],'mapa PvP')
  // Dungeon, ruptura e quest (vagas 20000 em diante) ficam de fora.
- assert.deepEqual((await um(`select ${P}caca_paga($1,20010,3) r`,[JSON.stringify(C)])).r,{});assert.deepEqual((await um(`select ${P}caca_paga($1,10,3) r`,[JSON.stringify(C)])).r,{xpparty:C.party.xp[2]/100,ouroparty:C.party.ouro[2]/100})
+ assert.deepEqual((await um(`select ${P}caca_paga($1,20010,3) r`,[JSON.stringify(C)])).r,{});assert.deepEqual((await um(`select ${P}caca_paga($1,10,3) r`,[JSON.stringify(C)])).r,{xpparty:C.party.xp[2]/100,ouroparty:C.party.ouro[2]/100,equip_pt:.7,mat_pt:.75})
  // Desligar a party em cat_config volta à regra de antes, sem publicar: mesma vida, recompensa dividida, e o parado também recebe a parte dele.
  await poeCal('party',{ligado:false});await b.passar(D,60);r=await tira(A,alto[0]);assert.equal(r.cal,undefined);igual(r.v,solo.v,'desligado');r=await mata(A,alto[0]);assert.equal(r.premios[0].partes,3);igual(serie(r.premios[0]),serie(pago)/3,'dividido');assert.equal((await D.sync()).premios[0].partes,3);await poeCal('party',{ligado:true})
  // Ninguém de fora chama as funções; rodar de novo não muda nada nem apaga os números calibrados; a volta deixa tudo como era.
  for(const papel of ['anon','authenticated'])for(const f of ['nivel_golpe(jsonb,int,int)','caca_junto('+P+'players,jsonb,timestamptz)','caca_paga(jsonb,int,int)'])assert.equal((await um(`select has_function_privilege($1,$2,'execute') v`,[papel,P+f])).v,false)
+ await b.fechar()
+ // Reversões antigas devem usar o esquema da época, antes de saque-unificado alterar premiar.
+ {
+ const b=await criar({ordem:require('./banco.cjs').ULTIMOS}),um=async(q,v)=>(await b.sql(q,v))[0]
+ const cal=async()=>(await um(`select valor v from ${P}cat_config where chave='calibragem'`)).v
+ const C=await cal(),poeCal=(k,o)=>b.sql(`update ${P}cat_config set valor=jsonb_set(valor,array[$1],(valor->$1)||$2::jsonb) where chave='calibragem'`,[k,JSON.stringify(o)])
+ const A=await b.usuario();A.nick='Historico';A.sync=()=>A.jogo('sync',{class_id:'glad',x:1040,y:784,dir:3,vida:300})
+ await A.jogo('join',{class_id:'glad',nick:A.nick})
  const f=async()=>JSON.stringify(await b.sql(`select p.oid::regprocedure::text n,md5(pg_get_functiondef(p.oid)) d from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and p.prokind='f' order by 1`)),com=await f();await b.db.exec(ler('desfazer-pets-trinta.sql'))/* entra por último */;const semPets=await f();await poeCal('party',{vida:[100,170,240]});await b.db.exec(ler('hunts-party.sql'));await b.db.exec(ler('defesas.sql'));assert.equal(await f(),semPets);assert.deepEqual((await cal()).party.vida,[100,170,240])
  await b.db.exec(ler('desfazer-defesas.sql'));await b.db.exec(ler('desfazer-xp-do-55.sql'));await b.db.exec(ler('desfazer-hunts-60-a-100.sql'));await b.db.exec(ler('desfazer-runas.sql'));await b.db.exec(ler('desfazer-hunts-party.sql'));const sem=await f();await b.db.exec(ler('desfazer-hunts-party.sql'));assert.equal(await f(),sem);assert.equal((await um(`select count(*)::int n from ${P}cat_config where chave='calibragem'`)).n,0);assert(!/hunts-party|caca_junto/.test((await um(`select prosrc s from pg_proc where oid='${P}jogo_command(text,jsonb)'::regprocedure`)).s))
  assert.equal((await A.jogo('join',{class_id:'glad',nick:A.nick})).calibragem,undefined);await A.sync();await b.db.exec(ler('hunts-party.sql'));await b.db.exec(ler('runas.sql'));await b.db.exec(ler('hunts-60-a-100.sql'));await b.db.exec(ler('xp-do-55.sql'));await b.db.exec(ler('defesas.sql'));assert.equal(await f(),semPets);await b.db.exec(ler('pets-trinta.sql'));assert.equal(await f(),com);assert.deepEqual(await cal(),C)
+ await b.fechar()
+ }
  console.log('Hunts em party: curva igual na tela e no servidor, dupla e trio, quem conta e quem recebe, mapa PvP, desligar, volta e reaplicação certas');process.exit(0)
 })().catch(e=>{console.log('FALHOU',String(e.stack||e).slice(0,1500));process.exit(1)})

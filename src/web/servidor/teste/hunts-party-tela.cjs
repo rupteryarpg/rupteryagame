@@ -9,7 +9,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),C=req
   const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const k of [0,1])await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,j.contas[k].id]);for(const x of q)await ate(x,()=>RPWorld.party()&&RPWorld.grupo().length===1)
   // Casa de Caça: o herói 35 no Átrio (32 a 48) não passa de 5 níveis em quase tudo; em Nerethis (até 58) o golpe rende menos.
   const aviso=async i=>q[0].evaluate(i=>{Frontier.showGuide(i);const e=document.querySelector('#ol-calibragem');return e.hidden?'':[...e.children].map(x=>x.textContent).join('|')},i)
-  let t=await aviso(4);assert(t.includes('+80% de vida')&&t.includes('+25% de dano')&&t.includes('seu golpe vale'),t);t=await aviso(12);assert(t.includes('Caçando em dupla')&&!t.includes('seu golpe vale'),t);await q[0].evaluate(()=>document.querySelector('#ol-close').click())
+  let t=await aviso(4);assert(t.includes('+80% de vida')&&t.includes('+25% de dano')&&t.includes('seu golpe vale'),t);t=await aviso(12);assert(t.includes('Caçando em dupla')&&t.includes('110% da XP e 80% do ouro')&&t.includes('materiais e espólios 85%')&&!t.includes('seu golpe vale'),t);await q[0].evaluate(()=>document.querySelector('#ol-close').click())
   for(const x of q){await x.evaluate(()=>Frontier.go(17));await ate(x,()=>Frontier.huntAt(p)?.id===17&&monsters.length>5)}
   const ficha=new Map((await sql(`select id,vida from ${P}cat_criaturas`)).map(c=>[c.id,c.vida]))
   // só quem está na lista do servidor (perto): o que está longe acerta a vida quando entra nela
