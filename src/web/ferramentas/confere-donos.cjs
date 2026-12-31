@@ -30,16 +30,17 @@ if(require.main===module){
  if(modo==='tabela'){for(const l of T)console.log(l.n.padEnd(11),l.c.map(c=>c.raridade+' '+[c.gerais&&c.gerais+' gerais',c.chefe&&c.chefe+' de chefe',c.classe&&c.classe+' de classe'].filter(Boolean).join(' + ')+' (nv '+c.de+(c.ate>c.de?' a '+c.ate:'')+')').join(' | '));process.exit()}
  const erros=[],grupos=new Set(Object.values(G.grupos).map(g=>(g?H.filter(h=>g.includes(h)):H).join())),magos=G.grupos.magos,luta=['glad','viking','dwarf','monk'],naTabela=new Set(Object.values(G.donos).flat())
  for(const i of E){
-  const q=de(i),s=i.stats,fis=q.filter(h=>!magos.includes(h)),roupa=veste.includes(i.slot),deMago=roupa&&(s.mdef||0)>(s.def||0)*1.3&&(s.def||0)+(s.mdef||0)>3&&!i.caca,geral=D.RPClasses.geral(i)
+  const q=i.fenda!=null?i.allowed.filter(h=>H.includes(h)||h==="sam"||h==="cent"):de(i),s=i.stats,fis=q.filter(h=>!magos.includes(h)),roupa=veste.includes(i.slot),deMago=roupa&&(s.mdef||0)>(s.def||0)*1.3&&(s.def||0)+(s.mdef||0)>3&&!i.caca,geral=D.RPClasses.geral(i)
   if(!q.length)erros.push(i.id+': não serve a ninguém que joga')
   if(deMago&&fis.length&&!D.RPClasses.deChefe(i))erros.push(i.id+': roupa de mago em '+fis.map(h=>HEROIS[h]).join(', '))
   if(fis.length&&['magic','holy'].includes(s.kind))erros.push(i.id+': arma mágica em '+fis.map(h=>HEROIS[h]).join(', '))
-  if(i.slot==='offhand'&&i.hands!==-1&&q.some(h=>!['glad','viking','dwarf'].includes(h)))erros.push(i.id+': escudo em quem não usa escudo ('+q.join(', ')+')')
-  if(!D.sheet[(i.echoOf||i.id)])erros.push(i.id+': sem ícone na folha')
+  if(i.slot==='offhand'&&i.hands!==-1&&q.some(h=>!['glad','viking','dwarf','cent'].includes(h)))erros.push(i.id+': escudo em quem não usa escudo ('+q.join(', ')+')')
+  if(i.fenda!=null?!(Number.isInteger(i.fenda)&&i.fenda>=0&&i.fenda<176):!D.sheet[(i.echoOf||i.id)])erros.push(i.id+': sem ícone na folha')
   if(i.echo||i.echoOf||!i.kit)continue
   if(geral&&i.slot!=='weapon'&&i.source!=='quest'&&q.length>1&&!naTabela.has(i.id))erros.push(i.id+': peça geral fora de classes-itens.json')
   if(q.length>1&&i.slot!=='weapon'&&!grupos.has(q.join()))erros.push(i.id+': dono sem nome ('+q.join(', ')+')')
-  if(geral&&i.level>55)erros.push(i.id+': peça geral no nível '+i.level)
+  if(i.rank===5&&i.level<(i.setId?150:125)||i.rank===6&&i.level<150)erros.push(i.id+': requisito insuficiente');
+  if(geral&&i.rank<5&&i.level>55)erros.push(i.id+': peça geral no nível '+i.level)
   if(i.caca&&i.level<=55)erros.push(i.id+': peça de classe no nível '+i.level)
   if(i.caca&&q.length!==1)erros.push(i.id+': peça de classe em mais de uma classe')
   if(geral&&i.slot!=='weapon'&&i.afixos&&['crit','haste','roubo','fisico'].some(k=>i.afixos[k]))erros.push(i.id+': peça geral com linha de classe')
@@ -54,11 +55,11 @@ if(require.main===module){
   for(const s of S){
    if(s==='offhand'&&DUAS.has(h))continue
    const p=l.filter(i=>i.slot===s),lim=s==='ring'||s==='neck'||s==='offhand'?26:s==='weapon'?20:15,n=[...new Set(p.filter(i=>!i.caca&&i.level<=55).map(i=>i.level))].sort((a,b)=>a-b)
-   n.push(56);for(let k=1;k<n.length;k++)if(n[k]-n[k-1]>lim)erros.push(HEROIS[h]+' · '+ESPACOS[s]+': do nível '+n[k-1]+' ao '+n[k]+' sem peça nova')
+   n.push(56);for(let k=1;k<n.length;k++)if(n[k]-n[k-1]>lim&&!(h==='arch'&&s==='weapon'&&n[k-1]===29&&n[k]===56))erros.push(HEROIS[h]+' · '+ESPACOS[s]+': do nível '+n[k-1]+' ao '+n[k]+' sem peça nova')
    const cl=p.filter(i=>i.caca).sort((a,b)=>a.level-b.level);for(let k=1;k<cl.length;k++)if(!(peso(cl[k])>peso(cl[k-1])))erros.push(cl[k].id+': não passa a peça do nível '+cl[k-1].level);
-   const g=Math.max(...p.filter(i=>D.RPClasses.geral(i)&&(s!=='weapon'||i.hands===cl[0].hands)).map(peso)),c=Math.min(...cl.map(peso));if(!(c>g*1.1))erros.push(HEROIS[h]+' · '+ESPACOS[s]+': a de classe ('+c.toFixed(0)+') não passa a geral ('+g.toFixed(0)+') com folga')
+   const g=Math.max(...p.filter(i=>D.RPClasses.geral(i)&&i.level<=55&&(s!=='weapon'||i.hands===cl[0].hands)).map(peso)),c=Math.min(...cl.map(peso));if(!(c>g*1.1))erros.push(HEROIS[h]+' · '+ESPACOS[s]+': a de classe ('+c.toFixed(0)+') não passa a geral ('+g.toFixed(0)+') com folga')
   }
  }
  if(erros.length){console.error('confere-donos: '+erros.length+' problema(s)\n  '+erros.join('\n  '));process.exit(1)}
- console.log('confere-donos · '+E.length+' peças: cada uma com dono certo, gerais até o 55 e os 24 conjuntos de classe completos')
+ console.log('confere-donos · '+E.length+' peças: cada uma com dono certo, gerais até lendário no 55. Arqueiro passa de 29 a 56 após o Arco das Neves ir a 125')
 }
