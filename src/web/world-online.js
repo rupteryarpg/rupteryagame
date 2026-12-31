@@ -589,7 +589,7 @@ function trazParty(vez,r){
  partyVista=performance.now();if(vez===partyVez&&!partyBusy)partyNova(r.pt)
 }
 function partyNova(next){partyState=next;if(next)next.visto=performance.now();try{window.RPDev?.party(next?.members)}catch{};drawParty();window.dispatchEvent(new Event('rp-party'))}
-const errors={enter_online_first:'Entre no mundo primeiro.',target_offline:'Jogador offline.',already_in_party:'Jogador já está em uma party.',leader_only:'Somente o líder pode convidar ou remover.',party_full:'Party cheia.',invite_pending:'Este jogador já tem um convite.',invite_expired:'Convite expirado.',leader_offline:'Líder offline.',rapido_demais:'Muitos pedidos seguidos. Aguarde alguns segundos.'};
+const errors={enter_online_first:'Entre no mundo primeiro.',target_offline:'Jogador offline.',already_in_party:'Jogador já está em uma party.',leader_only:'Somente o líder pode convidar ou remover.',party_full:'Party cheia.',party_level_gap:'A diferença entre o maior e o menor nível da PT pode ser de até 5 níveis.',invite_pending:'Este jogador já tem um convite.',invite_expired:'Convite expirado.',leader_offline:'Líder offline.',rapido_demais:'Muitos pedidos seguidos. Aguarde alguns segundos.'};
 function isPartyMember(id){return !!id&&!!partyState?.members?.some(m=>m.id===id)}
 // Com o líder fora do jogo, qualquer um da party convida e remove; o servidor passa a liderança para ele (sem-host.sql).
 function mandaNaParty(){return partyState?.leader===self?.id||!!partyState?.party_id&&!partyState.members?.find(m=>m.id===partyState.leader)?.online}
@@ -624,7 +624,10 @@ function partyScreen(){
 function drawParty(){
  const signature=JSON.stringify(partyState);if(signature!==partySignature){partySignature=signature;
  const st=$id('rp-party-status'),members=$id('rp-party-members'),invite=$id('rp-party-invite'),out=$id('rp-party-out');
- st.textContent=partyState?.party_id?'Grupo ativo · '+partyState.members.length+'/'+RPDungeon.G.party.max:'Sem grupo';members.replaceChildren();invite.replaceChildren();out.replaceChildren();
+ const limite=window.RPCalibragem?.config()?.party?.distancia,grupo=partyState?.members||[],minimo=Math.max(1,Math.max(...grupo.map(m=>m.level))-limite);
+ st.textContent=partyState?.party_id?'Grupo ativo · '+grupo.length+'/'+RPDungeon.G.party.max:'Sem grupo';
+ if(limite)st.textContent+=grupo.some(m=>m.level<minimo)?' · Abaixo do nível '+minimo+' caça separado.':' · Diferença máxima de '+limite+' níveis';
+ members.replaceChildren();invite.replaceChildren();out.replaceChildren();
  for(const m of partyState?.members||[]){const row=document.createElement('div');row.className='rp-party-member';const name=document.createElement('span');name.textContent=(m.leader?'★ ':'')+m.nick+' · Nv. '+m.level+' · '+(m.online?m.hp+'%':'Offline');row.append(name);
  if(mandaNaParty()&&m.id!==self?.id){const k=document.createElement('button');k.type='button';k.textContent='Remover';k.onclick=()=>partyRequest('kick',{target:m.id});row.append(k)}members.append(row);}
  if(partyState?.invitation){const inv=partyState.invitation,t=document.createElement('span');t.textContent=inv.nick+' convidou você';invite.append(t);for(const [label,op] of [['Aceitar','accept'],['Recusar','decline']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>partyRequest(op);invite.append(b)}const key=inv.from+'|'+inv.expires_at;if(key!==lastInvite)lastInvite=key;}
