@@ -626,6 +626,7 @@ function abrirBencao(){
 // @include lateral-arte-dg-campanario.js
 // @include lateral-arte-dg-enseada.js
 // @include lateral-arte-dg-nox.js
+// @include lateral-arte-varkhun.js
 // @include lateral-arte-entradas.js
 // @include lateral-vida.js
 // @include lateral-cenas.js

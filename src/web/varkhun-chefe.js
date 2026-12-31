@@ -4,7 +4,7 @@
 const VarkhunChefe=(()=>{
 'use strict'
 const lim=(n,a,b)=>Math.max(a,Math.min(n,b)),pi=Math.PI,tau=pi*2,round=Math.round,X=x=>16+x*32,Y=y=>176+y*32
-const imgs={},campo={},LARG=544,ALTO=204
+const imgs={},campo={},LARG=544,ALTO=204,LADO=336 // a tela dele vai de 336 px antes da arena a 336 px depois, como o cenário
 let g=null,anim=0,cleanView=false,pedido=null,pronto=false
 const game={mode:'play',t:0,eclipse:false,changed:1e6,echoFired:false,round:0,seq:0,skill:'front',selos:[0,0],death:0,lastPose:null,entry:null,teams:[{locked:false,unsealed:null,marks:[]}]}
 function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(round(x),round(y),round(w),round(h))}
@@ -360,11 +360,12 @@ function fissure(x0,y0,x1,y1,f,seed,c,w=1){
   line(...last,x,y,c,w);last=[x,y]
  }
 }
+// O céu é o do cenário (lateral-arte-varkhun.js): 24 px de folga de cada lado para ele andar menos que a câmera.
 function sky(){
- g.drawImage(imgs.scene,0,0,544,204,0,-48,544,204)
- box(0,-48,544,204,game.eclipse?'#39052255':'#08092251')
- for(let j=0;j<97;j++){
-  let x=j*79%543,y=100-(j*129+anim*3)%144
+ const im=LateralCenas.imagem('varkhun','horizonte');if(im)g.drawImage(im,24-recuo,im.height-208,LARG+2*LADO,ALTO,-LADO,-48,LARG+2*LADO,ALTO)
+ if(game.eclipse)box(-LADO,-48,LARG+2*LADO,ALTO,'#39052255')
+ for(let j=0;j<160;j++){
+  let x=j*79%(LARG+2*LADO)-LADO,y=100-(j*129+anim*3)%144
   let v=Math.sin(j+anim*(1+j%3))
   if(v>.22)box(x,y,1,1,'#a1b7f8')
   if(v>.96&&j%3===2)spark(x,y,2,'#e3ebff')
@@ -378,7 +379,7 @@ function boss(){
  const m=motion(),t=game.t%25,d=game.death||0,team=game.teams[0],f=anim
  const hue=game.eclipse?'#ff5c73':'#42ffdf'
  sky()
- g.save();g.beginPath();g.rect(0,-48,544,204);g.clip()
+ g.save();g.beginPath();g.rect(-LADO,-48,LARG+2*LADO,204);g.clip()
  const cut=S(1.1,2.65,d)
  let sx=0,sy=0
  let picture=cut>=1?null:Vark.raster(m,game.eclipse)
@@ -545,19 +546,20 @@ function desempacota(im){
  campo[VARKHUN_ARTE.partes[parte][0]]=raw
 }
 function carrega(){
+ LateralCenas.carrega('varkhun')
  return pedido??=(async()=>{
-  imgs.scene=await abre(VARKHUN_ARTE.arena)
   await Promise.all(Object.entries(VARKHUN_ARTE.fx).map(async([k,f])=>{imgs[k]=await abre(f.src)}))
   desempacota(await abre(VARKHUN_ARTE.modelo));pronto=true
  })().catch(e=>{pedido=null;throw e})
 }
 // Quanto custa um quadro decide quantos por segundo: até 30 no computador; no celular, só o que ele aguenta, para a luta não travar.
-let quadro=null,q2=null,feitoEm=-1,custo=8
-function fundo(t){
- if(!quadro){quadro=document.createElement('canvas');quadro.width=LARG;quadro.height=ALTO;q2=quadro.getContext('2d')}
+let quadro=null,q2=null,feitoEm=-1,custo=8,recuo=0
+// `anda`: quanto a câmera saiu do meio da arena.
+function fundo(t,anda=0){
+ if(!quadro){quadro=document.createElement('canvas');quadro.width=LARG+2*LADO;quadro.height=ALTO;q2=quadro.getContext('2d')}
  const passo=lim(custo*4.5,33,160)
  if(!pronto||performance.now()-feitoEm<passo)return quadro
- const t0=performance.now();feitoEm=t0;anim=t;g=q2;g.imageSmoothingEnabled=false;g.save();g.translate(0,48)
+ const t0=performance.now();feitoEm=t0;anim=t;g=q2;g.imageSmoothingEnabled=false;recuo=Math.round(lim(anda*.15,-24,24));g.save();g.translate(LADO,48)
  try{boss()}finally{g.restore()}
  custo+=(performance.now()-t0-custo)*.2
  return quadro
@@ -566,5 +568,5 @@ function fundo(t){
 function ataques(c,t){if(!pronto)return;g=c;anim=t;g.imageSmoothingEnabled=false;attacks()}
 function efeito(c,id,x,y,u,z){g=c;vfx(id,x,y,u,z)}
 function com(c,fn){g=c;fn({box,line,gem,light,spark,coil,fissure})}
-return {estado:game,carrega,pronto:()=>pronto,cena:()=>imgs.scene,fundo,ataques,efeito,com,pose:()=>motion(),custo:()=>custo,X,Y,S}
+return {estado:game,carrega,pronto:()=>pronto&&!!LateralCenas.imagem('varkhun','horizonte'),recuo:()=>recuo,LADO,fundo,ataques,efeito,com,pose:()=>motion(),custo:()=>custo,X,Y,S}
 })();

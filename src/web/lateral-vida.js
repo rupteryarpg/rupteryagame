@@ -166,7 +166,7 @@ const LateralVida=(()=>{
   pedra(c,K,V,o,u,k){const X=round(V.x0+o[5]+h(k)*o[6]),y=o[3]+180*u*u;if(y<o[7]){c.fillStyle=o[4][0];c.fillRect(X-2,V.yh+round(y),5,4);c.fillStyle=o[4][1];c.fillRect(X-1,V.yh+round(y),3,1);o.z=0}else{if(!o.z){o.z=V.t;pinga(K,V,X,V.yh+o[7]+2,1.4)}const q=V.t-o.z;if(q<.7)for(let i=0;i<9;i++){c.fillStyle=o[4][2+i%2];c.fillRect(round(X+(i-4)*(1+q*14)),round(V.yh+o[7]-(30+i%4*9)*q*(1-q*1.5)*2),2,2)}}}}
  T.e=(c,K,o,V)=>{const P=o[2],k=floor(V.t/P),a=h(k*1.7+P)*P*.35;const u=V.t-k*P-a;if(u>=0)EVENTO[o[1]](c,K,V,o,u,k)}
  // Monta poses, água, névoa e ladrilhos em passos curtos, antes do primeiro quadro: tudo de uma vez, a chegada travava meio segundo.
- function* prepara(K){const L=[...K.D.f,...K.D.g];for(const o of L){const t=o[0]
+ function* prepara(K){const L=[...K.D.f,...K.D.g,...K.D.m||[]];for(const o of L){const t=o[0]
   if(t==='b')L.push(...o[4]);else if(t==='i'||t==='c')ladrilhos(K,o[1]);else if(t==='f'){faixa(K,o);yield;if(K.im[o[1]+'_p'])ladrilhos(K,o[1]+'_p')}else if(t==='a')agua(K,o[1]);else if(t==='n')nevoas(o)
   else if(t==='p')for(const q of o[3]){peca(K,q[0]);yield}
   yield}}

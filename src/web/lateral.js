@@ -215,7 +215,7 @@ const Lateral=(()=>{
   c.restore()}
  // Por cima dos personagens: o primeiro plano da cena.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{const f=api.faixa(z,foco),x0=origem(f);c.save();c.imageSmoothingEnabled=false
-  if(varkhun(f)){RPVarkhun.frente(c,z,x0,(z.base+f.y0)*T,worldTime);c.restore();return}
+  if(varkhun(f)){RPVarkhun.frente(c,z,x0,(z.base+f.y0)*T,worldTime,cx,cy,vw,vh);c.restore();return}
   LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,cx,cy,vw,vh,worldTime);c.restore()}
  // Mapa grande (M): as faixas uma embaixo da outra, sem vazio entre elas. `quadro` dá o tamanho em px; `noQuadro` leva um ponto do mundo para lá
  // (de 0 a 1) e `doQuadro` devolve a casa tocada. `mini` pinta o cenário e devolve false enquanto falta arte de alguma faixa. `foco` é um ponto do
@@ -230,7 +230,7 @@ const Lateral=(()=>{
  api.mini=(c,z,foco)=>{const q=api.quadro(z,foco);let ok=true;c.fillStyle='#131116';c.fillRect(0,0,q.w,q.h)
   for(const [n,f] of doMapa(z,foco).entries()){c.save();c.translate(0,n*(ALTO+VAO)+CEU);c.beginPath();c.rect(0,-CEU,q.w,ALTO);c.clip()
    c.translate(origem(f)-esq(f),0)
-   if(varkhun(f)){const im=RPVarkhun.cena();if(im)c.drawImage(im,544,0,544,430,0,-CEU-60,q.w,430);c.restore();ok=!!im&&ok;continue}
+   if(varkhun(f)){ok=RPVarkhun.mini(c)&&ok;c.restore();continue}
    const tem=LateralCenas.mini(c,f.cena,0,0);ok=tem&&ok
    // A casa vai inteira, com a paisagem da janela.
    if(tem&&lar(f)){LateralCenas.fundo(c,f.cena,0,0,0,-CEU,q.w,ALTO,worldTime);window.RPCasa?.desenha(c,0,0,0,-CEU,q.w,ALTO,worldTime)}

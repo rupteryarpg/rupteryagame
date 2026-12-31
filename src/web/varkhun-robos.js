@@ -3,13 +3,15 @@
 // Só andam e escolhem golpe; quem decide dano, queda e selo é o servidor. Rodam na tela de quem abriu a batalha de teste e, no Node, na medição de carga.
 (raiz=>{
 'use strict'
+// Quanto se anda por segundo, em casas: o mesmo das caçadas (105 px, em todas as classes).
+const PASSO=105/32
 // Passos em casas por segundo e quanto cada tecla vale, para o bot pedir a força que o golpe dele teria (habilidades.json do jogo).
 function cria({regras,habilidades,pede,agora=()=>Date.now(),acaso=Math.random,aoReceber}){
  const R=regras,G=R.G
  function bot(ficha,batalha){
   const cls=G.classes[ficha.c],H=habilidades[ficha.c]
   const b={...ficha,batalha:batalha.batalha,x:8,y:4,destino:null,hp:100,caido:0,impacto:-1,impactos:[],marcas:[],marcasDe:-1,fase2:null,versao:-1,bicho:0,bichoEm:0,cd:{},prox:0,usos:[],golpes:new Map(),salto:0,saltou:false,
-   erra:.1+acaso()*.16,atraso:120+acaso()*420,passo:3.1+acaso()*.8,andou:0,recebidos:0,enviados:0,pedidos:0,erros:0,tempos:[],n:0,gesto:null,vivo:true}
+   erra:.1+acaso()*.16,atraso:120+acaso()*420,passo:PASSO*(.97+acaso()*.06),andou:0,recebidos:0,enviados:0,pedidos:0,erros:0,tempos:[],n:0,gesto:null,vivo:true}
   b.linha=cls.longe?Math.floor(acaso()*3):0
   b.posto=Math.round(1+acaso()*14)
   const soma=(alvo,f)=>b.golpes.set(alvo,(b.golpes.get(alvo)||0)+f)
@@ -25,10 +27,10 @@ function cria({regras,habilidades,pede,agora=()=>Date.now(),acaso=Math.random,ao
    if(m.passo==='aberto'||m.passo==='livre')if(!b.destino&&(b.y!==b.linha)&&acaso()<dt*2.4)b.destino=[Math.max(0,Math.min(16,Math.round(b.x+(b.posto-b.x)*.4))),b.linha]
    // Vai dar tempo? Se não, salta.
    if(m.tipo!=null&&b.destino&&!b.distraido&&ms>=b.salto&&R.perigo(m.tipo,m.ciclo,b.x,b.y,b.marcas)){
-    const d=Math.max(Math.abs(b.destino[0]-b.x),Math.abs(b.destino[1]-b.y));if(d/b.passo*1000>m.falta-150){[b.x,b.y]=b.destino;b.destino=null;b.salto=ms+G.heroi.saltoMs;b.saltou=true}
+    const d=Math.max(Math.abs(b.destino[0]-b.x),Math.abs(b.destino[1]-b.y));if(d*1.2/b.passo*1000>m.falta-150){[b.x,b.y]=b.destino;b.destino=null;b.salto=ms+G.heroi.saltoMs;b.saltou=true}
    }
    // Anda uma casa por vez.
-   if(b.destino){b.andou+=dt*b.passo;while(b.andou>=1&&b.destino){b.andou-=1;const dx=Math.sign(b.destino[0]-b.x),dy=Math.sign(b.destino[1]-b.y);b.x+=dx;b.y+=dy;if(dx)b.vira=dx<0;if(b.x===b.destino[0]&&b.y===b.destino[1])b.destino=null}}else b.andou=0
+   if(b.destino){b.andou+=dt*b.passo;for(;b.destino;){const dx=Math.sign(b.destino[0]-b.x),dy=Math.sign(b.destino[1]-b.y),custa=dx&&dy?1.5:1;if(b.andou<custa){b.vaiX=dx*b.andou/custa;b.vaiY=dy*b.andou/custa;break}b.andou-=custa;b.x+=dx;b.y+=dy;if(dx)b.vira=dx<0;if(b.x===b.destino[0]&&b.y===b.destino[1])b.destino=null}}if(!b.destino)b.andou=b.vaiX=b.vaiY=0
    // Bate: no bicho que chegou nele, senão no Varkhun, se a linha deixa. Andando não bate, como no jogo.
    if(b.destino||ms<b.prox)return
    const bicho=b.bicho>0&&ms>=b.bichoEm+G.bicho.chegaMs-600,alcanca=b.y<=(cls.longe?2:0)

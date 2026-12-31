@@ -143,21 +143,36 @@ function bicho(v,hp,de){
  }
  if(hp<=0)return;
  if(m){m.dead=true;const i=monsters.indexOf(m);if(i>=0)monsters.splice(i,1)}
- const id=BICHOS[Math.floor(de/G.bicho.cadaMs)%BICHOS.length],lado=v%2?1:-1,y=run.yh+16+32*(v%LIN);
- m={uid:++uid,id,cfg:{...MOB_TYPES[id],varkhun:String(v),bichoVk:true,name:'',title:'',hp:G.bicho.vida,xp:0,gold:0,dmg:0,boss:false},passive:false,gx:lado>0?COL+1:-2,gy:Math.floor(y/32),x:lado>0?LARG+40:-40,y,home:center(8,run.z.base+Y0),
+ const id=BICHOS[Math.floor(de/G.bicho.cadaMs)%BICHOS.length],alvo=lugarDe(v)||[272,run.yh+80],anda=Math.max(0,de+G.bicho.chegaMs-ms-SOBE*1000)/1000*MOB_TYPES[id].speed,[x,y,lado]=vaga(alvo,v%2?1:-1,26+anda,v%3-1);
+ m={uid:++uid,id,cfg:{...MOB_TYPES[id],varkhun:String(v),bichoVk:true,name:'',title:'',hp:G.bicho.vida,xp:0,gold:0,dmg:0,boss:false},passive:false,gx:0,gy:0,x,y,home:center(8,run.z.base+Y0),
   step:null,hp,maxhp:G.bicho.vida,flip:lado>0,phase:v*.31,dead:false,moving:false,nextAtk:0,actionEnd:0,route:[],index:900001+v,v,de,lado,morde:0,respawn:0};
- run.bichos.set(v,m);monsters.push(m)
+ casaDe(m);run.bichos.set(v,m);monsters.push(m);sobe(m)
 }
+// A gosma anda na velocidade dela, a mesma da caçada (MOB_TYPES). Por isso ela brota do chão a uma distância que dá para vencer até a hora da mordida, e, quando
+// o herói sai correndo, afunda e brota de novo perto dele em vez de disparar atrás. Brotar e afundar são os quadros da morte dela, de trás para a frente e de frente.
+const SOBE=.34;
+const casaDe=m=>{m.gx=Math.floor(m.x/32);m.gy=Math.floor(m.y/32)};
+function vaga([x,y],lado,longe,fila){
+ if(x+lado*longe>LARG-14||x+lado*longe<14)lado=-lado;
+ return [lim(x+lado*longe,14,LARG-14),lim(y+fila*Math.min(20,longe*.25),run.yh+14,run.yh+LIN*32-8),lado]
+}
+const derrete=(m,volta)=>{action(m,'attack',SOBE);m.gesto={em:m.actionStart,nos:volta?[[0,2,'death'],[SOBE,0,'death'],[SOBE+.01,0,'death']]:[[0,0,'death'],[SOBE,2,'death'],[SOBE+.01,2,'death']]}};
+function sobe(m){m.brota=worldTime+SOBE;m.some=0;derrete(m,true);run.fx.push({id:'shadow-burst',x:m.x,y:m.y-run.yh-2,d:.5,z:.42,em:agora()})}
 function morre(m){m.dead=true;m.anda=false;m.morreu=agora();action(m,'death',.85);m.respawn=worldTime+1.25;if(target===m){target=null;if(!caido()){pick(run.chefe,false);emBriga=run.chefe}}}
 function bichos(ms,dt){
  for(const [v,m] of run.bichos){
   if(m.dead){if(worldTime>m.respawn){const i=monsters.indexOf(m);if(i>=0)monsters.splice(i,1);if(ms-m.morreu>2500)run.bichos.delete(v)}continue}
   const alvo=lugarDe(v);if(!alvo){m.anda=false;continue}
-  const chega=m.de+G.bicho.chegaMs;let lado=m.lado;if(alvo[0]+lado*26>LARG-8||alvo[0]+lado*26<8)lado=-lado;
-  const ax=alvo[0]+lado*26,ay=alvo[1]+(v%3-1)*3,dx=ax-m.x,dy=ay-m.y,falta=Math.hypot(dx,dy),vel=ms<chega-250?falta/Math.max(.3,(chega-250-ms)/1000):190;
-  if(falta>3){const k=Math.min(1,vel*dt/falta);m.x+=dx*k;m.y+=dy*k;m.anda=falta>8;if(Math.abs(dx)>4)m.flip=dx<0}else m.anda=false;
+  const chega=m.de+G.bicho.chegaMs;
+  if(m.brota>worldTime){m.anda=false;continue}
+  // Afundada: brota ao lado do herói.
+  if(m.some){if(worldTime<m.some){m.anda=false;continue}[m.x,m.y,m.lado]=vaga(alvo,m.lado,34,v%3-1);casaDe(m);m.flip=m.lado>0;sobe(m);continue}
+  let lado=m.lado;if(alvo[0]+lado*26>LARG-8||alvo[0]+lado*26<8)lado=-lado;
+  const ax=alvo[0]+lado*26,ay=alvo[1]+(v%3-1)*3,dx=ax-m.x,dy=ay-m.y,falta=Math.hypot(dx,dy),vel=m.cfg.speed;
+  if(ms>chega-300&&falta>vel*1.1){m.some=worldTime+SOBE;derrete(m,false);m.anda=false;continue}
+  if(falta>(m.anda?2:7)){const k=Math.min(1,vel*dt/falta);m.x+=dx*k;m.y+=dy*k;m.anda=true;if(Math.abs(dx)>4)m.flip=dx<0}else m.anda=false;
   if(!m.anda)m.flip=alvo[0]<m.x;
-  m.gx=Math.floor(m.x/32);m.gy=Math.floor(m.y/32);
+  casaDe(m);
   const n=Math.floor((ms-chega)/G.bicho.mordeMs);
   if(ms>=chega&&n>=m.morde&&falta<40){m.morde=n+1;action(m,'attack',.5);if(v===run.eu&&!caido()){run.mordido=ms+1200;float(p.x+8,p.y-36,'-'+G.bicho.mordida+'%','#ff9382')}}
   // Chegou no herói que só batia no chefe: ele se vira para o bicho, que é quem está tirando força do golpe.
@@ -228,7 +243,7 @@ const aliados=()=>[...run.vistos.values()].flatMap(q=>{
  const [v,x,y,j,hp,,,n,g]=q,o=run.tropa.get(v);if(!o)return [];
  return [{id:o.id,nick:o.nick,class_id:o.classe,outfit:o.outfit,level:G.heroi.nivel,...lugar(x,y),dir:j&1?1:2,flip:!!(j&1),moving:!!(j&2),hp,pvp:false,gesture:n?gestoDe(o.id,n,g):null}]
 });
-const doLado=()=>[...run.bots.values()].map(b=>({id:b.id,nick:b.n,class_id:b.c,outfit:null,level:G.heroi.nivel,...lugar(b.x,b.y),dir:b.vira?1:2,flip:!!b.vira,moving:!!b.destino,hp:100,pvp:false,gesture:b.gesto?gestoDe(b.id,Math.floor(b.prox),b.gesto):null}));
+const doLado=()=>[...run.bots.values()].map(b=>({id:b.id,nick:b.n,class_id:b.c,outfit:null,level:G.heroi.nivel,...lugar(b.x+(b.vaiX||0),b.y+(b.vaiY||0)),dir:b.vira?1:2,flip:!!b.vira,moving:!!b.destino,hp:100,pvp:false,gesture:b.gesto?gestoDe(b.id,Math.floor(b.prox),b.gesto):null}));
 function queda(){settle(p);path=[];keys={};p.pendingHit=null;p.fullMotion=null;p.samDash=null;p.actionStart=worldTime;p.action='death';p.actionDur=.8;p.actionEnd=worldTime+5;shots=[];target=null;emBriga=null;aviso('Você caiu! Volta em '+Math.ceil(G.heroi.caidoMs/1000)+' s.')}
 function levanta(){p.action=null;p.actionEnd=0;p.samLock=0;p.firme=0;p.cd={q:0,e:0,r:0,f:0};pick(run.chefe,false);emBriga=run.chefe;run.fx.push({id:'seal',x:16+G.heroi.volta[0]*32,y:16+G.heroi.volta[1]*32+8,d:.9,z:1,em:agora()})}
 
@@ -264,39 +279,33 @@ function salta(){
 window.addEventListener('keydown',e=>{if(run&&e.key==='Shift'&&!e.repeat&&!/^(input|textarea|select)$/i.test(e.target?.tagName||'')){e.preventDefault();salta()}},true);
 
 // ───── Desenho ─────
-let chaoFeito=null;
-// O chão da arte tem 146 px; o do jogo, 160 mais a margem. As últimas pedras se repetem embaixo, e dos lados a cena continua espelhada e escura.
-function chaoTodo(){
- const im=V.cena();if(!im)return null;if(chaoFeito)return chaoFeito;
- const c=chaoFeito=document.createElement('canvas');c.width=LARG*3;c.height=208+300;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
- for(let i=0;i<3;i++){g.save();if(i===1)g.translate(LARG,0);else{g.translate(i===0?LARG:LARG*3,0);g.scale(-1,1)}
-  g.drawImage(im,0,0);for(let y=354;y<c.height;y+=56)g.drawImage(im,0,298,LARG,56,0,y,LARG,56);g.restore()}
- // Fora da arena o chão some no escuro: só se pisa nas 17 casas do meio.
- for(const [a,d] of [[LARG,-1],[LARG*2,1]]){const s=g.createLinearGradient(a,0,a+d*190,0);s.addColorStop(0,'#05051430');s.addColorStop(.35,'#050514b0');s.addColorStop(1,'#050514');g.fillStyle=s;g.fillRect(d<0?0:a,0,LARG,c.height)}
- const s=g.createLinearGradient(0,208+162,0,208+230);s.addColorStop(0,'#05051400');s.addColorStop(1,'#050514');g.fillStyle=s;g.fillRect(0,208+162,c.width,140);
- return c
-}
+// Atrás, o céu com o sol preto e o Varkhun; na frente dele, o chão e as ruínas (lateral-arte-varkhun.js), pelo mesmo desenho dos outros mapas de lado.
 function pinta(c,z,x0,yh,cx,cy,vw,vh,t){
- c.fillStyle='#050514';c.fillRect(cx-2,cy-2,vw+4,vh+4);if(!run)return;
- const ms=agora(),im=chaoTodo();for(const m of run.bichos.values())m.moving=!!m.anda&&!m.dead;
- if(!im){c.font='18px Jersey,monospace';c.textAlign='center';c.fillStyle='#b9a8e8';c.fillText('Abrindo a arena…',x0+272,yh+60);return}
+ const ms=run?agora():0;if(!run||!V.pronto()||run.treme>ms){c.fillStyle='#050514';c.fillRect(cx-2,cy-2,vw+4,vh+4)}if(!run)return;
+ for(const m of run.bichos.values())m.moving=!!m.anda&&!m.dead;
+ if(!V.pronto()){c.font='18px Jersey,monospace';c.textAlign='center';c.fillStyle='#b9a8e8';c.fillText('Abrindo a arena…',x0+272,yh+60);LateralCenas.carrega('varkhun');return}
  c.save();if(run.treme>ms)c.translate(Math.round(2*Math.sin(ms*.14)),Math.round(2*Math.cos(ms*.17)));
- // Celular em pé: acima do desenho dele, o mesmo céu espelhado e mais escuro.
- const sobra=Math.ceil(yh-208-cy);if(sobra>0){const h=Math.min(200,sobra);c.save();c.translate(0,yh-208);c.scale(1,-1);c.drawImage(im,0,0,LARG*3,h,x0-LARG,0,LARG*3,h);c.restore();const s=c.createLinearGradient(0,yh-208,0,yh-208-h);s.addColorStop(0,'#05051440');s.addColorStop(1,'#050514');c.fillStyle=s;c.fillRect(cx-2,yh-208-h-1,vw+4,h+1)}
- c.drawImage(im,x0-LARG,yh-208);c.drawImage(V.fundo(t),x0,yh-208);
+ // Celular em pé: o céu continua acima do desenho dele.
+ LateralCenas.meio(c,'varkhun',x0,yh,cx,cy,vw,vh,t,B=>{
+  const dele=V.fundo(t,cx+vw/2-x0-272),ceu=LateralCenas.imagem('varkhun','horizonte'),alto=ceu.height-208,larg=dele.width;
+  if(yh-208>cy)B.drawImage(ceu,24-V.recuo(),0,larg,alto,x0-V.LADO,yh-208-alto,larg,alto);B.drawImage(dele,x0-V.LADO,yh-208)});
  c.translate(x0,yh);casas(c,ms,t);
  c.save();c.translate(0,-160);if(!run.fim&&ms>0)V.ataques(c,t);c.restore();
  c.restore()
 }
+function mini(c){
+ const ceu=LateralCenas.imagem('varkhun','horizonte');if(!ceu)return false;
+ c.drawImage(ceu,360,ceu.height-208,LARG,208,0,-208,LARG,208);const s=LateralCenas.imagem('varkhun','chao');c.drawImage(s,336,0,LARG,s.height,0,-60,LARG,s.height);return true
+}
 function casas(c,ms,t){
  const box=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},H=LIN*32,m=R.momento(ms,run.fase2),fase=Math.max(0,ms)%CH.total,ciclo=Math.floor(Math.max(0,ms)/CH.total),rompido=run.selos[run.time]===ciclo&&ms>=0;
- for(let j=0;j<=COL;j++)box(j*32,0,1,H,'#acddff1f');for(let i=0;i<=LIN;i++)box(0,32*i,LARG,1,'#acddff22');
  if(run.fim)return;
  const longe=rangeSQM(p.c)>1,perigo=m.tipo!=null&&(m.tipo||run.marcasDe===m.ciclo);
  if(!perigo&&!(m.passo==='selos'&&!rompido)){
-  // Até onde o golpe desta classe alcança o chefe: a beira dourada para quem luta de perto, três fileiras para quem atira.
-  const dobro=m.passo==='aberto'&&rompido,fil=longe?3:1;box(0,0,LARG,32*fil,dobro?'#ffd76d2e':'#ffa9480d');box(0,32*fil-2,LARG,1,dobro?'#ffed8e90':'#f6ba6555');
-  for(let j=0;j<COL;j++){box(32*j+1,1,30,2,dobro?'#ffed8e':'#f6ba65aa');if(j%2===0)for(let k=0;k<4;k++){box(32*j+16-k,5+k,1,1,'#f4c87a');box(32*j+16+k,5+k,1,1,'#f4c87a')}}
+// Até onde o golpe desta classe alcança o chefe: aparece para quem está longe demais, e em ouro, para todos, quando o dano é em dobro.
+  const dobro=m.passo==='aberto'&&rompido,fil=longe?3:1,fora=noChao()[1]>=fil;
+  if(dobro)box(0,0,LARG,32*fil,'#ffd76d26');
+  if(dobro||fora)for(let x=4;x<LARG;x+=16){box(x,32*fil-2,8,2,dobro?'#ffed8eb0':'#f6ba6590');if(fora&&x%64===4&&ms>0)for(let k=0;k<4;k++){const y=32*fil+7+k-Math.round(1.5*Math.sin(t*5));box(x+4-k,y,1,2,'#f4c87a');box(x+4+k,y,1,2,'#f4c87a')}}
  }
  if(perigo){
   const prog=1-m.falta/m.dura,hot=m.falta<560,D=(x,y)=>x>=0&&x<COL&&y>=0&&y<LIN&&R.perigo(m.tipo,m.ciclo,x,y,run.marcas),cor=hot?'#ffde8e':'#ff7475';
@@ -326,8 +335,8 @@ function casas(c,ms,t){
 const losango=(box,x,y,h,k)=>{for(let i=-h;i<=h;i++){const r=h-Math.abs(i);box(x-r,y+i,2*r+1,1,k)}};
 function ilha(c,box,a,k,dentro,t){const x=a*32,y=G.ilhaLinhas[0]*32,h=(G.ilhaLinhas[1]-G.ilhaLinhas[0]+1)*32;box(x,y,128,h,dentro);if(V.pronto())V.efeito(c,'seal',x+64,y+h/2+4,(t*.75)%1,1.26);for(const q of [0,1]){box(x,y+(h-2)*q,128,2,k);box(x+q*126,y,2,h,k)}}
 function texto(c,s,x,y,k,n){c.font=n+'px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#0a0a18';c.strokeText(s,x,y);c.fillStyle=k;c.fillText(s,x,y)}
-function frente(c,z,x0,yh,t){
- if(!run||!V.pronto())return;const ms=agora();c.save();c.translate(x0,yh);
+function frente(c,z,x0,yh,t,cx,cy,vw,vh){
+ if(!run||!V.pronto())return;const ms=agora();LateralCenas.frente(c,'varkhun',x0,yh,cx,cy,vw,vh,t);c.save();c.translate(x0,yh);
  run.fx=run.fx.filter(f=>ms-f.em<f.d*1000);for(const f of run.fx){const u=(ms-f.em)/1000/f.d;if(u>=0)V.efeito(c,f.id,f.x,f.y,u,f.z)}
  if(ms<0){const s=Math.ceil(-ms/1000);texto(c,s<=5?String(s):'Começa em '+s+' s',272,s<=5?92:86,s<=5?'#ffde8e':'#e6dcff',s<=5?64:26)}
  c.restore()
@@ -477,9 +486,9 @@ function fala(){
  if(st.ultima?.quem)s.append(el('p','Última vencedora: '+st.ultima.quem))
 }
 return {active:()=>!!run,abre,teste:()=>abre('teste'),direto,sai,sync,ritmo:()=>!run?0:run.fim?2000:run.ritmo,status,cartao,salta,
- preparo:()=>run&&!run.saindo&&p===run.hero?{nivel:G.heroi.nivel,mana:G.heroi.mana,ritmo:G.classes[p.id]?.ritmo||.8,passo:132}:null,
+ preparo:()=>run&&!run.saindo&&p===run.hero?{nivel:G.heroi.nivel,mana:G.heroi.mana,ritmo:G.classes[p.id]?.ritmo||.8,passo:classes.find(c=>c.id===p.id).speed}:null,
  bonus:()=>bonusAte>performance.now()?{dano:1+G.bonus.dano/100,defesa:1+G.bonus.defesa/100}:null,
  // Ninguém pisa na beira do chefe, e quem caiu não anda.
  barra:(gy,o)=>!!run&&(gy===run.z.base+Y0-1||o===p&&caido()),caido,pinta,frente,escala,camera,
- cena:()=>V.pronto()?chaoTodo():null,estado:()=>run,regras:R}
+ mini,estado:()=>run,regras:R}
 })();

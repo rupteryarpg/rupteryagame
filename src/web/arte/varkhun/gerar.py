@@ -1,5 +1,5 @@
 # Empacota a arte do Varkhun que o dono mandou (Rupterya-Varkhun-e-Quebra-Cais.zip, pasta 01-Varkhun/recursos) em varkhun-arte.js. Não redesenha nada:
-# a arena e os efeitos vão sem perda, e o modelo de pontos do chefe (field.json, 3,6 MB) vira uma imagem sem perda com os mesmos números (0,6 MB).
+# os efeitos vão sem perda, e o modelo de pontos do chefe (field.json, 3,6 MB) vira uma imagem sem perda com os mesmos números (0,6 MB).
 # Uso: python3 arte/varkhun/gerar.py <pasta 01-Varkhun/recursos>
 import sys,json,base64,io,os
 import numpy as np
@@ -17,7 +17,6 @@ b=b''.join(p.astype('u1').tobytes() for p in planos);W=1024;H=-(-len(b)//(W*3));
 defs=json.load(open(Z+'vfx/efeitos.json'));fx={}
 for k in FX:
     q=defs[k];im=Image.open(Z+'vfx/'+k+'.png').convert('RGBA');fx[k]={**{x:q[x] for x in('w','h','px','py','n','cols')},'src':web(im)}
-arena=Image.open(Z+'arena.png').convert('RGB')
-saida={'arena':web(arena),'modelo':web(modelo),'partes':partes,'pal':f['pal'],'fx':fx}
+saida={'modelo':web(modelo),'partes':partes,'pal':f['pal'],'fx':fx}
 txt='// Arte do Varkhun, do pacote do dono (30/12/2026). Efeitos: PVFX Foundry, licença em arte/varkhun/. Gerado por arte/varkhun/gerar.py: não editar à mão.\nconst VARKHUN_ARTE='+json.dumps(saida,separators=(',',':'))+';\n'
-open(os.path.join(AQUI,'..','..','varkhun-arte.js'),'w').write(txt);print(len(txt),len(A),{k:len(v['src']) for k,v in fx.items()},len(saida['arena']),len(saida['modelo']))
+open(os.path.join(AQUI,'..','..','varkhun-arte.js'),'w').write(txt);print(len(txt),len(A),{k:len(v['src']) for k,v in fx.items()},len(saida['modelo']))

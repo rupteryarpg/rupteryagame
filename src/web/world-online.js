@@ -40,10 +40,12 @@ function glide(o,now){
  for(const q of o.cues)if(q.gesture?.de&&Math.hypot(q.gesture.de.x-u.x,q.gesture.de.y-u.y)<5)u.parou=true;
  const segue=o.aoVivo&&!u.parou&&u.vx!=null&&o.head>u.t?Math.min(250,o.head-u.t):0;
  const speed=b===a||k>=1?0:Math.hypot(b.x-a.x,b.y-a.y)/Math.max(.05,(b.t-a.t)/1000);
- const px=segue?u.x+u.vx*segue:a.x+(b.x-a.x)*k,py=segue?u.y+u.vy*segue:a.y+(b.y-a.y)*k,ex=px-o.rx,ey=py-o.ry,falta=Math.hypot(ex,ey),anda=Math.max(165,speed*1.35,falta*6)*dt+.5;
+ // Na arena do Varkhun o lugar vem em casas inteiras: o aliado vai até a última na velocidade de quem anda, sem correr e parar a cada aviso.
+ const arena=window.RPVarkhun?.active();
+ const px=arena?u.x:segue?u.x+u.vx*segue:a.x+(b.x-a.x)*k,py=arena?u.y:segue?u.y+u.vy*segue:a.y+(b.y-a.y)*k,ex=px-o.rx,ey=py-o.ry,falta=Math.hypot(ex,ey),anda=arena?105*clamp(falta/48,.92,1.35)*dt:Math.max(165,speed*1.35,falta*6)*dt+.5;
  if(falta>anda&&falta<160){o.rx+=ex/falta*anda;o.ry+=ey/falta*anda}else{o.rx=px;o.ry=py}
- if(speed>12||segue&&segue<250&&(u.vx||u.vy))o.still=now;
- o.walking=now-(o.still??-1e9)<90;o.dir=near.dir;o.flip=near.flip;
+ if(arena?falta>anda:speed>12||segue&&segue<250&&(u.vx||u.vy))o.still=now;
+ o.walking=now-(o.still??-1e9)<(arena?140:90);o.dir=near.dir;o.flip=arena?(Math.abs(ex)>3?ex<0:u.flip):near.flip;
  // O golpe toca no máximo .12 s depois de acontecer, mesmo com a posição ainda atrasada: assim ele cai junto com o dano.
  // Atrasado demais (a aba voltou do fundo): não toca tudo de uma vez.
  while(o.cues.length&&o.cues[0].t<=Math.max(o.head+(o.aoVivo?8:40),serverNow()-120)){
