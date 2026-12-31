@@ -14,7 +14,7 @@ const RPClasses=window.RPClasses=(()=>{
  const VALOR={atk:'attack',def:'protection',mdef:'resist',hp:'health',mp:'mana',crit:'crit'},BASE={hands:6,offhand:8,neck:8,ring:8}
  const quem=(g,todas)=>(G.grupos[g]||todas).slice(),novas=new Set()
  const naFaixa=(o,f)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,Array.isArray(v)?v[f]:naFaixa(v,f)]))
- const deChefe=i=>/^(w_|eco-|d_)/.test(i.source||'')
+ const deChefe=i=>/^(w_|eco-|d_|fenda:)/.test(i.source||'')
  // O que faz a de classe passar de longe a geral: ataque, defesas, vida e mana vezes `forca` da faixa.
  function reforca(i){
   const f=G.forca[i.rank-3],m=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,['atk','def','mdef','hp','mp'].includes(k)||['attack','protection','resist','health','mana','elemental'].includes(k)?Math.round(v*f):k==='bonus'?Object.fromEntries(Object.entries(v).map(([e,n])=>[e,Math.round(n*f)])):v]))

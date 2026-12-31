@@ -47,7 +47,7 @@ const RPFontes=(()=>{
   for(const d of dungeons){d.especies.forEach((l,n)=>{for(const id of l){const o=onde.get(id)?.find(o=>o.d===d);if(o)Object.assign(o,{andar:n,grau:Math.min(3,n+1)});else poe(id,{t:'dungeon',d,andar:n,grau:Math.min(3,n+1)})}});poe(d.premier,{t:'dungeon',d,andar:3,grau:4})}
   const chefes=Salas.chefes;for(const id of chefes)poe(id,{t:'sala',id});
   // O T-Rex Rubro, dono dos Primitivos e do espólio dele: chefe da Ruptura Ativa, paga como chefe de sala.
-  const rupturas=[RPPrimitivos.G.chefe];for(const id of rupturas)poe(id,{t:'ruptura',id});
+  const rupturas=[...new Set([RPPrimitivos.G.chefe,...entries.filter(i=>i.fenda!=null).map(i=>i.source.slice(6))])];for(const id of rupturas)poe(id,{t:'ruptura',id});
   return mapa={onde,hunts,dungeons,chefes,rupturas}
  }
  const lugares=id=>mundo().onde.get(id)||[],deSala=id=>['sala','ruptura'].includes(lugares(id)[0]?.t),soDungeon=id=>{const l=lugares(id);return l.length>0&&l.every(o=>o.t==='dungeon')};
@@ -93,6 +93,7 @@ const RPFontes=(()=>{
   if(i.pet)for(const [onde,um] of RPPetsDados.LISTA[i.pet]?.quedas||[]){
    const z=M.hunts.find(z=>z.key===onde);if(z)poe('mapa',1/um,{z});else if(onde==='eco')poe('ecos',1/um);else if(onde==='bau'){const b=noGrau(v=>Math.min(1,(i.pet==='fenix'?1:v)/um));poe('baus',b.ch,{graus:b.graus})}else poe('mob',1/um,{id:onde})}
   else if(i.slot&&retired.has(i.slot));// brinco, capa, cinto e pulseira não caem mais
+  else if(i.source?.startsWith('fenda:'))poe('mob',i.chance,{id:i.source.slice(6)});
   else if(i.source?.startsWith('w_')||i.source&&M.rupturas.includes(i.source))poe('mob',+i.chance,{id:i.source});
   else if(i.source?.startsWith('eco-'))poe('eco',+i.chance,{id:'w_'+i.source.slice(4)});
   else if(geral(i)){
@@ -134,7 +135,7 @@ const RPFontes=(()=>{
  function solta(id,hl=p?.level||1,ch=p?.id){
   const L=lugares(id),it=x=>book.get(x),r={espolio:(ESPOLIO[id]||[]).map(([x,q])=>[it(x),Math.min(1,q)]).filter(([i])=>i),chefe:[],eco:[],mapa:[],equip:[]};
   const sala=deSala(id),soma=new Map(),junta=(i,q)=>{if(i&&q>0)soma.set(i,Math.max(soma.get(i)||0,q))};
-  if(sala)for(const i of entries)if(!retired.has(i.slot)){if(i.source===id)r.chefe.push([i,+i.chance]);else if(i.source==='eco-'+id.slice(2))r.eco.push([i,+i.chance])}
+  if(sala)for(const i of entries)if(!retired.has(i.slot)){if(i.source===id||i.source==="fenda:"+id)r.chefe.push([i,+i.chance]);else if(i.source==='eco-'+id.slice(2))r.eco.push([i,+i.chance])}
   for(const i of entries){
    if(i.joia){for(const o of L)if(o.t==='hunt'&&(mt()[id]?.level||0)>=RPJoias.C.nivelMin&&i.joia.tier<3)junta(i,joiaNoMapa(o.z,i))}
    else if(i.pet)for(const [onde,um] of RPPetsDados.LISTA[i.pet]?.quedas||[])if(onde===id||L.some(o=>o.t==='hunt'&&o.z.key===onde))junta(i,1/um)
